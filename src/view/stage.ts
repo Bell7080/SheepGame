@@ -7,7 +7,6 @@ import { icon } from '../art/icons';
 import { piece } from '../art/portraits';
 import { anim, button, clock, el, tip } from './dom';
 import { cardEl, describe, tierTag } from './card';
-import { guideBattle } from './guide';
 import { typeOut, type Say, type Typing } from './talk';
 import { Teller, type Mood } from './teller';
 import type { Card, RelicId, Unit } from '../sim/types';
@@ -115,7 +114,6 @@ export class Stage {
     this.hint(''); this.veil.classList.add('on'); await anim(this.veil, [{ opacity: 0 }, { opacity: 1 }], 200, { easing: 'linear' });
     this.scene.className = 'scene ' + cls; this.scene.replaceChildren(); this.root.dataset.scene = cls.split(' ')[0] === 'battle' ? 'battle' : cls; if (cls === 'battle') this.say('');
     void anim(this.veil, [{ opacity: 1 }, { opacity: 0 }], 260, { easing: 'linear' }); this.veil.classList.remove('on');
-    if (cls === 'battle') guideBattle(this.root);
     return this.scene;
   }
 }

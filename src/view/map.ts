@@ -36,6 +36,7 @@ export async function showMap(st: Stage, run: Run): Promise<number> {
   memos.set(run, memo);
   const s = await st.swap('map'); st.region(run.region); st.hud(run);
   st.mood(run.hp <= run.maxHp * 0.35 ? 'shock' : fresh ? 'kind' : 'calm');
+  st.say(''); // 앞 장면에서 하던 말이 장 제목과 겹치지 않게
   if (fresh) await st.chapter(run.trip > 1 ? `${run.trip}번째 배달` : '오늘의 배달', REGIONS[run.region].name);
   const boss = run.open.length === 1 && run.map[run.open[0]].kind === 'boss';
   st.say(fresh ? run.trip > 1 ? pick(AGAIN) : ENTER : run.hp <= run.maxHp * 0.35 && !boss ? pick(LOST) : old && run.fights > old.fights ? pick(WON) : boss ? `이 앞은 ${LEADERS[REGIONS[run.region].boss].name}네 구역이에요. 거기만 넘으면 고객님 댁이요.` : mapLine());
