@@ -13,9 +13,6 @@
 .stats{display:flex;gap:14px}.stats span{display:grid;justify-items:center;padding:9px 22px;border-radius:16px;background:#24122fd9;font-size:16px}.stats b{font-weight:400;font-size:24px;color:var(--gold)}
 #stage[data-scene="ending dawn"] .field{filter:brightness(1.12) sepia(.45) saturate(1.5) hue-rotate(-12deg)}#stage[data-scene="ending dawn"] .teller{filter:none}#stage[data-scene="ending dawn"] .gloom{background:linear-gradient(#ffb46a33,#0000 60%)}
 #stage[data-scene="ending dark"] .field{filter:brightness(.42)}
-.rules{gap:34px}.rules h2{font-size:48px;color:#fff3e2}.steps{display:grid;grid-template-columns:repeat(4,272px);gap:20px}.step{position:relative;display:grid;justify-items:center;text-align:center;animation:deal .4s calc(var(--i)*130ms) backwards cubic-bezier(.3,1.4,.5,1)}
-.step-pic{display:grid;place-items:center;height:196px}.step-pic .portrait{width:196px;height:168px}.step-pic .face{width:204px;height:204px;margin:-14px 0 6px}.step-pic i{display:flex}.step-pic .ic{width:150px;height:150px;stroke:#1c1418;stroke-width:1.8;overflow:visible;filter:drop-shadow(3px 0 0 #fff6e6) drop-shadow(-3px 0 0 #fff6e6) drop-shadow(0 3px 0 #fff6e6) drop-shadow(0 -3px 0 #fff6e6)}.step-pic i .piece{margin:0 -14px;filter:drop-shadow(2px 0 0 #fff6e6) drop-shadow(-2px 0 0 #fff6e6) drop-shadow(0 2px 0 #fff6e6) drop-shadow(0 -2px 0 #fff6e6)}.step-pic i .piece:nth-child(2){translate:0 -30px}
-.step>b{font-weight:400;font-size:40px;line-height:1.2;color:var(--gold)}.step>p{font-size:24px;word-break:keep-all}.step+.step::before{content:"";position:absolute;left:-25px;top:84px;width:30px;height:30px;border:solid #ffcf66;border-width:7px 7px 0 0;border-radius:4px;rotate:45deg}
 .aside{font-size:17px;opacity:.8}
 .review{padding:8px 22px;border-radius:16px;background:#fff3e2;border:3px solid var(--ink);color:var(--ink);font-size:20px}.review b{font-weight:400;color:#e08a00;letter-spacing:2px}
 /* 양 수첩과 새 양 알림 */

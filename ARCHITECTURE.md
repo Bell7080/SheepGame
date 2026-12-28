@@ -41,6 +41,7 @@ node tools/autoplay.mjs 1 0.1  # 실제 화면을 눌러 보는 점검(puppeteer
 - **먹여서 키우기**: 보상 창에서, 모닥불에서(쉬기 대신), 버려진 도시락에서 양 한 마리를 먹인다. 전투에서 쓰는 간식과 헷갈리지 않게 특식(`MEALS`)이라 부르고 수치만 보여 준다. 매운맛 힘 +1, 든든한 맛 체력 +2, 불맛 힘 +2·체력 -1(`FEED`). 재화는 들지 않는다. 모닥불과 버려진 도시락에서는 한 번 더 먹일 수 있지만 절반은 달아난다. 먹은 특식은 `Card.fed`에 쌓이고, 화면은 그만큼 낙서를 옆으로 늘리고(`plump`) 특식 색 오라를 두른다. 원화는 그대로 둔다.
 - **리더 차이**: 몸집(`bulk`, 층의 바탕 체력에 더함), 데려오는 짐승(`deck`, 대표는 `gang`)이 모두 다르다. 보스만 비장의 수(`trick`)를 체력 절반에서 한 번 쓴다. 지도에서 미리 볼 수 있다.
 - **첫 리더**(응태, 임시): 첫 줄 전투는 늘 신입 늑대(`FIRST_FOE`). 뒤에서는 나오지 않는다.
+- **시작 순서**(응태): 시작 화면 → 튜토리얼 판(처음 한 번, `sheep-night.tutorial`에 저장) → 유물 고르기 → 지도 → 신입 늑대의 대사와 첫 전투. 튜토리얼에는 리더 대사가 없고, 1스테이지부터는 길잡이가 나오지 않는다. 다시 하려면 시작 화면의 튜토리얼 단추.
 - **살아 있는 적**(응태): `view/rival.ts`가 적의 패, 먹이, 앞발을 그린다. 정해진 행동(`plan`)도 패를 뽑아 두었다가 먹이를 내고 한 장씩 놓는 것처럼 보여 준다. 규칙은 그대로이고 보이는 수만 얹는다(`reserve`, `extra`). 때리기 전에는 들썩이고 화살표로 겨냥한다. 누르고 있으면 3배 빠르다.
 - **대사**(응태): 등장, 승패, 보스의 비장의 수는 큰 대사 상자(`view/talk.ts`의 `talkBox`)에서 한 글자씩 찍히고 눌러서 넘긴다. 싸우는 중의 한마디는 리더 왼쪽 작은 말풍선으로 뜨고 저절로 사라진다. 글은 `view/foes.ts`(`*별표*`는 힘준 말), 글자마다 나는 웅얼 소리는 `Sound.murmur`, 통통 튀기는 `hop`.
 - **한 판은 한 지역**: `PLAY_REGIONS = 1`. 첫 지역 보스를 이기면 엔딩이다. 둘째, 셋째 지역 데이터는 남겨 두었고 이 숫자만 올리면 이어진다.
@@ -56,11 +57,12 @@ node tools/autoplay.mjs 1 0.1  # 실제 화면을 눌러 보는 점검(puppeteer
 | `src/sim/cards.ts`, `leaders.ts` | 하수인, 특기(`SIGILS`), 물건 / 지역, 적 리더와 그 무리, 대사 |
 | `src/sim/battle.ts` | `start/play/fetch/merge/useItem/end`가 `Ev[]`를 돌려준다. `canPlay`, `targets(uid)`, `acts()`, `clone()`. `think(b)`는 적 리더와 봇이 함께 쓰는 판단 |
 | `src/sim/dice.ts` | 주사위의 눈과 유물이 바꾸는 규칙. 화면은 `src/view/dice.ts` |
+| `src/sim/lesson.ts` | 튜토리얼 판. 손패, 주사위, 상대를 모두 정해 두어 두 차례 만에 끝난다. 값을 바꾸면 `guide.ts`의 단계와 맞는지 본다 |
 | `src/sim/run.ts` | 지도(전투 칸의 `foe`가 리더 id), 양 떼, 짚, 체력, 이벤트 규칙 |
 | `src/view/battle.ts` | 탑뷰 전투판. `Ev`를 차례로 연출하고 `sync()`로 규칙 상태와 맞춘다. 좌표는 파일 위쪽 `ROW`, `HERO` |
 | `src/view/card.ts` | `unitEl`(판 위 낙서), `handEl`(손패 원화), `cardEl`(영입·양 떼 보기), `peekEl`(크게 보기) |
 | `src/view/reward.ts` | 이긴 뒤 보상 창 |
-| `src/view/` 나머지 | `stage`(배차 담당 양, 표시줄), `map`, `events`, `scenes`, `title`, `guide`(첫 전투 길잡이, 전투 화면 클래스 이름에 기댄다), `lines`(대사) |
+| `src/view/` 나머지 | `stage`(배차 담당 양, 표시줄), `map`, `events`, `scenes`, `title`, `guide`(튜토리얼의 아기 양. 지금 배우는 일만 할 수 있게 막는다. 전투 화면 클래스 이름에 기댄다), `lines`(대사) |
 | `src/art/` | `portrait(id)` 낙서, `artwork(id)` 원화, `face(id)` 리더, `piece(name, w)`, `icon(id)`, `board(region)` 전투판 배경 |
 | `src/audio/` | `Sound.play(ev)`, `Sound.ui(name)`, `scene(kind, region)`. 녹음 파일 없이 합성 |
 

@@ -13,13 +13,13 @@ import { handEl, peekEl, priceTag, refreshUnit, unitEl } from './card';
 import { DiceView } from './dice';
 import type { Stage } from './stage';
 import { FOE_LINES, type Cue } from './foes';
+import type { Coach, Deed } from './guide';
 import { Rival } from './rival';
 import { hop, talkBox, typeOut, type Say, type Typing } from './talk';
 
 interface Pt { x: number; y: number }
 /** 무대(1280×720) 좌표. 줄은 하수인 한가운데 y */
 const ROW: Record<Side, number> = { e: 226, p: 368 }, HERO: Record<Side, Pt> = { e: { x: 640, y: 82 }, p: { x: 640, y: 498 } }, GAP = 132;
-const TOLD = 'sheep-night.merge';
 const HAND_Y = 644, DECK: Record<Side, Pt> = { p: { x: 1196, y: 640 }, e: { x: 1196, y: 60 } };
 /** 리더마다 한 글자를 말하는 시간. 적지 않으면 52 */
 const PACE: Record<string, number> = { rookie: 44, weasel: 44, cat: 74, king: 64 };
@@ -51,15 +51,15 @@ export class BattleView {
   private peek: HTMLElement | null = null; private peekFor = 0; 
   private typing: Typing | null = null; private spokeAt = 0; private readonly told: Partial<Record<Cue, number>> = {}; private boring = 0;
   private quiet: () => void = () => {};
-  busy = true; private done!: () => void;
+  busy = true; private done!: () => void; private left = false;
 
-  constructor(private readonly st: Stage, private readonly run: Run, readonly b: Battle, private readonly snd: Sound) {
+  constructor(private readonly st: Stage, private readonly run: Run, readonly b: Battle, private readonly snd: Sound, private readonly coach: Coach | null = null) {
     this.tray = new DiceView(b.dice, snd); this.tray.onHook = kind => { if (!this.busy && this.b.canHook()) { this.held = null; void this.show(this.b.hook(kind)); } };
     this.rival = new Rival(() => this.st.scene, b.foe.id, () => snd.ui('tick')); snd.foe = b.foe.id; this.hp = { p: b.p.hp, e: b.e.hp }; this.bell = button('차례 마치기', 'endturn', () => void this.end());
   }
 
   async play(): Promise<void> {
-    const s = await this.st.swap('battle'), fin = new Promise<void>(r => (this.done = r)); this.st.hud(this.run);
+    const s = await this.st.swap('battle'), fin = new Promise<void>(r => (this.done = r)); this.st.hud(this.coach ? null : this.run);
     for (const k of ['e', 'p'] as const) {
       const h = el('div', `leader s-${k}`), id = k === 'e' ? this.b.foe.id : 'boy';
       h.dataset.uid = String(LEADER[k]); h.append(face(id), el('div', 'l-hp', String(this.hp[k]))); h.style.left = HERO[k].x + 'px'; h.style.top = HERO[k].y + 'px';
@@ -70,10 +70,17 @@ export class BattleView {
     this.arrow.setAttribute('class', 'arrow'); this.arrow.setAttribute('viewBox', '0 0 1280 720');
     s.append(board(this.run.region), this.ground, this.heroes.e, this.heroes.p, this.rival.bones, this.rival.fan, this.pocket, this.heap, this.more, this.bell, this.gap, this.hand, this.arrow, this.ghost, this.tray.el, this.fx.el, this.intent, this.speech, this.banner);
     this.listen(s); this.st.onItem = i => this.useItem(i); this.snacks([0, 0, 0]); this.rival.set(0, 0); this.pile();
+    if (this.coach) { this.coach.onNext = () => this.glow(); s.append(button('튜토리얼 건너뛰기', 'small skip', () => this.leave())); }
     void anim(this.heroes.e, [{ transform: 'translate(-50%,-50%) scale(2.2)', opacity: 0 }, { transform: 'translate(-50%,-50%)', opacity: 1 }], 520);
-    await wait(420); await this.speak(FOE_LINES[this.b.foe.id]?.hello ?? [this.b.foe.hello]);
+    await wait(420); await this.speak(FOE_LINES[this.b.foe.id]?.hello ?? (this.b.foe.hello ? [this.b.foe.hello] : []));
     await this.show(this.b.start()); await fin;
   }
+
+  /** 튜토리얼에서는 지금 배우는 것만 할 수 있다 */
+  private may(k: Deed, card?: string): boolean { return !this.coach || this.coach.may(k, card); }
+  private mayUse(c: Card): boolean { return this.b.canPlay(c) && this.may('play', c.id) || this.b.canStack(c) && this.may('stack', c.id); }
+  /** 튜토리얼을 그만둔다. 남은 연출은 버린다 */
+  private leave(): void { if (this.left) return; this.left = true; this.busy = true; this.coach?.hide(); clearTimeout(this.boring); this.hush(); this.quiet(); this.st.onItem = null; this.done(); }
 
   // ───── 좌표 ─────
   private xOf(side: Side, i: number, n = this.rows[side].length): number { return 640 + (i - (n - 1) / 2) * GAP; }
@@ -124,18 +131,18 @@ export class BattleView {
   /** 지금 할 수 있는 일에 빛을 켠다 */
   private glow(): void {
     const mine = !this.busy && !this.b.over, h = this.held; let any = false;
-    for (const c of this.cards) { const e = this.faces.get(c.uid)!, ok = mine && (this.b.canPlay(c) || this.b.canStack(c)); any ||= ok; e.classList.toggle('can', ok); for (const x of e.querySelectorAll<HTMLElement>('[data-snack]')) { const k = x.dataset.snack!, p = priceOf(c); x.classList.toggle('lack', k === 'any' ? !canPay(this.b.p.snacks, p) : this.b.p.snacks[Number(k)] < p.snacks[Number(k)]); } e.classList.toggle('picked', h?.k === 'card' && h.card === c); }
+    for (const c of this.cards) { const e = this.faces.get(c.uid)!, ok = mine && this.mayUse(c); any ||= ok; e.classList.toggle('can', ok); for (const x of e.querySelectorAll<HTMLElement>('[data-snack]')) { const k = x.dataset.snack!, p = priceOf(c); x.classList.toggle('lack', k === 'any' ? !canPay(this.b.p.snacks, p) : this.b.p.snacks[Number(k)] < p.snacks[Number(k)]); } e.classList.toggle('picked', h?.k === 'card' && h.card === c); }
     const after = mine && this.b.p.board.length ? this.b.forecast() : null, live = after && new Set([...after.p.board, ...after.e.board].map(u => u.uid)); let no = 0;
     const hit = new Set(mine && h?.k === 'item' ? this.b.camp(TARGET[h.id] === 'ally' ? 'p' : 'e').board.map(u => u.uid) : []); this.st.pickSlot(h?.k === 'item' ? h.slot : -1);
-    for (const [uid, e] of this.els) { e.classList.toggle('mine', mine && this.unit(uid)?.side === 'p'); e.classList.toggle('doomed', uid > 0 && !!live && !live.has(uid)); delete e.dataset.no; e.classList.toggle('target', hit.has(uid)); e.classList.toggle('picked', h?.k === 'unit' && h.uid === uid); }
+    for (const [uid, e] of this.els) { e.classList.toggle('mine', mine && this.may('move') && this.unit(uid)?.side === 'p'); e.classList.toggle('doomed', uid > 0 && !!live && !live.has(uid)); delete e.dataset.no; e.classList.toggle('target', hit.has(uid)); e.classList.toggle('picked', h?.k === 'unit' && h.uid === uid); }
     // 들고 있는 양과 합칠 수 있는 양
     const twin = !mine ? '' : h?.k === 'card' && this.b.canStack(h.card) ? h.card.id : h?.k === 'unit' ? this.unit(h.uid)?.id : '';
     for (const u of this.rows.p) this.els.get(u.uid)?.classList.toggle('twin', !!twin && u.id === twin && !(h?.k === 'unit' && h.uid === u.uid));
-    const more = mine && !this.b.fetchBlock; any ||= more; this.more.disabled = !more;
+    const more = mine && !this.b.fetchBlock && this.may('fetch'); any ||= more; this.more.disabled = !more;
     // 돌격할 차례와, 종을 치면 적 리더가 얼마나 다칠지 미리 보여 준다
     if (mine) for (const u of this.b.p.board) if (u.acts > 0 && this.b.powerOf(u) > 0) this.els.get(u.uid)!.dataset.no = String(++no);
     const dmg = after ? this.b.e.hp - after.e.hp : 0;
-    this.bell.disabled = !mine; this.bell.classList.toggle('idle', mine && !any); this.bell.innerHTML = mine ? `<b>${no ? '돌격!' : '차례 마치기'}</b>${no ? `<small>${after?.over?.win ? '이긴다!' : dmg > 0 ? `리더에게 ${dmg}` : '리더에게 안 닿음'}</small>` : ''}` : this.st.root.dataset.turn === 'e' ? '<b>상대 차례</b><small>누르고 있으면 빨리</small>' : '<b>…</b>';
+    this.bell.disabled = !mine || !this.may('end'); this.bell.classList.toggle('idle', !this.bell.disabled && !any); this.bell.innerHTML = mine ? `<b>${no ? '돌격!' : '차례 마치기'}</b>${no ? `<small>${after?.over?.win ? '이긴다!' : dmg > 0 ? `리더에게 ${dmg}` : '리더에게 안 닿음'}</small>` : ''}` : this.st.root.dataset.turn === 'e' ? '<b>상대 차례</b><small>누르고 있으면 빨리</small>' : '<b>…</b>';
     this.st.root.classList.toggle('placing', h?.k === 'card'); if (h?.k !== 'card') this.gap.classList.remove('on');
     this.tray.hookable(mine && this.b.canHook()); if (h?.k !== 'item') this.arrow.replaceChildren();
   }
@@ -150,10 +157,11 @@ export class BattleView {
       if (this.busy || e.button) return; const p = this.stagePt(e), c = of(e, '.hcard'), u = of(e, '.unit,.leader');
       if (c) { const card = this.cards.find(x => x.uid === Number(c.dataset.uid))!; this.look(0); if (this.held?.k === 'card' && this.held.card === card) return this.drop();
         if (!this.b.canPlay(card) && !this.b.canStack(card)) { this.snd.ui('no'); void anim(c, [{ translate: '0 0' }, { translate: '-7px 0' }, { translate: '7px 0' }, { translate: '0 0' }], 200); this.st.hint(canPay(this.b.p.snacks, priceOf(card)) ? '판이 가득 찼다. 같은 양끼리 합치면 자리가 난다.' : '좋아하는 간식이 모자란다.'); return this.drop(); }
+        if (!this.mayUse(card)) { this.snd.ui('no'); return this.drop(); }
         this.held = { k: 'card', card }; this.drag = { ...p, moved: false }; this.snd.ui('pick'); this.glow(); return; }
       if (u) { const uid = Number(u.dataset.uid); if (u.classList.contains('target')) return void this.hit(uid);
-        if (this.held?.k !== 'card' && this.unit(uid)?.side === 'p') { this.held = { k: 'unit', uid }; this.drag = { ...p, moved: false }; this.snd.ui('tick'); this.glow(); return; } }
-      if (this.held?.k === 'card' && p.y > 150 && p.y < 560) return void this.place(this.held.card);
+        if (this.held?.k !== 'card' && this.unit(uid)?.side === 'p' && this.may('move')) { this.held = { k: 'unit', uid }; this.drag = { ...p, moved: false }; this.snd.ui('tick'); this.glow(); return; } }
+      if (this.held?.k === 'card' && p.y > 150 && p.y < 560) { this.spot(p); return void this.place(this.held.card); }
       if (this.held && !of(e, 'button')) this.drop();
     });
     s.addEventListener('pointermove', e => {
@@ -201,7 +209,8 @@ export class BattleView {
   }
   /** 크게 보기. 판 위의 낙서에 올리면 원화가 뜬다. */
   private look(uid: number, inHand = false): void {
-    if (uid === this.peekFor) return; this.peekFor = uid; this.peek?.remove(); this.peek = null; if (!uid) return;
+    if (uid === this.peekFor || this.coach || inHand && this.busy) return; // 튜토리얼의 말과 구르는 주사위를 가리지 않는다
+    this.peekFor = uid; this.peek?.remove(); this.peek = null; if (!uid) return;
     const c = inHand ? this.cards.find(x => x.uid === uid) : this.unit(uid); if (!c) return; const e = peekEl(c, inHand ? c.power : this.power(c as Unit)); e.style.visibility = 'hidden'; this.st.scene.append(e); this.peek = e;
     const x = inHand ? parseFloat(this.faces.get(uid)!.style.left) : this.pos(uid).x, w = 250;
     if (inHand) { e.style.left = Math.max(10, Math.min(1270 - w, x - w / 2)) + 'px'; e.style.bottom = '150px'; } else { e.style.left = (x > 700 ? x - w - 72 : x + 72) + 'px'; e.style.top = Math.max(12, Math.min(708 - e.offsetHeight, this.pos(uid).y - e.offsetHeight / 2)) + 'px'; e.classList.add('slow'); }
@@ -210,14 +219,14 @@ export class BattleView {
 
   // ───── 행동 ─────
   private async place(c: Card): Promise<void> {
-    const onto = this.onto; this.mark(0); if (onto) { this.held = null; this.gap.classList.remove('on'); return this.show(this.b.stack(c, onto)); }
-    if (!this.b.canPlay(c)) { this.snd.ui('no'); this.st.hint('빛나는 같은 양 위에 놓으면 합쳐진다.'); return this.drop(); }
-    const at = this.gap.classList.contains('on') ? this.at : this.rows.p.length; this.held = null; this.gap.classList.remove('on'); await this.show(this.b.play(c, at)); }
+    const onto = this.onto; this.mark(0); if (onto && this.may('stack', c.id)) { this.held = null; this.gap.classList.remove('on'); this.coach?.did('stack'); return this.show(this.b.stack(c, onto)); }
+    if (!this.b.canPlay(c) || !this.may('play', c.id)) { this.snd.ui('no'); this.st.hint('빛나는 같은 양 위에 놓으면 합쳐진다.'); return this.drop(); }
+    const at = this.gap.classList.contains('on') ? this.at : this.rows.p.length; this.held = null; this.gap.classList.remove('on'); this.coach?.did('play'); await this.show(this.b.play(c, at)); }
   private async hit(uid: number): Promise<void> {
     const h = this.held; this.held = null; this.drag = null;
     if (h?.k === 'item') await this.spendItem(h.slot, uid);
   }
-  private fetch(): void { if (!this.busy && !this.b.fetchBlock) { this.drop(); this.quip('greed', 2200); void this.show(this.b.fetch()); } }
+  private fetch(): void { if (!this.busy && !this.b.fetchBlock && this.may('fetch')) { this.drop(); this.coach?.did('fetch'); this.quip('greed', 2200); void this.show(this.b.fetch()); } }
   /** 위쪽 줄의 아이템 칸을 눌렀다. 고를 상대가 필요하면 고르게 하고, 아니면 바로 쓴다 */
   private useItem(slot: number): void {
     const id = this.run.items[slot]; if (this.busy || this.b.over || !id) return;
@@ -227,7 +236,7 @@ export class BattleView {
     this.held = null; void this.spendItem(slot);
   }
   private async spendItem(slot: number, target?: number): Promise<void> { const [id] = this.run.items.splice(slot, 1); this.st.hud(this.run); this.st.hint(''); await this.show(this.b.useItem(id, target)); }
-  private async end(): Promise<void> { if (this.busy) return; this.held = null; this.snd.ui('bell'); await this.show(this.b.end()); }
+  private async end(): Promise<void> { if (this.busy || !this.may('end')) return; this.coach?.did('end'); this.held = null; this.snd.ui('bell'); await this.show(this.b.end()); }
 
   // ───── 연출 ─────
   private readonly voice: Say = (ch, rise) => this.snd.murmur(this.b.foe.id, ch, rise);
@@ -247,17 +256,11 @@ export class BattleView {
   private async call(text: string, cls = ''): Promise<void> { this.banner.textContent = text; this.banner.className = 'banner on ' + cls; await anim(this.banner, [{ transform: 'translate(-50%,-50%) scale(.3)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1.08)', opacity: 1, offset: 0.25 }, { transform: 'translate(-50%,-50%)', opacity: 1, offset: 0.75 }, { transform: 'translate(-50%,-50%) scale(1.1)', opacity: 0 }], 640, { easing: 'ease-out' }); this.banner.className = 'banner'; }
   private num(p: Pt, text: string, cls: string): void { if (!clock.speed) return; const e = el('div', 'num ' + cls, text); e.style.left = p.x + 'px'; e.style.top = p.y + 'px'; this.st.scene.append(e); void anim(e, [{ transform: 'translate(-50%,-50%) scale(.4)' }, { transform: 'translate(-50%,-50%) scale(1.25)', offset: 0.2 }, { transform: 'translate(-50%,-50%) scale(1)', offset: 0.7, opacity: 1 }, { transform: 'translate(-50%,-90%)', opacity: 0 }], 900, { easing: 'ease-out' }).then(() => e.remove()); }
   private async show(evs: Ev[]): Promise<void> {
-    this.busy = true; this.drew = 0; this.waves = 0; this.extra = 0; this.rival.fresh(); clearTimeout(this.boring); this.look(0); this.glow(); this.layout(); if (evs.some(e => e.t === 'turn')) this.tell(false);
-    for (let i = 0; i < evs.length; i++) { const e = evs[i], _ = (this.next = evs.slice(i + 1)), soft = (x?: Ev) => x?.t === 'hurt' || x?.t === 'shield' || x?.t === 'buff'; this.snd.play(e); if (['turn', 'draw', 'recycle', 'over', 'burn'].includes(e.t)) await this.tray.close(); await this.step(e); if (soft(e) && !soft(evs[i + 1])) await wait(280); }
-    await this.tray.close();
-    this.busy = false; this.sync(); this.tell(!this.b.over); this.nudge(); if (!this.b.over) this.boring = window.setTimeout(() => { if (this.speech.isConnected && !this.busy) this.quip('idle'); }, IDLE);
+    this.busy = true; this.coach?.hide(); this.drew = 0; this.waves = 0; this.extra = 0; this.rival.fresh(); clearTimeout(this.boring); this.look(0); this.glow(); this.layout(); if (evs.some(e => e.t === 'turn')) this.tell(false);
+    for (let i = 0; i < evs.length && !this.left; i++) { const e = evs[i], _ = (this.next = evs.slice(i + 1)), soft = (x?: Ev) => x?.t === 'hurt' || x?.t === 'shield' || x?.t === 'buff'; this.snd.play(e); if (['turn', 'draw', 'recycle', 'over', 'burn'].includes(e.t)) await this.tray.close(); await this.step(e); if (soft(e) && !soft(evs[i + 1])) await wait(280); }
+    if (this.left) return; await this.tray.close();
+    this.busy = false; this.sync(); this.tell(!this.b.over); if (!this.b.over) { this.coach?.point(); this.boring = window.setTimeout(() => { if (this.speech.isConnected && !this.busy) this.quip('idle'); }, IDLE); }
     if (this.b.over) { this.busy = true; this.glow(); await this.finale(); }
-  }
-  /** 같은 양이 처음 둘 섰을 때 한 번만 합치기를 알려 준다 */
-  private nudge(): void {
-    if (this.b.over || new Set(this.rows.p.map(u => u.id)).size === this.rows.p.length) return;
-    try { if (localStorage.getItem(TOLD)) return; localStorage.setItem(TOLD, '1'); } catch { return; }
-    this.st.hint('<b>합치기</b> 같은 양 위에 포개면 하나로 합쳐진다. 힘은 더하고, 체력은 큰 쪽만.');
   }
   private async step(e: Ev): Promise<void> {
     const node = 'uid' in e ? this.els.get(e.uid) : undefined, at = 'uid' in e ? this.pos(e.uid) : { x: 640, y: 300 };

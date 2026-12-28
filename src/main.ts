@@ -3,13 +3,15 @@ import { loadAtlas } from './art/portraits';
 import { Sound } from './audio/sound';
 import { Run } from './sim/run';
 import { BattleView } from './view/battle';
+import { lesson } from './sim/lesson';
 import { clock } from './view/dom';
 import { playEvent } from './view/events';
+import { Coach, learn, learned } from './view/guide';
 import { showMap } from './view/map';
 import { announce, loadOpen } from './view/notebook';
 import { rewards } from './view/reward';
 import { Stage } from './view/stage';
-import { ending, rules, title } from './view/title';
+import { ending, title } from './view/title';
 
 async function main(): Promise<void> {
   await loadAtlas();
@@ -17,9 +19,12 @@ async function main(): Promise<void> {
   for (const e of ['pointerdown', 'pointerup', 'keydown']) addEventListener(e, () => snd.unlock());
   st.root.append(snd.panel());
   const dbg: Record<string, unknown> = { st, snd, clock, Run, BattleView, playEvent, rewards, showMap }; (window as unknown as Record<string, unknown>).__game = dbg;
-  let first = true, trip = 1; const known = loadOpen();
+  let trip = 1; const known = loadOpen();
+  // 튜토리얼 판. 처음 나설 때 한 번 거치고, 시작 화면에서 다시 할 수 있다. 모험과는 이어지지 않는다
+  const practice = async (): Promise<void> => { snd.scene('battle', 0); const run = new Run(1); run.items = []; const v = new BattleView(st, run, lesson(), snd, new Coach()); dbg.battle = v; await v.play(); learn(); };
   for (;;) {
-    snd.scene('title'); await title(st, trip, known); if (first) { await rules(st); first = false; }
+    snd.scene('title'); while (await title(st, trip, known) === 'lesson') { await practice(); snd.scene('title'); }
+    if (!learned()) await practice();
     const run = new Run((dbg.seed as number) ?? (Date.now() & 0x7fffffff), known); dbg.run = run; run.trip = trip;
     // 나서기 전에 유물 셋 중 하나를 고른다
     snd.scene('gift', run.region); await playEvent(st, run, 'gift', snd, true);
