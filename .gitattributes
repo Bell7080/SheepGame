@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.png binary
+*.webp binary
+# tools/atlas.py가 만드는 파일과 글꼴. 손으로 합치지 않는다.
+src/art/atlas.ts -diff linguist-generated
+src/art/backdrops.ts -diff linguist-generated
+src/styles/00-font.css -diff linguist-generated

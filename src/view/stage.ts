@@ -1,0 +1,121 @@
+// 밤 들판. 모든 장면의 바탕이고, 울타리 너머 배차 담당 양과 말풍선, 상단 표시줄을 맡는다.
+import { MAX_ITEMS, type Run } from '../sim/run';
+import { ITEMS, RELICS } from '../sim/cards';
+import { REGIONS } from '../sim/leaders';
+import { BACKDROPS } from '../art/backdrops';
+import { icon } from '../art/icons';
+import { piece } from '../art/portraits';
+import { anim, button, clock, el, tip } from './dom';
+import { cardEl, describe, tierTag } from './card';
+import { guideBattle } from './guide';
+import { typeOut, type Say, type Typing } from './talk';
+import { Teller, type Mood } from './teller';
+import type { Card, RelicId, Unit } from '../sim/types';
+
+/** 배차 담당 양이 한 글자를 말하는 시간 */
+const CHAR = 42;
+
+/** 양들이 모여 서는 자리(w×h). 다 들어가는 가장 큰 크기로 맞춘다. */
+export function herd(n: number, w: number, h: number): HTMLElement {
+  const g = el('div', 'flock'); let z = 1.2;
+  while (z > 0.4 && Math.ceil(n / Math.floor(w / (164 * z))) * 184 * z > h) z -= 0.02;
+  g.style.width = w + 'px'; g.style.setProperty('--z', z.toFixed(2)); return g;
+}
+
+export class Stage {
+  readonly root = document.getElementById('stage')!;
+  readonly scene = el('div', 'scene');
+  private readonly field = el('div', 'field tabletop');
+  private readonly line = el('div', 'line');
+  private readonly bar = el('div', 'bar');
+  private readonly tipBox = el('div', 'tip');
+  private readonly teller = new Teller();
+  private readonly veil = el('div', 'veil');
+  private seen = { hay: 0, hp: 0, deck: 0 };
+  onSay: Say = () => {};
+  private typing: Typing | null = null;
+  /** 위쪽 줄의 사용 아이템을 눌렀을 때. 전투 화면이 맡는다 */
+  onItem: ((slot: number) => void) | null = null;
+
+  constructor() {
+    this.line.setAttribute('role', 'status');
+    const hedge = el('div', 'hedge'); for (const x of [0, 104, 208]) { const p = piece('p_fence', 112); p.style.left = x + 'px'; hedge.append(p); }
+    this.root.append(this.field, this.teller.canvas, hedge, el('div', 'air'), this.scene, this.line, this.bar, this.tipBox, el('div', 'gloom'), this.veil);
+    const fit = () => { const k = Math.min(innerWidth / 1280, innerHeight / 720); this.root.style.transform = `translate(-50%,-50%) scale(${k})`; };
+    addEventListener('resize', fit); fit();
+    this.root.addEventListener('pointerover', e => { const i = (e.target as HTMLElement).closest('[data-tip]') as HTMLElement | null; this.hint(i?.dataset.tip ?? '', i); });
+  }
+  ready(): void { this.region(0); this.mood('calm'); }
+  /** 배차 담당 양의 자세. 다음에 바꿀 때까지 이어진다. */
+  mood(m: Mood): void { this.teller.mood(m); }
+  /** 배차 담당 양이 말한다. 글자가 차례로 나타나고 몸이 들썩인다. 빈 글이면 말풍선을 치운다. */
+  say(text: string): void {
+    this.typing?.stop(); this.line.replaceChildren(); this.teller.talk(0); if (!text) return;
+    this.typing = typeOut(this.line, text, CHAR, (ch, rise) => { this.teller.talk(160); this.onSay(ch, rise); });
+    void anim(this.line, [{ opacity: 0, transform: 'translateX(-14px) scale(.94)' }, { opacity: 1, transform: 'none' }], 220);
+  }
+  /** 설명 상자를 가리킨 것 바로 아래에 띄운다. 아래가 좁으면 위에 */
+  hint(html: string, by: HTMLElement | null = null): void {
+    this.tipBox.classList.toggle('on', !!html); if (!html) return; this.tipBox.innerHTML = html; if (!by) return;
+    const r = this.root.getBoundingClientRect(), k = r.width / 1280, b = by.getBoundingClientRect(), x = (b.left - r.left) / k, y = (b.top - r.top) / k, w = b.width / k, h = b.height / k, tw = this.tipBox.offsetWidth, th = this.tipBox.offsetHeight;
+    const left = x + w / 2 - tw / 2, top = y + h + 12 + th < 712 ? y + h + 12 : y - th - 12;
+    Object.assign(this.tipBox.style, { left: Math.max(10, Math.min(1270 - tw, left)) + 'px', top: Math.max(10, Math.min(710 - th, top)) + 'px' });
+  }
+  /** 힘을 낸 유물이 튀어 오른다 */
+  flash(r: RelicId): void { const e = this.bar.querySelector(`[data-relic=${r}]`); if (e) void anim(e, [{ transform: 'none' }, { transform: 'scale(1.7) rotate(-8deg)' }, { transform: 'none' }], 460); }
+  /** 카드에 올리면 설명이 뜨게 한다. */
+  explain(e: HTMLElement, c: Card | Unit): HTMLElement { e.dataset.tip = describe(c); return e; }
+  region(i: number): void { if (this.root.dataset.region === REGIONS[i].tint) return; this.root.dataset.region = REGIONS[i].tint; this.field.style.backgroundImage = `url(${BACKDROPS[REGIONS[i].tint]})`; }
+  hud(run: Run | null): void {
+    this.bar.replaceChildren(); if (!run) { this.seen = { hay: 0, hp: 0, deck: 0 }; return; }
+    const life = el('span', 'life', `${icon('hp')}<b>${run.hp}</b><small>/${run.maxHp}</small>`); life.dataset.tip = tip('체력', '0이 되면 끝. 다음 전투까지 이어진다.'); life.classList.toggle('low', run.hp <= run.maxHp * 0.35);
+    const dh = this.seen.deck ? run.hp - this.seen.hp : 0; if (dh) life.append(el('em', dh > 0 ? 'gain' : 'gain down', (dh > 0 ? '+' : '') + dh));
+    const hay = el('span', 'hay', `${icon('hay')}<b>${run.hay}</b>`); hay.dataset.tip = tip('짚', '퀵 보따리상에게 쓰는 돈.');
+    const deck = button(`내 양 떼 ${run.deck.length}`, 'small', () => this.deckView(run.deck)), left = el('div', 'bar-l');
+    // 전투에서는 양치기 옆 하트가 체력을 보여 주므로 위쪽에는 적지 않는다
+    if (this.root.dataset.scene !== 'battle') left.append(life);
+    left.append(hay, this.pack(run)); this.bar.append(left, deck);
+    const shelf = el('div', 'relics', run.relics.map(r => `<i class="sticker t${RELICS[r].tier}" data-relic="${r}">${icon(r)}</i>`).join('')); shelf.querySelectorAll<HTMLElement>('i').forEach((e, i) => { const r = RELICS[run.relics[i]]; e.dataset.tip = tip(r.name, r.text, tierTag(r.tier)); }); this.bar.append(shelf);
+    const d = run.hay - this.seen.hay; if (d) { const p = el('em', d > 0 ? 'gain' : 'gain down', (d > 0 ? '+' : '') + d); hay.append(p); }
+    if (this.seen.deck && this.seen.deck !== run.deck.length) void anim(deck, [{ transform: 'scale(1)' }, { transform: 'scale(1.18)' }, { transform: 'scale(1)' }], 340);
+    this.seen = { hay: run.hay, hp: run.hp, deck: run.deck.length };
+  }
+  /** 사용 아이템 칸 세 개. 빈 칸도 보여 준다 */
+  private pack(run: Run): HTMLElement {
+    const p = el('div', 'pack-row');
+    for (let i = 0; i < MAX_ITEMS; i++) {
+      const id = run.items[i]; if (!id) { const e = el('i', 'potion empty', icon('gift')); e.dataset.tip = tip('빈 칸', `아이템은 ${MAX_ITEMS}개까지.`); p.append(e); continue; }
+      const b = el('button', `potion item sticker t${ITEMS[id].tier}`, icon(id)); b.type = 'button'; b.dataset.slot = String(i); b.setAttribute('aria-label', ITEMS[id].name);
+      b.dataset.tip = tip(ITEMS[id].name, ITEMS[id].text, tierTag(ITEMS[id].tier));
+      b.addEventListener('click', () => this.onItem?.(i)); p.append(b);
+    }
+    return p;
+  }
+  /** 아이템 칸의 한가운데(무대 좌표). 고르는 화살표가 여기서 나간다 */
+  slotAt(i: number): { x: number; y: number } { const e = this.bar.querySelector(`[data-slot="${i}"]`), r = this.root.getBoundingClientRect(), k = r.width / 1280; if (!e) return { x: 150, y: 40 }; const b = e.getBoundingClientRect(); return { x: (b.left + b.width / 2 - r.left) / k, y: (b.bottom - r.top) / k }; }
+  /** 고르는 중인 아이템 칸에 표시한다. 없으면 -1 */
+  pickSlot(i: number): void { this.bar.querySelectorAll<HTMLElement>('.potion').forEach((e, n) => e.classList.toggle('picked', n === i)); }
+  /** 울타리 안에 모인 양 떼 */
+  deckView(deck: readonly Card[]): void {
+    const o = el('div', 'overlay pen'), g = herd(deck.length, 1180, 392), close = () => { o.remove(); removeEventListener('keydown', key); }, key = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
+    for (const c of deck) g.append(this.explain(cardEl(c), c));
+    o.style.backgroundImage = this.field.style.backgroundImage;
+    const rail = (cls: string) => { const r = el('div', 'rail ' + cls); for (let i = 0; i < 9; i++) r.append(piece('p_fence', 150)); return r; };
+    o.append(el('h2', '', `내 양 떼 ${deck.length}마리`), rail('back'), g, rail('front'), button('닫기', '', close)); addEventListener('keydown', key); this.root.append(o);
+  }
+  /** 지역에 들어설 때 뜨는 장 제목. 누르면 바로 넘어간다. */
+  async chapter(small: string, big: string): Promise<void> {
+    if (!clock.speed) return;
+    const o = el('div', 'chapter', `<p>${small}</p><h2>${big}</h2>`); this.root.append(o);
+    await new Promise<void>(done => { o.addEventListener('click', () => done()); setTimeout(done, 1900 / clock.speed); });
+    await anim(o, [{ opacity: 1 }, { opacity: 0 }], 300, { easing: 'linear', fill: 'forwards' }); o.remove();
+  }
+  /** 장면을 갈아 끼운다. */
+  async swap(cls: string): Promise<HTMLElement> {
+    this.hint(''); this.veil.classList.add('on'); await anim(this.veil, [{ opacity: 0 }, { opacity: 1 }], 200, { easing: 'linear' });
+    this.scene.className = 'scene ' + cls; this.scene.replaceChildren(); this.root.dataset.scene = cls.split(' ')[0] === 'battle' ? 'battle' : cls; if (cls === 'battle') this.say('');
+    void anim(this.veil, [{ opacity: 1 }, { opacity: 0 }], 260, { easing: 'linear' }); this.veil.classList.remove('on');
+    if (cls === 'battle') guideBattle(this.root);
+    return this.scene;
+  }
+}

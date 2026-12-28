@@ -1,0 +1,64 @@
+/* 이벤트: 들판에 놓인 소품과 그 앞에 선 양 */
+.diorama{position:absolute;inset:0;transform-origin:50% 262px;transition:transform .5s,filter .5s}
+.diorama>:is(.piece,.prop,.keeper,.eyes){position:absolute;translate:-50% -100%}
+[data-region=snow] .tree{filter:hue-rotate(-62deg) saturate(.55) brightness(1.25)}
+.eyes{width:46px;height:20px;background:radial-gradient(circle at 10px 10px,#ffe9a8 0 7px,#0000 8px),radial-gradient(circle at 36px 10px,#ffe9a8 0 7px,#0000 8px);z-index:1;animation:peek 4.6s infinite}@keyframes peek{0%,42%,48%,92%,100%{transform:none}45%,95%{transform:scaleY(.08)}}
+.fire{overflow:visible}.flame{transform-origin:110px 200px;animation:flick .42s infinite alternate ease-in-out}.flame.b{animation-duration:.31s}.flame.c{animation-duration:.23s}@keyframes flick{from{transform:scale(1.04,.94) skewX(3deg)}to{transform:scale(.95,1.07) skewX(-3deg)}}
+.firelight{position:absolute;inset:0;background:radial-gradient(420px 300px at 50% 66%,#ffb86788,#0000);mix-blend-mode:screen;animation:glowing .5s infinite alternate}@keyframes glowing{to{opacity:.72}}
+.spark{position:absolute;top:440px;width:8px;height:8px;border-radius:50%;background:#ffdf8a;animation:rise 3.2s infinite linear}@keyframes rise{to{transform:translate(28px,-250px) scale(.2);opacity:0}}
+.ripple{transform-origin:360px 82px;animation:ripple 3s infinite linear}.ripple.b{animation-delay:-1.5s}@keyframes ripple{from{transform:scale(.3);opacity:1}to{transform:scale(3);opacity:0}}
+.hang{transform-origin:50% -80px;filter:drop-shadow(0 0 16px #ffcf66);animation:sway 2.8s infinite alternate ease-in-out}@keyframes sway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+.keeper{width:170px;height:146px;z-index:-1;transform-origin:50% 100%;animation:nod 1.7s infinite alternate ease-in-out}@keyframes nod{to{transform:scale(1.03,.96) rotate(-2deg)}}
+/* 양과 선택지. 양 상자(124×174)의 발바닥은 위에서 126px 선이다. */
+.box{position:absolute;left:60px;right:60px;top:262px;bottom:22px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:22px}
+.box>.row{position:relative;gap:70px;align-items:flex-end;margin-bottom:auto;margin-top:50px}.box .row>.card{zoom:1.5}
+/* 양 떼가 모이면 소품은 왼쪽으로 비켜난다 */
+.scene:has(.flock) .diorama .away{opacity:0}.scene:has(.flock) .d-fire{transform:translate(-478px,60px) scale(.78)}
+.flock{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:calc(10px*var(--z)) calc(40px*var(--z))}
+.flock>.card{zoom:var(--z)}.flock>.card:nth-child(odd){translate:0 -7px}.box:has(.flock){left:270px;right:30px}.box .flock{margin:auto 0}
+.deal>*{animation:deal .4s calc(var(--i)*90ms) backwards cubic-bezier(.3,1.4,.5,1)}@keyframes deal{from{transform:translateX(-120px) rotate(-5deg);opacity:0}}
+.choice{cursor:pointer}.box .choice:hover,.choice:focus-visible{transform:translateY(-9px)}.choice:hover .artwork,.pair:hover .artwork{filter:drop-shadow(0 0 10px #ffe08a)}
+.note{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);white-space:nowrap;padding:3px 12px;border-radius:12px;background:var(--ink);color:#ffe9d2;font-size:17px}
+.btn.big{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--paper);font-size:22px}.big b{font-weight:400}
+/* 땅에 놓인 물건 */
+.btn.big:has(.disc){flex-direction:column;gap:0;width:224px;padding:0;border:0;background:none;box-shadow:none;color:var(--ink)}
+.disc{display:grid;place-items:center;width:112px;height:104px}.disc .ic{width:100px;height:100px}
+.sign{display:grid;gap:2px;margin-top:12px;padding:7px 12px 9px;border-radius:12px;background:#d9a57c;border:4px solid var(--ink);width:100%}.sign b{font-size:25px}.sign small{font-size:20px;line-height:1.28;word-break:keep-all}
+.big em{font-style:normal;font-size:22px;display:flex;align-items:center;gap:4px;margin-top:-6px;padding:2px 14px;border-radius:12px;background:var(--gold);border:4px solid var(--ink);z-index:1}.big em .ic{width:24px;height:24px}
+.big.fade{opacity:0;transition:opacity .3s}.big.sold>:not(em){opacity:.25}.big.sold{opacity:1}
+.e-gift .box>.row{gap:54px;margin-top:auto;margin-bottom:6px}
+.burst{position:absolute;left:50%;top:40%;z-index:6;pointer-events:none}
+/* 떨어진 간식 */
+.dropped{position:absolute;translate:-50% -100%}.dropped .ic{width:58px;height:58px;stroke:#2a1020;filter:drop-shadow(0 5px 0 #1f102a66)}
+/* 이긴 뒤 보상 창 */
+.spoils{position:absolute;inset:0;z-index:35;background:#160b1fb8;animation:letter .3s}.spoils [hidden]{display:none}
+.sheet{position:absolute;left:50%;top:50%;width:470px;transform:translate(-50%,-50%);display:grid;gap:18px;justify-items:center;padding:20px 26px 26px;border-radius:30px 26px 32px 24px;background:var(--paper2);border:5px solid var(--ink);box-shadow:0 9px 0 #2a1020aa}.spoils h2{font-weight:400;font-size:44px;color:#ffe27a;-webkit-text-stroke:10px #1c1418;paint-order:stroke fill}
+.sheet h2{margin-top:-52px;font-size:62px;-webkit-text-stroke:14px #1c1418}.spoil-list{display:grid;gap:12px;width:100%}
+.spoil{display:flex;align-items:center;gap:16px;width:100%;padding:9px 16px;text-align:left;background:#fff6e6;animation:deal .35s calc(var(--i)*80ms) backwards cubic-bezier(.3,1.4,.5,1)}.spoil i{flex:none;display:grid;place-items:center;width:58px;height:54px}.spoil .ic{width:54px;height:54px}.spoil span{display:grid;gap:1px}.spoil b{font-weight:400;font-size:28px;line-height:1.15}.spoil small{font-size:20px;opacity:.8}
+.spoil:disabled{opacity:1;background:#d8c4b4;box-shadow:none}.spoil:disabled small{opacity:1}
+.leave.quietly{background:#fff6e6;font-size:20px}.spoil-pick h2{position:absolute;left:0;right:0;top:92px;text-align:center;font-size:36px}.spoil-pick .box{top:150px}.spoil-pick .box:has(.flock){left:60px;right:60px}.spoil-pick .box>.row{margin-top:auto}.spoil-pick .sign{color:var(--ink)}
+.drew{display:flex;align-items:center;gap:8px;margin:-8px 0 -6px;font-size:19px;color:var(--ink)}.drew .ic{width:28px;height:28px}
+.sign .tier{justify-self:center;margin-top:-20px}
+/* 먹이기: 가운데 양, 아래에 그림과 수치. 네모난 단추 없이 글자가 커지고 밑줄이 그어진다 */
+.box>.star{zoom:1.42;margin-top:auto}.box:has(>.star){top:232px;bottom:26px;gap:16px}.scene:has(.star) .diorama>*{opacity:0;transition:opacity .2s}.spoil-pick .box:has(>.star){top:170px;bottom:60px}.treats{display:flex;align-items:flex-start;justify-content:center;gap:30px;margin-bottom:auto}
+.treat{position:relative;display:grid;justify-items:center;align-content:start;gap:8px;min-width:250px;padding:4px 14px 18px;border:0;background:none;font:inherit;color:#fff;text-align:center;cursor:pointer;transition:transform .12s;-webkit-text-stroke:7px #1c1418;paint-order:stroke fill}
+.treat span{display:flex;gap:18px}.treat b{font-weight:400;font-size:26px;line-height:1.1}.treat small{font-size:20px}
+.treat::after{content:"";position:absolute;left:24px;right:24px;bottom:3px;height:9px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 9' preserveAspectRatio='none'%3E%3Cpath d='M3 6C30 1 52 8 80 4s50-2 77 1' fill='none' stroke='%23ffd23f' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E") center/100% 100% no-repeat;transform:scaleX(0);transform-origin:0 50%;transition:transform .18s}
+.treat:hover:not(:disabled),.treat:focus-visible{transform:scale(1.09)}.treat:hover:not(:disabled)::after,.treat:focus-visible::after{transform:none}.treat:disabled{opacity:.4;cursor:default}
+.stat{display:flex;align-items:center;gap:7px;font-style:normal;font-size:42px;line-height:1}.stat u{width:50px;height:50px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 3c3 4 5 5 9 4 0 4 2 6 7 7-3 4-3 7 0 11-5 1-7 3-7 8-4-1-7 0-9 4-3-4-6-5-10-4 0-5-2-7-6-8 2-4 2-7-1-11 5-1 7-3 7-7 4 1 7 0 10-4z' fill='%23ffc23d' stroke='%231c1418' stroke-width='3.4' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}.stat.hp u{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 37C5 26 1 17 4 10c4-8 13-6 16 0 3-6 12-8 16 0 3 7-1 16-16 27z' fill='%23ee4f55' stroke='%231c1418' stroke-width='3.4' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.stat s{width:22px;height:16px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 16'%3E%3Cpath d='M2 8h16M12 2l7 6-7 6' fill='none' stroke='%231c1418' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M2 8h16M12 2l7 6-7 6' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}.stat em{font-style:normal;color:#ffd23f;font-size:52px}.stat.hp em{color:#ff8a8f}.stat em.less{color:#c9bccb;font-size:42px}
+.btn.pass{position:absolute;left:50%;bottom:-14px;margin-left:-110px;width:220px;border:0;background:none;box-shadow:none;color:#fff!important;font-size:24px;padding:4px 8px;-webkit-text-stroke:7px #1c1418;paint-order:stroke fill;text-decoration:underline;text-underline-offset:7px;text-decoration-thickness:3px}.btn.pass:hover{color:#ffd23f}
+.e-fire .treats{position:absolute;left:0;right:0;bottom:86px;gap:330px}.e-fire .box:has(.star) .treats{position:static;gap:22px}
+/* 퀵 보따리상: 배차 담당 양 대신 퀵 기사가 보따리를 펼쳐 놓는다 */
+#stage[data-scene="event e-shop"] :is(.teller,.hedge,.air){display:none}
+.diorama .rug{position:absolute;inset:0;background-size:100% 100%}.scene:has(.rug) .diorama{transform:none;filter:none}
+.diorama>.courier{animation:arrive .7s ease-out backwards}@keyframes arrive{from{transform:translateX(-340px) rotate(-6deg)}70%{transform:translateX(14px) rotate(5deg)}}
+#stage[data-scene="event e-shop"] .line{left:48px;top:300px;max-width:250px;z-index:12}#stage[data-scene="event e-shop"] .line::before{left:110px;bottom:-21px;border-width:21px 9px 0;border-color:var(--ink) #0000 #0000}#stage[data-scene="event e-shop"] .line::after{left:113px;bottom:-12px;border-width:14px 6px 0;border-color:#fff0db #0000 #0000}
+.e-shop .box{left:0;right:0;top:0;bottom:0;display:block}.e-shop .box.sending{display:flex;left:330px;right:70px;top:70px;bottom:30px}
+.wares{position:absolute;display:flex;justify-content:center;gap:12px}.wares.sheep{left:380px;top:56px;width:640px;gap:52px}.wares.sheep~.wares{top:424px;left:336px;width:350px}.wares.sheep~.wares~.wares{left:690px}.wares.sheep~.wares.send{left:1052px;top:326px;width:190px}
+.ware{position:relative;display:grid;justify-items:center;align-content:start;gap:5px;padding:0;border:0;background:none;font:inherit;cursor:pointer;transition:transform .13s;animation:deal .35s calc(var(--i)*45ms) backwards cubic-bezier(.3,1.4,.5,1)}.ware:hover:not(.gone){transform:translateY(-7px) scale(1.05)}
+.ware .card{zoom:1.42}.ware .disc{width:92px;height:88px}.ware .disc .ic{width:82px;height:82px}.ware>b{font-weight:400;font-size:19px;color:#fff;width:112px;line-height:1.15;word-break:keep-all;-webkit-text-stroke:6px #1c1418;paint-order:stroke fill;margin-top:6px}.send .ware>b{width:auto;font-size:23px;margin-top:0}
+.ware>em{display:flex;align-items:center;gap:3px;font-style:normal;font-size:30px;line-height:1;color:#ffe27a;-webkit-text-stroke:7px #1c1418;paint-order:stroke fill}.ware>em .ic{width:32px;height:32px;stroke:#1c1418;filter:drop-shadow(0 0 1px #1c1418)}.ware.poor>em{color:#ff8d80}.ware.poor{cursor:default}.ware.gone{visibility:hidden}
+.why{color:#ff9d92}.e-shop .pass{left:1147px;bottom:122px;font-size:28px}#stage[data-scene="event e-shop"] .gloom{display:none}
+/* 보상 창이 다섯 줄이 되어도 화면에 들어오게 */
+.spoil-list:has(>:nth-child(5)){gap:9px}.spoil-list:has(>:nth-child(5)) .spoil{padding:5px 16px}

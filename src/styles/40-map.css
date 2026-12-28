@@ -1,0 +1,28 @@
+/* 지도 */
+.mapview{position:absolute;inset:0;overflow:hidden auto;scrollbar-width:none;cursor:grab}.mapview::-webkit-scrollbar{display:none}.mapview:active{cursor:grabbing}
+.mapsheet{position:relative;width:1280px}
+/* 왼쪽은 배차 담당 양의 자리. 지도 위에 어둠을 깔아 글자가 읽히게 한다 */
+.mapside{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#1d1226e6 0,#1d1226b8 250px,#0000 372px),linear-gradient(#1d1226cc,#0000 92px)}
+#stage[data-scene=map] .teller{left:172px;top:476px}#stage[data-scene=map] .hedge{left:12px;top:650px}
+#stage[data-scene=map] .line{left:28px;top:auto;bottom:252px;max-width:300px;transform-origin:50% 100%}
+#stage[data-scene=map] .line::before{left:140px;bottom:-21px;border-width:21px 9px 0 9px;border-color:var(--ink) #0000 #0000}#stage[data-scene=map] .line::after{left:143px;bottom:-12px;border-width:14px 6px 0 6px;border-color:#fff0db #0000 #0000}
+.legend{position:absolute;left:30px;top:122px;display:grid;gap:1px}
+.key{display:flex;align-items:center;gap:12px;font-size:22px;color:#fff6e6;background:none!important;cursor:help;-webkit-text-stroke:5px #1c1418;paint-order:stroke fill}.key:hover{color:#ffe27a}
+.key i{width:48px;height:37px;display:grid;place-items:center}
+.node.lit{transform:scale(1.3);--edge:#ffd23f;z-index:5}
+.ground,.mapnight,.mapsheet>svg{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit}
+.mapnight{pointer-events:none;background:radial-gradient(circle at var(--x) var(--y),#ffcf6644 0,#ffb86718 170px,#1d122600 300px,#2a184040 900px);box-shadow:inset 0 0 70px #6b3f4577}
+.mapsheet>svg path{fill:none;stroke:#8a5a5aaa;stroke-width:8;stroke-dasharray:2 17;stroke-linecap:round}
+.mapsheet>svg path.gone{stroke:#8a5a5a44}.mapsheet>svg path.walked{stroke:var(--ink);stroke-dasharray:none;stroke-width:5;opacity:.6}
+.mapsheet>svg path.open{stroke:var(--red);stroke-width:9;stroke-dasharray:14 13;animation:walk 1s linear infinite}@keyframes walk{to{stroke-dashoffset:-27}}
+.deco{position:absolute;transform:translate(-50%,-72%)}
+.node{--edge:#fff6e6;position:absolute;width:78px;height:78px;margin:-39px 0 0 -39px;padding:0;border:0;background:none;box-shadow:none;display:grid;place-items:center;z-index:2;transition:transform .13s}
+.node>*{filter:drop-shadow(2px 0 0 var(--edge)) drop-shadow(-2px 0 0 var(--edge)) drop-shadow(0 2px 0 var(--edge)) drop-shadow(0 -2px 0 var(--edge)) drop-shadow(0 4px 0 #1f102a55)}
+.node:disabled{opacity:1}.node.n-boss{width:180px;height:196px;margin:-98px 0 0 -90px}.node.n-elite{width:96px;margin-left:-48px}
+.node.past{opacity:.3}.node.been{opacity:.6}.node.here{opacity:1}.node.here>*{opacity:0}
+.node.open{--edge:#ffd23f;z-index:4;animation:hop .6s infinite alternate}.node.open .piece{scale:1.18}.node.open:hover{animation:none;transform:scale(1.2)}
+.walker{position:absolute;transform:translate(-50%,-100%);margin-top:22px;z-index:3;pointer-events:none}.walker .portrait{display:block;width:50px;height:43px}
+.walker.lead{z-index:5;filter:drop-shadow(0 0 9px #ffcf66)}
+.walking>*{animation:trot .17s infinite alternate}.walker.walking:nth-of-type(even)>*{animation-delay:-.1s}@keyframes trot{to{transform:translateY(-6px) rotate(4deg)}}
+#stage[data-scene=map] .relics{width:900px}
+.bag{display:block;line-height:0}
