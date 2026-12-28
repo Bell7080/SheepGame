@@ -24,7 +24,7 @@ const BEAST: Record<string, Cry[]> = {
   bear: [{ type: 'sawtooth', f: [85, 125, 100, 58], dur: 0.8, vol: 0.9, rough: 24, depth: 0.85, mouth: 330 }],
 };
 /** 꼬마들은 어른 목소리를 작게 낸다 */
-const SMALL: Record<string, string> = { chick: 'crow', ferret: 'weasel', kitten: 'cat', hoglet: 'hedgehog', pup: 'kit' };
+const SMALL: Record<string, string> = { chick: 'crow', ferret: 'weasel', kitten: 'cat', hoglet: 'hedgehog', pup: 'kit', piglet: 'boar' };
 export function speak(s: Synth, id: string, beast: boolean, vol: number, at: Spot): void {
   if (SMALL[id]) return speak(s, SMALL[id], beast, vol * 0.6, at);
   const v = { pan: at.pan, gain: at.gain * vol * (beast ? 1.7 : 1) };

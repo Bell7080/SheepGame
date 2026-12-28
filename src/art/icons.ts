@@ -15,6 +15,7 @@ const P: Record<string, string> = {
   fly: p('M3 18C2 9 9 3 22 3c0 3-1 5-3 6h2c0 3-2 5-5 5h1c-3 5-9 7-14 4z', SKY) + p('M7 14c4 0 7-2 9-5'),
   watch: p('M1.500 12.500c5-9 16-9 21 0-5 8-16 8-21 0z', WOOL) + o(12, 12, 4, MOSS) + dot(12, 12, 2),
   thorn: p(spikes(9, 11, 5.8), MOSS) + dot(12, 12, 2.4),
+  quake: p('M7 1h10v7h4l-9 8-9-8h4z', RED) + p('M1 17h7l2 3 2-4 2 4 2-3h7v6H1z', WOOD),
   venom: p('M2 4c0 6 1 9 4 12 2-3 3-5 3-8h6c0 3 1 5 3 8 3-3 4-6 4-12z', WOOL) + p('M12 14c-3 4-3 8 0 8s3-4 0-8z', MOSS),
   fork: p('M12 22v-6c0-4-6-3-6-8M12 16c0-4 6-3 6-8') + p('M1.500 9L6 2l4.500 7z', GOLD) + p('M13.500 9L18 2l4.500 7z', GOLD),
   fluffy: o(7, 16, 5, WOOL) + o(17, 16, 5, WOOL) + o(12, 8, 5.500, WOOL) + p('M10 8c1-2 4-1 3 1'),

@@ -1,5 +1,5 @@
-// 양과 들짐승, 특기, 물건, 재주 데이터. 숫자 조절은 여기와 leaders.ts에서 한다.
-import type { Card, CardDef, ItemId, Price, RelicId, SigilId, Snacks, TalentId, Tier } from './types';
+// 양과 들짐승, 특기, 물건 데이터. 숫자 조절은 여기와 leaders.ts에서 한다.
+import type { Card, CardDef, ItemId, Price, RelicId, SigilId, Snacks, Tier } from './types';
 
 const LIST: CardDef[] = [
   { id: 'lamb', name: '아기 양', cost: 1, power: 1, hp: 1, kind: 'sheep', quip: '저 아직 수습인데요…' },
@@ -26,6 +26,7 @@ const LIST: CardDef[] = [
   { id: 'ferret', name: '꼬마 족제비', cost: 1, power: 1, hp: 1, sigils: ['charge'], kind: 'beast' },
   { id: 'kitten', name: '꼬마 고양이', cost: 1, power: 1, hp: 1, kind: 'beast' },
   { id: 'hoglet', name: '꼬마 고슴도치', cost: 1, power: 1, hp: 2, kind: 'beast' },
+  { id: 'piglet', name: '꼬마 멧돼지', cost: 2, power: 1, hp: 3, sigils: ['quake'], kind: 'beast' },
   { id: 'pup', name: '꼬마 늑대', cost: 1, power: 1, hp: 2, kind: 'beast' },
 
   { id: 'kit', name: '새끼 여우', cost: 1, power: 2, hp: 1, kind: 'beast' },
@@ -35,7 +36,7 @@ const LIST: CardDef[] = [
   { id: 'snake', name: '뱀', cost: 3, power: 1, hp: 3, sigils: ['venom'], kind: 'beast' },
   { id: 'fox', name: '여우', cost: 3, power: 3, hp: 3, sigils: ['brave'], kind: 'beast' },
   { id: 'toad', name: '두꺼비', cost: 3, power: 1, hp: 5, sigils: ['watch'], kind: 'beast' },
-  { id: 'boar', name: '멧돼지', cost: 4, power: 4, hp: 4, kind: 'beast' },
+  { id: 'boar', name: '멧돼지', cost: 4, power: 3, hp: 5, sigils: ['quake'], kind: 'beast' },
   { id: 'owl', name: '올빼미', cost: 4, power: 3, hp: 3, sigils: ['fly', 'chime'], kind: 'beast' },
   { id: 'wolf', name: '늑대', cost: 4, power: 3, hp: 4, sigils: ['lead'], kind: 'beast' },
   { id: 'cat', name: '다리 긴 고양이', cost: 5, power: 3, hp: 5, sigils: ['fork'], kind: 'beast' },
@@ -64,6 +65,7 @@ export const SIGILS: Record<SigilId, { name: string; text: string }> = {
   poke: { name: '침 뱉기', text: '나설 때 무작위 적에게 피해 2.' },
   bomb: { name: '폭탄', text: '쓰러질 때 적 모두에게 피해 2.' },
   split: { name: '씨감자', text: '쓰러질 때 아기 둘.' },
+  quake: { name: '땅 구르기', text: '자기 차례가 올 때마다 상대 하수인 모두에게 피해 1.' },
   dream: { name: '꿈결', text: '쓰러지면 손으로 돌아온다.' },
 };
 export const TIERS = ['일반', '고급', '희귀'] as const;
@@ -104,27 +106,12 @@ export const RELICS: Record<RelicId, { name: string; tier: Tier; text: string }>
   rainbow: { name: '무지개 주사위', tier: 2, text: '주사위 +1. 가장 모자란 간식을 준다.' },
   woolly: { name: '양 주사위', tier: 1, text: '주사위 +1. 가끔 아기 양이 나온다.' },
   stroller: { name: '쌍둥이 유모차', tier: 2, text: '더블이면 아기 양 하나, 트리플이면 둘.' },
-  rope: { name: '긴 줄넘기', tier: 1, text: '1, 2, 3이 나오면 한 마리 더 뽑기.' },
+  rope: { name: '긴 줄넘기', tier: 1, text: '1, 2, 3이 나오면 한 장 더 뽑기.' },
   cracker: { name: '생일 폭죽', tier: 1, text: '적 리더에게 더블이면 피해 1, 트리플이면 3.' },
   basket: { name: '큰 바구니', tier: 0, text: '간식 18개까지. 시작할 때 1개씩.' },
   twins: { name: '쌍방울', tier: 2, text: '차례마다 두 마리 뽑기.' },
   comb: { name: '참빗', tier: 2, text: '아기 양 힘 +1, 체력 +1.' },
   blanket: { name: '무릎 담요', tier: 0, text: '이길 때마다 체력 +3.' },
-};
-export const TALENT_COST = 2;
-export const TALENTS: Record<TalentId, { name: string; text: string }> = {
-  baa: { name: '양 세기', text: '아기 양을 부른다.' },
-  peck: { name: '호루라기', text: '무작위 적에게 피해 1.' },
-  deal: { name: '밑장빼기', text: '한 마리 더 뽑는다.' },
-  nap: { name: '멍 때리기', text: '체력 +3.' },
-  copy: { name: '슬쩍', text: '상대 양 하나를 베낀다.' },
-  brew: { name: '독 바르기', text: '하수인 하나에 독니.' },
-  snort: { name: '콧김', text: '하수인 하나 힘 +2.' },
-  charm: { name: '하트 눈', text: '상대 하나 힘 -2.' },
-  toss: { name: '뒤척임', text: '상대 하나에게 피해 2.' },
-  bolt: { name: '문단속', text: '하수인 하나에 두꺼운 털.' },
-  overtime: { name: '야근', text: '하수인 하나 힘 +1, 체력 +1.' },
-  howl: { name: '소집', text: '새끼 여우를 부른다.' },
 };
 
 let uid = 1;
@@ -140,8 +127,7 @@ export const FEED = [{ power: 1, hp: 0 }, { power: 0, hp: 2 }, { power: 2, hp: -
 export type SnackId = 0 | 1 | 2;
 /** 주머니에 담아 둘 수 있는 간식 수. 큰 바구니가 있으면 BASKET_MAX */
 export const SNACK_MAX = 12, BASKET_MAX = 18;
-export const TALENT_PRICE: Price = { snacks: [0, 0, 0], any: TALENT_COST };
-/** 간식을 내고 양 한 마리를 더 데려오는 값 */
+/** 간식을 내고 한 장 더 뽑는 값 */
 export const DRAW_PRICE: Price = { snacks: [0, 0, 0], any: 3 };
 export function priceOf(c: { id: string }): Price { const s = CARDS[c.id].snacks; return s ? { snacks: s, any: 0 } : { snacks: [0, 0, 0], any: 1 }; }
 export const total = (s: Snacks): number => s[0] + s[1] + s[2];

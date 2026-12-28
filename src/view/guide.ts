@@ -1,6 +1,7 @@
 // 첫 전투 길잡이. 아기 양이 옆에서 속삭인다. 전투 화면의 DOM만 읽고, 규칙이나 입력은 건드리지 않는다.
-// 기대는 이름: .hcard.can, .unit.s-p/.ready/.picked, .target, .leader.s-e, .endturn, .talent.s-p
+// 기대는 이름: .hcard.can, .unit.s-p/.ready/.picked, .target, .leader.s-e, .endturn, .more
 import { portrait } from '../art/portraits';
+import { DRAW_PRICE } from '../sim/cards';
 import { button, el } from './dom';
 
 const KEY = 'sheep-night.guide';
@@ -26,7 +27,7 @@ const STEPS: Step[] = [
   { side: 'up', text: '빛나는 양을 판으로 끌어 봐!', at: q => q('.hcard.can'), skip: q => !q('.hcard.can'), done: q => !!q('.unit.s-p') },
   { side: 'down', text: '왼쪽부터 돌격해. 끌면 순서가 바뀌어!', at: q => q('.unit.mine') },
   { side: 'left', text: '저 숫자를 0으로 만들면 이겨!', at: q => q('.leader.s-e') },
-  { side: 'right', text: '남는 간식 2개로 나를 불러!', at: q => q('.talent.s-p') },
+  { side: 'right', text: `남는 간식 ${DRAW_PRICE.any}개로 한 장 더 뽑아!`, at: q => q('.more') },
   { side: 'left', text: '다 됐으면 종을 쳐. 돌격!', at: q => q('.endturn'), done: q => !free(q) },
 ];
 
