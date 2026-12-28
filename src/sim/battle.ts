@@ -187,12 +187,12 @@ export class Battle {
 
   // ───── 안쪽 ─────
   private log(fn: () => void): Ev[] { const keep = this.ev; this.ev = []; fn(); const out = this.ev; this.ev = keep; return out; }
-  /** 한 번 들이받는다. 하수인끼리는 서로 힘만큼 다치고, 상대를 쓰러뜨리고 남은 힘은 리더에게 간다 */
+  /** 한 번 들이받는다. 하수인끼리는 서로 힘만큼 다치고, 상대를 쓰러뜨리고 남은 힘은 사라진다. 뚫고 가기가 있으면 리더에게 간다 */
   private ram(u: Unit): void {
     const foe = other(u.side), target = this.aim(u), v = this.find(target), p = this.powerOf(u); u.acts--; this.ev.push({ t: 'attack', uid: u.uid, target });
     if (!v) this.hitLeader(foe, p);
     else {
-      const back = u.sigils.includes('charge') ? 0 : this.powerOf(v) + (v.sigils.includes('thorn') ? 2 : 0), rest = v.shield ? 0 : p - v.hp; this.hit(v, p, u); this.hit(u, back, v); this.hitLeader(foe, rest);
+      const back = u.sigils.includes('charge') ? 0 : this.powerOf(v) + (v.sigils.includes('thorn') ? 2 : 0), rest = v.shield || !u.sigils.includes('pierce') ? 0 : p - v.hp; this.hit(v, p, u); this.hit(u, back, v); this.hitLeader(foe, rest);
       if (v.hp <= 0 && u.hp > 0 && u.sigils.includes('brave')) { u.power++; this.glow(u); }
     }
     this.settle();
@@ -337,7 +337,7 @@ export class Battle {
 }
 
 // ───── 생각하기: 적 리더와 점검용 봇이 함께 쓴다 ─────
-const WORTH: Partial<Record<SigilId, number>> = { watch: 1, fly: 1, thorn: 1, venom: 2.5, fork: 2, grow: 2.5, lead: 1.5, brave: 1, bomb: 1.2, split: 1.6, dream: 1.5, quake: 3 };
+const WORTH: Partial<Record<SigilId, number>> = { pierce: 1, watch: 1, fly: 1, thorn: 1, venom: 2.5, fork: 2, grow: 2.5, lead: 1.5, brave: 1, bomb: 1.2, split: 1.6, dream: 1.5, quake: 3 };
 export function worth(b: Battle, s: Side): number {
   if (b.over) return b.over.win === (s === 'p') ? 1000 : -1000;
   const side = (x: Side) => { const m = b.camp(x); return m.board.reduce((n, u) => n + b.powerOf(u) * 1.15 + u.hp + (u.shield ? 1.5 : 0) + u.sigils.reduce((k, g) => k + (WORTH[g] ?? 0), 0), 0) + m.hand.length * 1.1 + m.hp * (m.hp < 9 ? 1.1 : 0.75) - (m.hp < 9 ? 3.15 : 0); };

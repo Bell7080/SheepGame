@@ -2,7 +2,7 @@
 import type { Card, CardDef, ItemId, Price, RelicId, SigilId, Snacks, Tier } from './types';
 
 const LIST: CardDef[] = [
-  { id: 'lamb', name: '아기 양', cost: 1, power: 1, hp: 1, kind: 'sheep', quip: '저 아직 수습인데요…' },
+  { id: 'lamb', name: '아기 양', cost: 2, any: 2, power: 1, hp: 1, kind: 'sheep', quip: '저 아직 수습인데요…' },
   { id: 'cloud', name: '구름 양', cost: 2, snacks: [0, 0, 2], power: 1, hp: 2, sigils: ['chime'], kind: 'sheep', quip: '둥둥. 친구도 데려왔어.' },
   { id: 'dazed', name: '멍한 양', cost: 2, snacks: [2, 0, 0], power: 3, hp: 3, kind: 'sheep', quip: '…응? 지금 싸우는 거야?' },
   { id: 'flipped', name: '뒤집힌 양', cost: 2, snacks: [0, 2, 0], power: 1, hp: 5, sigils: ['watch'], kind: 'sheep', quip: '일으켜 주지 마. 편해.' },
@@ -12,12 +12,12 @@ const LIST: CardDef[] = [
   { id: 'ram', name: '숫양', cost: 3, snacks: [1, 0, 2], power: 3, hp: 2, sigils: ['charge'], kind: 'sheep', quip: '비켜! 일단 박고 생각한다!' },
   { id: 'potato', name: '감자 양', cost: 3, snacks: [0, 3, 1], power: 3, hp: 4, sigils: ['split'], kind: 'sheep', tier: 1, quip: '나를 심으면 둘이 나와.' },
   { id: 'nanny', name: '유모 양', cost: 3, snacks: [1, 2, 1], power: 2, hp: 4, sigils: ['call', 'lull'], kind: 'sheep', tier: 1, quip: '우리 아기, 밥은 먹었니?' },
-  { id: 'yam', name: '고구마 양', cost: 3, snacks: [2, 1, 0], power: 2, hp: 5, sigils: ['grow'], kind: 'sheep', tier: 1, quip: '조금만 더 묻어 줘. 크고 있어.' },
+  { id: 'yam', name: '고구마 양', cost: 3, snacks: [2, 1, 0], power: 2, hp: 5, sigils: ['grow', 'pierce'], kind: 'sheep', tier: 1, quip: '조금만 더 묻어 줘. 크고 있어.' },
   { id: 'bomber', name: '폭탄 멘 양', cost: 3, snacks: [1, 0, 2], power: 4, hp: 2, sigils: ['bomb'], kind: 'sheep', tier: 1, quip: '이거 언제 터져? 지금?' },
   { id: 'corn', name: '옥수수 양', cost: 4, snacks: [2, 1, 2], power: 5, hp: 6, sigils: ['flock'], kind: 'sheep', tier: 2, quip: '다 같이 튀겨지자!' },
   { id: 'black', name: '검은 양', cost: 4, snacks: [2, 2, 0], power: 3, hp: 7, sigils: ['venom'], kind: 'sheep', tier: 2, quip: '무리에 낄 생각 없어.' },
   { id: 'longleg', name: '다리 긴 양', cost: 5, snacks: [2, 0, 3], power: 5, hp: 6, sigils: ['fork'], kind: 'sheep', tier: 2, quip: '한 걸음이면 두 번 차지.' },
-  { id: 'giant', name: '산만 한 양', cost: 7, snacks: [2, 3, 2], power: 8, hp: 10, sigils: ['watch'], kind: 'sheep', tier: 2, quip: '나 여기 앉아도 돼?' },
+  { id: 'giant', name: '산만 한 양', cost: 7, snacks: [2, 3, 2], power: 8, hp: 10, sigils: ['watch', 'pierce'], kind: 'sheep', tier: 2, quip: '나 여기 앉아도 돼?' },
 
   { id: 'scarecrow', name: '허수아비', cost: 1, power: 0, hp: 5, sigils: ['watch'], kind: 'thing' },
 
@@ -40,7 +40,7 @@ const LIST: CardDef[] = [
   { id: 'owl', name: '올빼미', cost: 4, power: 3, hp: 3, sigils: ['fly', 'chime'], kind: 'beast' },
   { id: 'wolf', name: '늑대', cost: 4, power: 3, hp: 4, sigils: ['lead'], kind: 'beast' },
   { id: 'cat', name: '다리 긴 고양이', cost: 5, power: 3, hp: 5, sigils: ['fork'], kind: 'beast' },
-  { id: 'bear', name: '곰', cost: 6, power: 5, hp: 7, sigils: ['watch'], kind: 'beast' },
+  { id: 'bear', name: '곰', cost: 6, power: 5, hp: 7, sigils: ['watch', 'pierce'], kind: 'beast' },
 ];
 export const CARDS: Record<string, CardDef> = Object.fromEntries(LIST.map(c => [c.id, c]));
 export const RECRUITS = LIST.filter(c => c.kind === 'sheep' && c.id !== 'lamb');
@@ -49,6 +49,7 @@ export const STARTER = ['lamb', 'lamb', 'lamb', 'dazed', 'dazed', 'dazed', 'flip
 
 export const SIGILS: Record<SigilId, { name: string; text: string }> = {
   watch: { name: '막아서기', text: '이 하수인부터 들이받게 한다.' },
+  pierce: { name: '뚫고 가기', text: '쓰러뜨리고 남은 힘이 리더에게 간다.' },
   charge: { name: '선빵', text: '반격을 받지 않는다.' },
   fly: { name: '넘겨보기', text: '리더를 바로 들이받는다.' },
   thick: { name: '두꺼운 털', text: '첫 피해를 막는다.' },
@@ -129,7 +130,7 @@ export type SnackId = 0 | 1 | 2;
 export const SNACK_MAX = 12, BASKET_MAX = 18;
 /** 간식을 내고 한 장 더 뽑는 값 */
 export const DRAW_PRICE: Price = { snacks: [0, 0, 0], any: 3 };
-export function priceOf(c: { id: string }): Price { const s = CARDS[c.id].snacks; return s ? { snacks: s, any: 0 } : { snacks: [0, 0, 0], any: 1 }; }
+export function priceOf(c: { id: string }): Price { const s = CARDS[c.id].snacks; return s ? { snacks: s, any: 0 } : { snacks: [0, 0, 0], any: CARDS[c.id].any ?? 1 }; }
 export const total = (s: Snacks): number => s[0] + s[1] + s[2];
 export const canPay = (have: Snacks, p: Price): boolean => p.snacks.every((n, i) => have[i] >= n) && total(have) - total(p.snacks) >= p.any;
 /** 값을 치르고 남은 간식. 아무거나 되는 값은 가장 많은 간식부터 낸다 */

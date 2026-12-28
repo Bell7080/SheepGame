@@ -22,7 +22,7 @@ interface Pt { x: number; y: number }
 const ROW: Record<Side, number> = { e: 226, p: 368 }, HERO: Record<Side, Pt> = { e: { x: 640, y: 82 }, p: { x: 640, y: 498 } }, GAP = 132;
 const HAND_Y = 644, DECK: Record<Side, Pt> = { p: { x: 1196, y: 640 }, e: { x: 1196, y: 60 } };
 /** 리더마다 한 글자를 말하는 시간. 적지 않으면 52 */
-const PACE: Record<string, number> = { rookie: 44, weasel: 44, cat: 74, king: 64 };
+const PACE: Record<string, number> = { rookie: 44, weasel: 44, cat: 74, king: 64, crow: 50, fox: 66 };
 /** 싸우는 중의 한마디 사이에 두는 시간, 내 차례에 이만큼 가만히 있으면 말을 건다 */
 const FAST = 3, QUIET = 5000, IDLE = 25000;
 type Held = { k: 'card'; card: Card } | { k: 'unit'; uid: number } | { k: 'item'; id: ItemId; slot: number } | null;

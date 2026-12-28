@@ -1,5 +1,6 @@
 // 지도 화면. 갈 칸을 고르면 양 떼가 길을 따라 걸어간 뒤 그 번호를 돌려준다.
-import { ROWS, type Run } from '../sim/run';
+import { ROWS } from '../sim/map';
+import type { Run } from '../sim/run';
 import type { NodeKind } from '../sim/types';
 import { LEADERS, REGIONS } from '../sim/leaders';
 import { piece, plump } from '../art/portraits';
@@ -60,9 +61,10 @@ export async function showMap(st: Stage, run: Run): Promise<number> {
       const open = run.open.includes(n.id), p = pos.get(n.id)!, info = NODE[n.kind] ?? { name: '낯선 곳', text: '' };
       const b = button('', `node n-${n.kind}`, () => void go(n.id));
       b.disabled = !open; b.classList.toggle('open', open); b.classList.toggle('past', n.row <= passed && n.id !== run.at); b.classList.toggle('been', memo.trail.includes(n.id)); b.classList.toggle('here', n.id === run.at);
-      b.style.left = p.x + 'px'; b.style.top = p.y + 'px'; const foe = n.foe && n.kind !== 'mystery' ? LEADERS[n.foe] : null, name = foe ? foe.name : info.name;
+      b.style.left = p.x + 'px'; b.style.top = p.y + 'px';
       b.append(mark(n.kind, BIG[n.kind] ?? 70));
-      b.dataset.kind = n.kind; b.dataset.tip = foe ? tip(name, `체력 ${run.foeHp(n)}. ${foe.style}`) : tip(info.name, info.text); b.setAttribute('aria-label', name);
+      // 누가 기다리는지는 들어가 봐야 안다(응태)
+      b.dataset.kind = n.kind; b.dataset.tip = tip(info.name, info.text); b.setAttribute('aria-label', info.name);
       sheet.append(b);
     }
     let gone = false;

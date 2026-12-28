@@ -18,4 +18,4 @@ function test(id: string) {
   }
   const k = N * 5; return { id, win: win / k * 100, left: left / k, turns: turns / k, use: played / Math.max(1, seen) * 100, wait: wait / Math.max(1, played), spare: spare / turns, hand: hand / turns, plays: plays / turns, full: full / turns * 100 };
 }
-for (const id of only ?? ['lamb', ...RECRUITS.map(c => c.id)]) { const r = test(id), c = CARDS[id]; console.log(`${c.name}\t${(c.snacks ?? ['아무거나1']).join('')}\t${c.power}/${c.hp} ${c.sigils ?? ''}\t이김 ${r.win.toFixed(0)}%\t남은체력 ${r.left.toFixed(1)}\t${r.turns.toFixed(1)}차례\t냄 ${r.use.toFixed(0)}%\t기다림 ${r.wait.toFixed(1)}\t남는 간식 ${r.spare.toFixed(1)}\t손 ${r.hand.toFixed(1)}\t차례당 ${r.plays.toFixed(2)}장`); }
+for (const id of only ?? ['lamb', ...RECRUITS.map(c => c.id)]) { const r = test(id), c = CARDS[id]; console.log(`${c.name}\t${(c.snacks ?? [`아무거나${c.any ?? 1}`]).join('')}\t${c.power}/${c.hp} ${c.sigils ?? ''}\t이김 ${r.win.toFixed(0)}%\t남은체력 ${r.left.toFixed(1)}\t${r.turns.toFixed(1)}차례\t냄 ${r.use.toFixed(0)}%\t기다림 ${r.wait.toFixed(1)}\t남는 간식 ${r.spare.toFixed(1)}\t손 ${r.hand.toFixed(1)}\t차례당 ${r.plays.toFixed(2)}장`); }
