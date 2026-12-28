@@ -1,7 +1,7 @@
 // 규칙 쪽 공용 타입. 화면(view)은 이 타입과 Ev만 보고 그린다.
 import type { Combo, Rolled } from './dice';
 export type Side = 'p' | 'e';
-export type SigilId = 'watch' | 'charge' | 'fly' | 'thick' | 'thorn' | 'venom' | 'fork' | 'grow' | 'lead' | 'brave'
+export type SigilId = 'pierce' | 'watch' | 'charge' | 'fly' | 'thick' | 'thorn' | 'venom' | 'fork' | 'grow' | 'lead' | 'brave'
   | 'chime' | 'call' | 'lull' | 'flock' | 'poke' | 'bomb' | 'split' | 'dream' | 'quake';
 
 /** 간식 개수: 고구마, 감자, 옥수수 차례 */
@@ -13,8 +13,10 @@ export interface CardDef {
   id: string; name: string; power: number; hp: number;
   /** 상대가 낼 때 드는 먹이. 점검용 봇이 값어치를 어림할 때도 쓴다 */
   cost: number;
-  /** 양치기가 낼 때 드는 간식. 없으면 아무 간식 1개 */
+  /** 양치기가 낼 때 드는 간식. 없으면 아무 간식 any개 */
   snacks?: Snacks;
+  /** 아무 간식으로 부르는 양의 값. 적지 않으면 1 */
+  any?: number;
   sigils?: readonly SigilId[];
   kind: 'sheep' | 'beast' | 'thing';
   /** 등급. 적지 않으면 일반 */

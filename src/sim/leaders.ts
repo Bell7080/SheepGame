@@ -1,4 +1,5 @@
 // 지역과 적 리더. 전투 칸마다 리더 한 명이 기다린다. 첫 지역의 리더는 늑대왕이 사장인 경쟁 회사 '늑대왕배송'의 직원들이다.
+import type { Cast } from './map';
 import type { Leader } from './types';
 
 export const BOY = { id: 'boy', name: '양치기 소년', hp: 20 };
@@ -42,19 +43,23 @@ const PLAN: Record<string, Pick<Leader, 'open' | 'heavy' | 'plan' | 'rage' | 'la
     later: [{}, { open: rep('pup*3'), plan: [{ name: '업무 지시', cheer: [1, 0], units: rep('wolf') }, { name: '야근 결재', units: rep('wolf pup') }, { name: '성과 압박', cheer: [2, 1] }] }] },
   bear: { open: rep('hedgehog hoglet'), heavy: 'bear', plan: [{ name: '뒤척이기', heal: 2, units: rep('hoglet') }, { name: '이불 걷어차기', units: rep('boar') }, { name: '잠꼬대', cheer: [1, 0] }],
     later: [{}, { open: rep('hedgehog*2'), plan: [{ name: '뒤척이기', heal: 2, units: rep('hedgehog') }, { name: '이불 걷어차기', units: rep('boar') }, { name: '곰 세 마리', units: rep('bear') }] }] },
-  fox: { open: rep('kit*2'), heavy: 'fox', plan: [{ name: '슬쩍하기', draw: 1, units: rep('kit') }, { name: '망보기', units: rep('weasel kit') }, { name: '한탕', units: rep('fox kit') }],
-    later: [{}, { open: rep('weasel*2'), plan: [{ name: '슬쩍하기', draw: 1, units: rep('kit*2') }, { name: '망보기', units: rep('fox') }, { name: '한탕', units: rep('fox*2') }] }] },
+  // 여우는 늘 첫 번째 사나운 리더라서 처음에는 조금 무르다
+  fox: { open: rep('kit*2'), heavy: 'weasel', plan: [{ name: '슬쩍하기', draw: 1, units: rep('kit') }, { name: '망보기', units: rep('weasel') }, { name: '한탕', units: rep('fox') }],
+    later: [{ heavy: 'fox' }, { open: rep('weasel*2'), plan: [{ name: '슬쩍하기', draw: 1, units: rep('kit*2') }, { name: '망보기', units: rep('fox') }, { name: '한탕', units: rep('fox*2') }] }] },
+  tiger: { open: rep('kitten*3'), heavy: 'boar', plan: [{ name: '어흥!', cheer: [1, 0] }, { name: '산길 막기', units: rep('boar') }, { name: '고양이 손 빌리기', units: rep('kitten*3') }],
+    later: [{}, { open: rep('kitten*2 cat'), plan: [{ name: '어흥!!', cheer: [2, 0] }, { name: '산길 막기', units: rep('boar kitten') }, { name: '호랑이 굴', units: rep('bear') }] }] },
   // 양치기를 바로 때리는 일은 하지 않는다(응태). 하수인의 수와 땅 구르기로 몰아붙인다
   king: { open: rep('pup*2 wolf'), heavy: 'wolf', plan: [{ name: '새벽 배송조', units: rep('pup*3') }, { name: '성과급', cheer: [1, 1], units: rep('wolf') }, { name: '당일 배송', units: rep('wolf piglet') }, { name: '단체 출근', units: rep('bear pup*2') }],
     rage: [{ name: '별점 테러', units: rep('boar wolf') }, { name: '전 직원 야근', units: rep('bear wolf') }, { name: '특별 상여금', cheer: [2, 1] }] },
 };
 const LIST: Leader[] = ([
-  // 팀원 그림. 이름은 임시
+  // 신입 늑대, 까마귀, 족제비, 고양이, 여우, 호랑이는 팀원 그림. 이름은 임시
   { id: 'rookie', name: '신입 늑대', bulk: 0, gang: rep('wolf kit'), style: '장난치듯 떼로 몰려온다.', deck: rep('kit*4 weasel*2 fox*2 wolf*2'), hello: '어, 양이다! 도시락이 걸어왔네?' },
   { id: 'crow', name: '까마귀 반장', bulk: 0, gang: rep('crow kit'), style: '하늘로 넘어와 양치기만 노린다.', deck: rep('kit*3 crow*5 weasel hedgehog'), hello: '삑. 여기부터 늑대왕배송 구역입니다. 통행증이요.' },
   { id: 'weasel', name: '족제비 타짜', bulk: -1, gang: rep('weasel fox'), style: '몸은 약하지만 때리고도 안 다친다.', deck: rep('kit*3 weasel*5 fox hedgehog'), hello: '한 판 하시죠. 지시면 양은 저희가 배송합니다. 밑장은 안 빼요.' },
-  { id: 'cat', name: '다리 긴 고양이', bulk: 1, gang: rep('hedgehog*2 kitten'), style: '느긋하게 버티다가 긴 다리로 두 번 찬다.', deck: rep('kit*3 hedgehog*4 toad cat*2'), hello: '…퇴근 10분 전인데요. 양만 두고 가 주세요.' },
+  { id: 'cat', name: '졸린 고양이', bulk: 1, gang: rep('hedgehog*2 kitten'), style: '하품하며 버티다가 긴 다리로 두 번 찬다.', deck: rep('kit*3 hedgehog*4 toad cat*2'), hello: '…퇴근 10분 전인데요. 양만 두고 가 주세요.' },
   { id: 'fox', name: '여우 대도', bulk: 0, gang: rep('fox weasel'), style: '쓰러뜨릴수록 사나워지는 도둑 떼.', deck: rep('kit*3 fox*4 weasel*2 crow'), hello: '네 양, 이미 절반은 내 거야. 나머지도 줘.', trick: 'pack', trickLine: '얘들아, 짐 싸라. 몽땅 들고 튄다!' },
+  { id: 'tiger', name: '호랑이 산군', bulk: 1, gang: rep('cat boar'), style: '고갯길의 주인. 덩치를 세워 길을 막는다.', deck: rep('kit*2 cat*3 boar*3 bear*2 hedgehog*2'), hello: '양 하나 주면 안 잡아먹지.' },
   { id: 'snake', name: '뱀 점쟁이', bulk: -2, gang: rep('snake toad'), style: '약골이지만 독니에 닿으면 큰 양도 쓰러진다.', deck: rep('kit*2 snake*4 toad*3 hedgehog owl'), hello: '점괘가 나왔쓰. 너는 오늘 진다쓰.' },
   { id: 'boar', name: '멧돼지 두목', bulk: 2, gang: rep('boar weasel'), style: '꾀는 없고 힘만 세다.', deck: rep('kit*3 boar*4 weasel*3 hedgehog'), hello: '으하하! 비켜 가는 법은 안 배웠다!' },
   { id: 'mary', name: '마담 메리', bulk: 0, gang: rep('owl fox'), style: '차를 마시며 체력을 되찾고 웃으며 버틴다.', deck: rep('kit*2 owl*2 fox*3 crow*3 cat'), hello: '어머, 이렇게 귀여운 손님이. 양은 두고 가렴.' },
@@ -68,14 +73,15 @@ export const LEADERS: Record<string, Leader> = Object.fromEntries(LIST.map(l => 
 export const atStage = (l: Leader, stage: number): Leader => (l.later ?? []).slice(0, stage).reduce<Leader>((a, x) => ({ ...a, ...x }), l);
 /** 첫 전투에서 늘 만나는 리더(임시로 고정, 응태). 뒤에서는 나오지 않는다 */
 export const FIRST_FOE = 'rookie';
-export const REGIONS = [
-  { name: '달맞이 초원', tint: 'meadow', foes: ['crow', 'weasel', 'cat', 'snake', 'boar'], elites: ['mary', 'gate', 'manager', 'bear', 'fox'], boss: 'king' },
-  { name: '안개 숲', tint: 'forest', foes: ['snake', 'boar', 'mary'], elites: ['snake', 'boar', 'mary'], boss: 'bear' },
-  { name: '눈 덮인 고개', tint: 'snow', foes: ['gate', 'manager', 'boar'], elites: ['gate', 'manager', 'boar'], boss: 'fox' },
-] as const;
+/** foes와 elites의 main은 자주, guest는 가끔 나온다. 첫 지역의 main은 팀원 그림이 있는 리더들이다(응태) */
+export const REGIONS: readonly { name: string; tint: string; foes: Cast; elites: Cast; boss: string }[] = [
+  { name: '달맞이 초원', tint: 'meadow', foes: { main: ['crow', 'weasel', 'cat'], guest: ['snake', 'boar'] }, elites: { main: ['fox', 'tiger'], guest: ['mary', 'manager', 'bear'] }, boss: 'king' },
+  { name: '안개 숲', tint: 'forest', foes: { main: ['snake', 'boar', 'mary'], guest: [] }, elites: { main: ['snake', 'boar'], guest: ['mary'] }, boss: 'bear' },
+  { name: '눈 덮인 고개', tint: 'snow', foes: { main: ['gate', 'manager', 'boar'], guest: [] }, elites: { main: ['gate', 'manager'], guest: ['boar'] }, boss: 'fox' },
+];
 /** 이번에 완성하는 지역 수. 3으로 바꾸면 만들어 둔 둘째, 셋째 지역까지 이어진다 */
 export const PLAY_REGIONS: number = 1;
 /** 지역마다 리더의 바탕 체력. 여기에 리더마다 다른 몸집(bulk)을 더한다. 첫 줄, 보스 바로 앞줄, 보스. 사이는 고르게 는다 */
-export const FOE_HP = [[8, 18, 75], [9, 12, 15], [12, 15, 19]] as const;
+export const FOE_HP = [[6, 12, 85], [9, 12, 15], [12, 15, 19]] as const;
 /** 사나운 리더(엘리트)는 REGIONS의 elites에서 나온다. 체력이 더 많고, 먼저 깔린 하수인에 강한 짐승(heavy)을 하나 더 세운다 */
 export const ELITE_HP = 1;

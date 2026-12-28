@@ -3,6 +3,7 @@ import { FEED, ITEMS, RECRUITS, RELICS, SNACKS, STARTER, makeCard, type SnackId 
 import { MAX_PIP, PLAIN, diceOf } from './dice';
 import { Battle } from './battle';
 import { BOY, ELITE_HP, FIRST_FOE, FOE_HP, LEADERS, PLAY_REGIONS, REGIONS, atStage } from './leaders';
+import { ROWS, drawMap, seat } from './map';
 import { Rng } from './rng';
 import { UNLOCKS, blank, isLocked, noteBattle, noteMeal } from './unlock';
 import type { Card, ItemId, Loot, MapNode, NodeKind, RelicId, Tier } from './types';
@@ -19,20 +20,9 @@ export const PRICES = { sheep: [3, 4, 6], relic: [5, 6, 8], item: [2, 3, 4] } as
 const BLANKET = 3;
 /** 모닥불에서 쉬면 차는 체력, 보스를 넘으면 느는 최대 체력과 차는 체력 */
 export const FIRE_REST = 12, BOSS_MAX = 3, BOSS_REST = 10;
-/** 지도의 크기: 세로 줄 수(보스 빼고), 가로 자리, 아래에서 위로 긋는 길의 수 */
-export const ROWS = 13;
-const COLS = 7, TRAILS = 6;
-/** 맨 아래에서 몇 줄이 모두 전투인지, 어느 길로 가도 보스 전에 치르는 전투의 최소 횟수 */
-const OPENING = 2, MIN_FIGHTS = 6;
-/** 모두 배낭(유물 셋 중 하나)인 줄. 출발할 때 받는 하나와 더해, 누구나 보스 전에 유물을 넷은 얻는다 */
-export const GIFT_ROWS: readonly number[] = [3, 6, 9];
 /** 적이 한 단계 세지는 줄(0부터). 단계마다 나오는 하수인은 leaders.ts의 later */
 export const STEPS: readonly number[] = [4, 8];
 export const stageOf = (row: number): number => STEPS.filter(r => row >= r).length;
-/** 아무 칸이나 나올 수 있는 줄에서 종류가 나올 무게와, 나오기 시작하는 줄 */
-const MIX: readonly (readonly [NodeKind, number, number])[] = [['battle', 46, 0], ['mystery', 24, 2], ['elite', 14, 3], ['fire', 10, 3], ['shop', 13, 4]];
-/** 길 위에서 바로 이어 나오지 않는 칸 */
-const APART: readonly NodeKind[] = ['elite', 'fire', 'shop'];
 /** 미지의 칸에서 나오는 일. 같은 것이 여러 번이면 그만큼 자주 나온다 */
 const SECRET: readonly NodeKind[] = ['feast', 'feast', 'feast', 'gift', 'gift', 'battle'];
 
@@ -65,55 +55,8 @@ export class Run {
   constructor(readonly seed: number, readonly known: Set<string> = new Set()) { this.rng = new Rng(seed); this.buildMap(); }
 
   private buildMap(): void {
-    this.at = -1; this.fights = 0;
-    // 쉴 곳과 사나운 리더가 너무 적거나, 어느 길로 들어서면 상인을 못 만나는 지도는 다시 그린다
-    const sells = (n: MapNode): boolean => n.kind === 'shop' || n.next.some(i => sells(this.map[i]));
-    for (let k = 0; k < 300; k++) { this.map = this.draw(); this.stiffen(); const n = (x: NodeKind) => this.map.filter(m => m.kind === x && m.row < ROWS - 1).length; if (n('elite') >= 4 && this.map.every(m => m.row > 0 || sells(m)) && n('fire') >= 3) break; }
-    const foes = this.rng.shuffle([...REGIONS[this.region].foes]), elites = this.rng.shuffle([...REGIONS[this.region].elites]);
-    // 이웃한 줄에서는 되도록 다른 리더를 만난다
-    for (const n of this.map) if (n.kind === 'boss') n.foe = REGIONS[this.region].boss; else if (n.row === 0 && this.region === 0) n.foe = FIRST_FOE; else if (n.kind === 'elite') n.foe = elites[(n.row + Math.round(n.x * COLS)) % elites.length]; else if (n.kind === 'battle' || n.kind === 'mystery') n.foe = foes[(n.row + Math.round(n.x * COLS)) % foes.length];
-  }
-  /** 전투가 가장 적은 길을 찾아, 모자라면 그 길 위의 칸을 전투로 바꾼다. 어느 길로 틀어도 MIN_FIGHTS번은 싸운다 */
-  private stiffen(): void {
-    for (let guard = 0; guard < 60; guard++) {
-      const best = new Map<number, { n: number; way: MapNode[] }>();
-      for (const m of [...this.map].sort((a, b) => b.row - a.row)) {
-        const up = m.next.map(i => best.get(i)!).sort((a, b) => a.n - b.n)[0];
-        best.set(m.id, { n: (m.kind === 'battle' || m.kind === 'elite' ? 1 : 0) + (up?.n ?? 0), way: [m, ...(up?.way ?? [])] });
-      }
-      const least = this.map.filter(m => m.row === 0).map(m => best.get(m.id)!).sort((a, b) => a.n - b.n)[0]; if (least.n >= MIN_FIGHTS) return;
-      this.rng.pick(least.way.filter(m => !['battle', 'elite', 'boss'].includes(m.kind) && !GIFT_ROWS.includes(m.row) && m.row !== ROWS - 1)).kind = 'battle';
-    }
-  }
-  /** 아래에서 위로 여러 길을 긋는다. 길은 만나고 갈라지지만 서로 가로지르지 않는다 */
-  private draw(): MapNode[] {
-    const grid: (MapNode | undefined)[][] = Array.from({ length: ROWS }, () => []), all: MapNode[] = [], cols: number[][] = Array.from({ length: ROWS }, () => []);
-    const at = (row: number, col: number): MapNode => { let n = grid[row][col]; if (!n) { n = grid[row][col] = { id: 0, row, x: (col + 0.5 + (this.rng.next() - 0.5) * 0.34) / COLS, kind: 'battle', next: [] }; cols[row].push(col); all.push(n); } return n; };
-    const ups = new Map<MapNode, MapNode[]>(), link = (a: MapNode, b: MapNode) => { const u = ups.get(a) ?? []; if (!u.includes(b)) u.push(b); ups.set(a, u); };
-    // 들머리는 왼쪽, 가운데, 오른쪽에 고루 벌린다
-    const starts = [0, 2, 4, 6].map(c => Math.min(COLS - 1, c + this.rng.int(2)));
-    for (let t = 0; t < TRAILS; t++) {
-      let col = starts[t % starts.length];
-      for (let row = 0; row < ROWS - 1; row++) {
-        const here = at(row, col), crosses = (to: number) => { const side = grid[row][to]; return to !== col && !!side && (ups.get(side) ?? []).some(u => u === grid[row + 1][col]); };
-        // 아직 빈 자리로 갈 마음이 더 크다. 길이 가운데로 몰리지 않고 지도를 넓게 쓴다
-        const to = this.rng.pick([col - 1, col, col + 1].filter(c => c >= 0 && c < COLS && !crosses(c)).flatMap(c => (grid[row + 1][c] ? [c] : [c, c, c])));
-        link(here, at(row + 1, to)); col = to;
-      }
-    }
-    const boss: MapNode = { id: 0, row: ROWS, x: 0.5, kind: 'boss', next: [] };
-    for (const n of all) if (n.row === ROWS - 1) link(n, boss);
-    all.sort((a, b) => a.row - b.row || a.x - b.x); all.push(boss); all.forEach((n, i) => { n.id = i; });
-    for (const [a, u] of ups) a.next = u.map(b => b.id).sort((x, y) => x - y);
-    for (const n of all) {
-      if (n.kind === 'boss' || n.row < OPENING) continue;
-      if (GIFT_ROWS.includes(n.row)) { n.kind = 'gift'; continue; }
-      if (n.row === ROWS - 1) { n.kind = 'fire'; continue; }
-      const below = all.filter(b => b.next.includes(n.id)), sibs = below.flatMap(b => b.next).filter(i => i < n.id).map(i => all[i].kind);
-      const can = MIX.filter(([k, , from]) => n.row >= from && !(APART.includes(k) && below.some(b => b.kind === k)) && !(k === 'fire' && n.row === ROWS - 2)), fresh = can.filter(([k]) => !sibs.includes(k)), from = fresh.length ? fresh : can;
-      let roll = this.rng.next() * from.reduce((s, m) => s + m[1], 0); n.kind = from[from.length - 1][0]; for (const [k, w] of from) { roll -= w; if (roll < 0) { n.kind = k; break; } }
-    }
-    return all;
+    const here = REGIONS[this.region]; this.at = -1; this.fights = 0; this.map = drawMap(this.rng); seat(this.map, this.rng, here.foes, here.elites);
+    for (const n of this.map) if (n.kind === 'boss') n.foe = here.boss; else if (n.row === 0 && this.region === 0) n.foe = FIRST_FOE;
   }
   /** 지금 갈 수 있는 칸 */
   get open(): number[] { return this.at < 0 ? this.map.filter(n => n.row === 0).map(n => n.id) : this.map[this.at].next; }

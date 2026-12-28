@@ -1,7 +1,7 @@
 // 튜토리얼의 아기 양. 한 번에 한 가지만 말하고, 지금 말한 것 말고는 할 수 없게 막는다. 판은 sim/lesson.ts, 화면은 battle.ts가 맡는다.
 // 기대는 이름: .purse.g-p, .hcard.can, .unit.s-p, .endturn, .more
 import { portrait } from '../art/portraits';
-import { DRAW_PRICE } from '../sim/cards';
+import { DRAW_PRICE, priceOf } from '../sim/cards';
 import { button, el } from './dom';
 
 const KEY = 'sheep-night.tutorial';
@@ -19,12 +19,12 @@ interface Step { text: string; at: string; side: 'up' | 'left' | 'right' | 'down
 const STEPS: readonly Step[] = [
   { side: 'up', at: '.purse.g-p', text: '주사위로 받은 간식이야. 이걸로 양을 불러!' },
   { side: 'up', at: '.hcard.can', want: 'play', card: 'dazed', text: '멍한 양은 고구마 2개. 판으로 끌어 봐!' },
-  { side: 'left', at: '.endturn', want: 'end', text: '돌격을 눌러! 적 리더 하트를 0으로 만들면 이겨.' },
+  { side: 'left', at: '.endturn', want: 'end', text: '돌격을 눌러! 앞을 막은 까마귀부터 들이받아.' },
   { side: 'up', at: '.hcard.can', also: '.unit.s-p', want: 'stack', card: 'dazed', text: '똑같은 양이 왔어! 위에 포개 봐.' },
   { side: 'right', at: '.unit.s-p', text: '합체! 힘은 더하고, 체력은 큰 쪽만 남아.' },
   { side: 'right', at: '.more', want: 'fetch', text: `간식이 남았네? ${DRAW_PRICE.any}개로 한 장 더 뽑아!` },
-  { side: 'up', at: '.hcard.can', want: 'play', card: 'lamb', text: '난 아무 간식 하나면 돼. 나도 내보내 줘!' },
-  { side: 'left', at: '.endturn', want: 'end', text: '이제 끝내자. 돌격!' },
+  { side: 'up', at: '.hcard.can', want: 'play', card: 'lamb', text: `난 아무 간식 ${priceOf({ id: 'lamb' }).any}개면 돼. 나도 내보내 줘!` },
+  { side: 'left', at: '.endturn', want: 'end', text: '앞이 비었어! 리더 하트를 0으로 만들면 이겨. 돌격!' },
 ];
 
 export class Coach {

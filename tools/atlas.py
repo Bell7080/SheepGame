@@ -24,7 +24,10 @@ SHEETS = {
   f'art-leaders-2{STYLE}.png': (3, 2, 'l_', (340, 340), 'boar mary bear gate manager king'.split()),
 }
 # 이미 배경이 투명한 한 장짜리 그림: 파일 → (이름, 잘라 낼 네모, 담을 크기). 대사 상자에서 크게 쓰므로 시트보다 크게 담는다
-SOLO = {'leader-rookie.png': ('l_rookie', (90, 0, 650, 640), (560, 560))}  # 팀원 그림. 가슴 위만
+SOLO = {  # 팀원 그림. 가슴 위만. 시트에 같은 이름이 있으면 이 그림이 이긴다
+  'leader-rookie.png': ('l_rookie', (90, 0, 650, 640), (560, 560)), 'leader-crow.png': ('l_crow', (0, 0, 882, 640), (640, 560)), 'leader-weasel.png': ('l_weasel', (0, 0, 674, 690), (560, 560)),
+  'leader-cat.png': ('l_cat', (0, 0, 677, 700), (560, 560)), 'leader-fox.png': ('l_fox', (0, 0, 552, 640), (560, 560)), 'leader-tiger.png': ('l_tiger', (0, 0, 656, 650), (560, 560)),
+}
 # 배경은 화면 크기로 줄여 src/art/backdrops.ts에 따로 넣는다
 BACKDROPS = {'meadow': 'bg-meadow.png', 'forest': 'bg-forest.png', 'snow': 'bg-snow.png', 'board-meadow': 'board-meadow.png', 'board-forest': 'board-forest.png', 'board-snow': 'board-snow.png', 'shop': 'shop-rug.png', 'title': 'title-bg.png'}
 def key(im):

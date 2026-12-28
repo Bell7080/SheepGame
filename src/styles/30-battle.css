@@ -11,6 +11,8 @@
 .leader.s-p{scale:.9}.leader.s-p .l-hp{bottom:14px;right:-30px}
 .leader{position:absolute;width:148px;height:148px;transform:translate(-50%,-50%);z-index:4}
 .leader .face{position:absolute;left:-6px;top:-18px;width:160px;height:160px;filter:drop-shadow(2px 0 0 #fff6e6) drop-shadow(-2px 0 0 #fff6e6) drop-shadow(0 -2px 0 #fff6e6) drop-shadow(0 5px 0 #1f102a77);transition:filter .2s}
+/* 귀와 왕관이 화면 위로 잘리지 않게 */
+.leader.s-e .face{left:1px;top:-4px;width:146px;height:146px}
 .l-hp{position:absolute;right:-14px;bottom:-8px;width:58px;height:58px;font-size:32px;line-height:56px;text-align:center;color:#fff;-webkit-text-stroke:7px #1c1418;paint-order:stroke fill;background-position:center;background-size:contain;background-repeat:no-repeat;z-index:3}
 .l-name{position:absolute;left:50%;top:128px;transform:translateX(-50%);white-space:nowrap;font-size:17px;padding:1px 14px;border-radius:11px;background:#1c1418;color:#fff6e6;z-index:2;display:none}
 .leader:hover .l-name{display:block}
