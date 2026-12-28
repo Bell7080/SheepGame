@@ -69,9 +69,9 @@ export class Run {
     // 쉴 곳과 사나운 리더가 너무 적거나, 어느 길로 들어서면 상인을 못 만나는 지도는 다시 그린다
     const sells = (n: MapNode): boolean => n.kind === 'shop' || n.next.some(i => sells(this.map[i]));
     for (let k = 0; k < 300; k++) { this.map = this.draw(); this.stiffen(); const n = (x: NodeKind) => this.map.filter(m => m.kind === x && m.row < ROWS - 1).length; if (n('elite') >= 4 && this.map.every(m => m.row > 0 || sells(m)) && n('fire') >= 3) break; }
-    const foes = this.rng.shuffle([...REGIONS[this.region].foes]);
+    const foes = this.rng.shuffle([...REGIONS[this.region].foes]), elites = this.rng.shuffle([...REGIONS[this.region].elites]);
     // 이웃한 줄에서는 되도록 다른 리더를 만난다
-    for (const n of this.map) if (n.kind === 'boss') n.foe = REGIONS[this.region].boss; else if (n.row === 0 && this.region === 0) n.foe = FIRST_FOE; else if (n.kind === 'battle' || n.kind === 'elite' || n.kind === 'mystery') n.foe = foes[(n.row + Math.round(n.x * COLS)) % foes.length];
+    for (const n of this.map) if (n.kind === 'boss') n.foe = REGIONS[this.region].boss; else if (n.row === 0 && this.region === 0) n.foe = FIRST_FOE; else if (n.kind === 'elite') n.foe = elites[(n.row + Math.round(n.x * COLS)) % elites.length]; else if (n.kind === 'battle' || n.kind === 'mystery') n.foe = foes[(n.row + Math.round(n.x * COLS)) % foes.length];
   }
   /** 전투가 가장 적은 길을 찾아, 모자라면 그 길 위의 칸을 전투로 바꾼다. 어느 길로 틀어도 MIN_FIGHTS번은 싸운다 */
   private stiffen(): void {

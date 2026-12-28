@@ -63,7 +63,7 @@ export class BattleView {
     for (const k of ['e', 'p'] as const) {
       const h = el('div', `leader s-${k}`), id = k === 'e' ? this.b.foe.id : 'boy';
       h.dataset.uid = String(LEADER[k]); h.append(face(id), el('div', 'l-hp', String(this.hp[k]))); h.style.left = HERO[k].x + 'px'; h.style.top = HERO[k].y + 'px';
-      if (k === 'e') h.append(el('div', 'l-name', (this.b.elite ? '사나운 ' : '') + this.b.foe.name));
+      if (k === 'e') h.append(el('div', 'l-name', this.b.foe.name));
       this.heroes[k] = h; this.els.set(LEADER[k], h);
     }
     this.more.innerHTML = `<b>한 장 더</b>${priceTag(DRAW_PRICE)}`; this.more.dataset.tip = tip('한 장 더', `아무 간식 ${DRAW_PRICE.any}: 양 떼에서 한 장 더 뽑는다.`);
