@@ -1,0 +1,61 @@
+/* 들판, 배차 담당 양, 표시줄, 단추 */
+:root{--ink:#4b1d33;--paper:#f7e3cf;--paper2:#e9c8b0;--night:#1d1226;--wood:#6b3f45;--gold:#ffcf66;--red:#d9525e;--moss:#8fae6b;--glow:#ffb867}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#120a19;overflow:hidden;font-family:Jua,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--paper);-webkit-user-select:none;user-select:none;touch-action:manipulation}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;overflow:hidden;background:var(--night)}
+/* 들판: 지평선은 y 250 근처. 그림마다 다른 지평선을 크기와 위치로 맞춘다. */
+.field{position:absolute;inset:0;background-size:1280px 720px;background-position:50% 0;background-repeat:no-repeat;filter:brightness(.86)}
+[data-region=forest] .field{background-size:1434px 807px;background-position:50% 100%}[data-region=snow] .field{background-size:1382px 778px;background-position:50% 100%;filter:brightness(.72) saturate(1.1)}
+.air{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+[data-region=meadow] .air{background:radial-gradient(circle,#ffe58acc 0 2px,#ffe58a33 4px,#0000 8px) 40px 60px/310px 240px,radial-gradient(circle,#ffe58acc 0 1.5px,#ffe58a33 3px,#0000 7px) 190px 10px/430px 310px;-webkit-mask:linear-gradient(#0000 34%,#000 50%);mask:linear-gradient(#0000 34%,#000 50%);animation:firefly 11s infinite alternate ease-in-out}@keyframes firefly{50%{opacity:.35}to{background-position:90px 20px,130px 50px}}
+[data-region=forest] .air::before{content:"";position:absolute;left:-30%;top:210px;width:160%;height:190px;background:radial-gradient(closest-side,#cfeee555,#0000) 0 0/620px 190px;animation:mist 26s linear infinite}@keyframes mist{to{transform:translateX(620px)}}
+[data-region=snow] .air{background:radial-gradient(circle,#fff 0 2.5px,#0000 3.5px) 0 0/353px 340px,radial-gradient(circle,#fffc 0 2px,#0000 3px) 70px 40px/277px 250px,radial-gradient(circle,#fffa 0 1.5px,#0000 2.5px) 130px 90px/191px 170px;animation:flakes 11s linear infinite}@keyframes flakes{to{background-position:60px 340px,-20px 540px,150px 600px}}
+/* 배차 담당 양은 들판 끝 울타리 너머에서 내다본다 */
+.teller{position:absolute;left:50%;top:0;width:300px;height:250px;transform:translateX(-50%);transform-origin:50% 100%;filter:brightness(.84) saturate(.92);clip-path:inset(0 0 14px 0);transition:opacity .3s}
+.hedge{position:absolute;left:480px;top:178px;width:320px;height:76px;filter:brightness(.72)}.hedge .piece{position:absolute;bottom:0}
+.gloom{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,#0000 52%,#12081caa 100%);z-index:30}
+.veil{position:absolute;inset:0;background:#120a19;opacity:0;pointer-events:none;z-index:60}
+.scene{position:absolute;inset:0;z-index:10}
+/* 배차 담당 양은 오른쪽을 본다. 말풍선은 그 입 앞에 뜬다. */
+.line{position:absolute;left:772px;top:58px;width:max-content;max-width:310px;text-align:center;z-index:20;padding:10px 18px;border-radius:20px;background:#fff0db;border:4px solid var(--ink);color:var(--ink);font-size:20px;line-height:1.32;word-break:keep-all;text-wrap:balance;pointer-events:none;transform-origin:0 70%}
+.line:empty{display:none}:is(.line,.speech,.talk) i{font-style:normal;visibility:hidden}:is(.line,.speech,.talk) i.on{visibility:visible}:is(.line,.speech,.talk) em{font-style:normal;color:#d8432f;white-space:nowrap}@keyframes letter{from{opacity:0}}
+.line::before{content:"";position:absolute;left:-21px;bottom:16px;border:solid #0000;border-width:9px 21px 9px 0;border-right-color:var(--ink)}.line::after{content:"";position:absolute;left:-12px;bottom:19px;border:solid #0000;border-width:6px 14px 6px 0;border-right-color:#fff0db}
+#stage[data-scene=battle] .line{top:12px;font-size:18px;padding:7px 15px}
+.bar{position:absolute;left:24px;right:24px;top:16px;display:flex;justify-content:space-between;align-items:flex-start;z-index:40;pointer-events:none}
+.bar>*{pointer-events:auto}
+.bar-l{display:flex;gap:14px;align-items:center;font-size:22px}
+.bar-l>span{display:flex;align-items:center;gap:4px}
+.bar-l{text-shadow:0 2px 4px #1d1226}
+.life{position:relative;display:flex;align-items:center;gap:4px}.life small{opacity:.75}.life.low b{color:#ff98a0}
+.bar-l .lamps{gap:8px;margin-top:-26px;align-items:flex-start}.lamp{display:block;padding-top:14px;transform-origin:50% 0;filter:drop-shadow(0 0 12px #ffb867);animation:sway 3.1s infinite alternate ease-in-out}.lamp+.lamp{animation-duration:2.6s}
+.lamp.off{filter:grayscale(1) brightness(.42)}.lamp.dying{animation:dying 1.3s both}@keyframes dying{0%,30%,55%{filter:drop-shadow(0 0 12px #ffb867)}18%,42%,100%{filter:grayscale(1) brightness(.42)}}
+.hay{position:relative}.gain{position:absolute;left:34px;top:26px;font-style:normal;color:var(--gold);animation:gain 1.5s both}.gain.down{color:#ff98a0}@keyframes gain{0%{opacity:0;transform:translateY(16px)}20%,60%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-10px)}}
+.tip{word-break:keep-all;position:absolute;left:24px;top:560px;width:max-content;max-width:330px;z-index:70;padding:12px 18px 14px;border-radius:18px 22px 16px 20px;background:#fff6e6;border:4px solid var(--ink);box-shadow:0 6px 0 #1f102a66;color:var(--ink);font-size:22px;line-height:1.3;opacity:0;pointer-events:none;transition:opacity .1s}
+.tip.on{opacity:1}
+.tip>b{font-weight:400;font-size:28px;line-height:1.15}.tip>.tier{margin-left:9px;vertical-align:4px;font-size:16px}.tip p{margin-top:5px}.tip p b{font-weight:400;color:#b3323c}.tip em{display:block;margin-top:5px;font-style:normal}
+/* 테두리 없는 아이콘. 그림 가장자리를 따라 두른 색이 등급이다: 일반 크림색, 고급 하늘색, 희귀 금색 */
+.sticker{--edge:#fff6e6}.sticker.t1{--edge:#7ccbff}.sticker.t2{--edge:#ffc93d}.sticker .ic{overflow:visible;stroke:#1c1418;filter:drop-shadow(1.6px 0 0 var(--edge)) drop-shadow(-1.6px 0 0 var(--edge)) drop-shadow(0 1.6px 0 var(--edge)) drop-shadow(0 -1.6px 0 var(--edge)) drop-shadow(0 3px 0 #1f102a77)}
+.ic{width:26px;height:26px;stroke:var(--ink);stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;flex:none}
+.ic .f{fill:var(--ink)}.ic .w{fill:#fff3e2}.ic .g{fill:var(--gold)}.ic .r{fill:var(--red)}.ic .n{stroke:var(--paper)}
+.bar .ic,.bells .ic{stroke:#2a1020;width:32px;height:32px}
+.tip .ic{width:28px;height:28px;margin-right:5px}
+.btn{font:inherit;font-size:24px;color:var(--ink);background:var(--gold);border:4px solid var(--ink);border-radius:18px;padding:10px 24px;cursor:pointer;box-shadow:0 5px 0 #2a1020;transition:transform .1s,filter .1s}
+.btn:hover:not(:disabled){filter:brightness(1.08);transform:translateY(-2px)}.btn:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 #2a1020}
+.btn:disabled{opacity:.45;cursor:default}.btn.small{font-size:18px;padding:7px 16px;background:var(--paper2)}
+:focus-visible{outline:4px solid #fff;outline-offset:2px}
+.overlay{position:absolute;inset:0;z-index:50;background:#160b1ff0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:30px}
+.pen{background:#160b1f 50% 100%/1434px 807px;gap:0;justify-content:flex-start;padding:26px 30px}.pen::before{content:"";position:absolute;inset:0;background:#1d122677}.pen>*{position:relative}.pen .flock{flex:none;height:488px;margin:-46px 0 -40px;padding-top:30px}.rail{display:flex;margin:0 -40px}.rail .piece{margin:0 -4px;flex:none}.rail.back{transform:scaleY(.62);transform-origin:50% 0;height:92px;filter:brightness(.8)}.rail.front{height:86px;margin-bottom:-6px}.pen .btn{margin-top:-4px;z-index:2}
+.overlay h2{font-weight:400;font-size:34px;color:var(--gold)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+
+/* 장 제목 */
+.chapter{position:absolute;inset:0;z-index:48;display:grid;place-content:center;justify-items:center;gap:6px;background:#160b1fd9;cursor:pointer;animation:letter .3s}.chapter p{font-size:24px;color:var(--gold)}.chapter h2{font-weight:400;font-size:84px;color:#fff3e2;-webkit-text-stroke:16px var(--ink);paint-order:stroke fill;animation:glad .5s ease-out}
+/* 첫 전투 길잡이 */
+.guide{position:absolute;z-index:44;width:330px;padding:14px 16px 12px 84px;border-radius:20px;background:#fff3e2;border:4px solid var(--ink);color:var(--ink);font-size:24px;line-height:1.3;word-break:keep-all;box-shadow:0 6px 0 #2a1020aa}
+.guide .portrait{position:absolute;left:4px;top:4px;width:78px;height:67px;animation:hop .5s infinite alternate}
+.guide-row{display:flex;align-items:center;gap:10px;margin-top:8px}.guide .btn.small{font-size:16px;padding:4px 14px;background:var(--gold);box-shadow:0 3px 0 #2a1020}.btn.quiet{border:0;background:none;box-shadow:none;padding:2px 0;font-size:15px;opacity:.65;text-decoration:underline}
+.guide [hidden],.guide[hidden],.guide-ring[hidden]{display:none}
+.guide-ring{position:absolute;z-index:43;border-radius:20px;border:5px solid var(--gold);box-shadow:0 0 0 4px var(--ink),0 0 30px #ffcf66;pointer-events:none;animation:glowing .5s infinite alternate}
+/* 사용 아이템 칸과 유물 선반. 둘 다 테두리 없이 아이콘만 놓는다 */
+.pack-row{display:flex;gap:8px}.potion{display:grid;place-items:center;width:46px;height:46px;padding:0;border:0;background:none}.bar .potion .ic{width:42px;height:42px}.potion.empty .ic{filter:grayscale(1) brightness(.35);opacity:.4}.potion.item{cursor:help;transition:scale .12s}.potion.item:hover{scale:1.15}[data-scene=battle] .potion.item{cursor:pointer}.potion.picked{--edge:#ff5a50!important;scale:1.25}
+.relics{position:absolute;left:0;top:58px;display:flex;flex-wrap:wrap;gap:8px;width:400px;pointer-events:none}.relics i{pointer-events:auto;display:grid;place-items:center;width:42px;height:42px;transition:scale .12s}.relics i:hover{scale:1.18}.bar .relics .ic{width:38px;height:38px}

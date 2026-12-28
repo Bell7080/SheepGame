@@ -1,0 +1,61 @@
+// 하수인을 보여 주는 네 가지 모습. unitEl은 판 위의 낙서, handEl은 손에 든 원화, cardEl은 영입과 양 떼 보기의 원화+낙서, peekEl은 크게 보기.
+import { CARDS, MEALS, SIGILS, SNACKS, TIERS, priceOf, tierOf, total, type SnackId } from '../sim/cards';
+import type { Card, Price, Tier, Unit } from '../sim/types';
+import { icon } from '../art/icons';
+import { MEAL_COLOR, artwork, plump } from '../art/portraits';
+import { el, tip } from './dom';
+
+const badges = (c: Card | Unit, power = c.power): HTMLElement[] => { const d = CARDS[c.id], p = el('div', 'c-pow', String(power)), h = el('div', 'c-hp', String(Math.max(0, c.hp))); p.classList.toggle('up', power > d.power); h.classList.toggle('up', c.hp > d.hp); return [p, h]; };
+const marks = (c: Card | Unit): HTMLElement => { const e = el('div', 'c-sig', c.sigils.map(s => `<i>${icon(s)}</i>`).join('')); e.classList.toggle('many', c.sigils.length > 2); return e; };
+const chip = (kind: string, id: 'snack' | `snack${SnackId}`, n: number): string => `<i data-snack="${kind}">${icon(id)}<b>${n}</b></i>`;
+/** 부르는 데 드는 간식. data-snack은 전투에서 모자란 간식을 표시할 때 찾는다 */
+export const priceTag = (p: Price): string => p.snacks.map((n, i) => (n ? chip(String(i), `snack${i as SnackId}`, n) : '')).join('') + (p.any ? chip('any', 'snack', p.any) : '');
+const priceText = (p: Price): string => p.snacks.map((n, i) => (n ? `${SNACKS[i]} ${n}` : '')).filter(Boolean).join(', ') || `아무 간식 ${p.any}`;
+const cost = (c: Card): HTMLElement => el('div', 'c-cost', priceTag(priceOf(c)));
+
+/** 등급 딱지 */
+export const tierTag = (t: Tier): string => `<u class="tier t${t}">${TIERS[t]}</u>`;
+
+/** 먹인 특식 색의 오라. 많이 먹을수록 크고 진하다 */
+function aura(e: HTMLElement, c: Card | Unit): void {
+  const n = total(c.fed); if (!n) return;
+  const a = el('div', 'aura'), colors = c.fed.flatMap((k, i) => (k ? [MEAL_COLOR[i]] : [])); e.style.setProperty('--a', colors[0]); e.style.setProperty('--b', colors[1] ?? colors[0]);
+  e.style.setProperty('--n', String(Math.min(5, n))); for (let i = 0; i < Math.min(6, n + 1); i++) { const s = el('i'); s.style.setProperty('--i', String(i)); s.style.background = colors[i % colors.length]; a.append(s); } e.append(a);
+}
+const fedText = (c: Card | Unit): string => { const n = total(c.fed); return n ? `먹인 특식 ${n}번: ${c.fed.flatMap((k, i) => (k ? [`${MEALS[i]} ${k}`] : [])).join(', ')}` : ''; };
+
+/** 영입, 모닥불, 양 떼 보기에 서는 양. 원화 앞에 판 위 모습이 작게 선다. */
+export function cardEl(c: Card): HTMLElement {
+  const d = CARDS[c.id], e = el('div', `card k-${d.kind} t${tierOf(c.id)}`); e.dataset.uid = String(c.uid); e.dataset.id = c.id;
+  aura(e, c); const mini = plump(c.id, c.fed); mini.classList.add('mini');
+  e.append(artwork(c.id), mini, el('div', 'c-name', d.name), marks(c), ...badges(c), cost(c)); if (d.kind === 'sheep') e.insertAdjacentHTML('beforeend', tierTag(tierOf(c.id))); return e;
+}
+export function handEl(c: Card): HTMLElement {
+  const e = el('div', `hcard t${tierOf(c.id)}`); aura(e, c); e.dataset.uid = String(c.uid); e.dataset.id = c.id;
+  e.append(artwork(c.id), el('div', 'c-name', CARDS[c.id].name), ...badges(c), cost(c)); return e;
+}
+export function unitEl(u: Unit, power: number): HTMLElement {
+  const e = el('div', 'unit s-' + u.side); e.dataset.uid = String(u.uid); e.dataset.id = u.id;
+  aura(e, u); e.append(el('div', 'u-wall'), el('div', 'u-shadow'));
+  // 합친 양은 뒤에 한 마리씩 더 겹쳐 서고 덩치도 커진다
+  if (u.n > 1) { e.classList.add('pack'); e.style.setProperty('--big', String(Math.min(1.3, 1 + (u.n - 1) * 0.1))); for (let i = Math.min(3, u.n) - 1; i > 0; i--) { const m = plump(u.id, u.fed); m.classList.add('mate', 'm' + i); e.append(m); } e.append(el('div', 'u-n', '×' + u.n)); }
+  e.append(plump(u.id, u.fed), el('div', 'u-wool'), marks(u), ...badges(u, power)); refreshUnit(e, u, power); return e;
+}
+export function refreshUnit(e: HTMLElement, u: Unit, power: number): void {
+  e.className = e.className.replace(/s-[pe]/, 's-' + u.side); const [p, h] = badges(u, power); if (u.hp < u.maxHp) { h.classList.remove('up'); h.classList.add('down'); }
+  e.querySelector('.c-pow')!.replaceWith(p); e.querySelector('.c-hp')!.replaceWith(h); e.querySelector('.c-sig')!.replaceWith(marks(u));
+  e.classList.toggle('wall', u.sigils.includes('watch')); e.classList.toggle('shielded', u.shield);
+}
+/** 크게 보기: 매력 넘치는 원화와 판 위의 실물 */
+export function peekEl(c: Card | Unit, power = c.power): HTMLElement {
+  const d = CARDS[c.id], e = el('div', `peek t${tierOf(c.id)}`), pic = el('div', 'peek-pic'); pic.append(artwork(c.id));
+  if (d.kind === 'sheep') { const m = plump(c.id, c.fed); m.classList.add('mini'); pic.append(m, el('small', '', '실물')); }
+  const lines = c.sigils.map(s => `<li>${icon(s)}<span><b>${SIGILS[s].name}</b> ${SIGILS[s].text}</span></li>`).join('');
+  pic.append(...badges(c, power)); if (!('side' in c)) pic.append(cost(c));
+  e.append(pic, el('h3', '', d.name + ('n' in c && c.n > 1 ? ` ×${c.n}` : '') + (d.kind === 'sheep' ? tierTag(tierOf(c.id)) : '')), el('ul', '', lines)); if (total(c.fed)) e.append(el('div', 'fed', fedText(c))); if (d.quip) e.append(el('p', '', `“${d.quip}”`)); return e;
+}
+/** 설명 문장. 화면 아래 설명칸에 쓴다. */
+export function describe(c: Card | Unit): string {
+  const d = CARDS[c.id];
+  return tip(d.name, c.sigils.map(s => `${icon(s)}<b>${SIGILS[s].name}</b> ${SIGILS[s].text}`).join('</p><p>'), d.kind === 'sheep' ? tierTag(tierOf(c.id)) : '');
+}
