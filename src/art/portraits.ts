@@ -55,5 +55,3 @@ export const artwork = (id: string): HTMLCanvasElement => (SMALL[id] ? draw('a_'
 export const bust = (id: string): HTMLCanvasElement => draw('t_' + id, 'bust', 640, 640, g => fit(g, 'l_' + id, 640, 640, 1, 0));
 /** 리더 얼굴. 360×360, 허리 위. 원화가 없으면(튜토리얼의 허수아비) 낙서를 쓴다 */
 export const face = (id: string): HTMLCanvasElement => draw('l_' + id, 'face', 360, 360, g => (has('l_' + id) ? fit(g, 'l_' + id, 360, 360, 1, 0) : fit(g, 'c_' + id, 360, 360, 0.86)));
-/** 지도 칸에 서는 리더. 그림마다 폭이 달라도 키를 똑같이 맞춘다 */
-export const head = (id: string, h: number): HTMLCanvasElement => { const [, , pw, ph] = RECTS['l_' + id], c = piece('l_' + id, Math.round((h * pw) / ph)); c.className = 'head'; return c; };

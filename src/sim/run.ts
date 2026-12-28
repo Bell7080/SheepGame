@@ -66,7 +66,8 @@ export class Run {
   /** 지금 선 칸의 리더와 싸운다. STEPS의 줄을 넘을 때마다 더 강한 하수인이 더 많이 나온다 */
   fight(kind: NodeKind): Battle {
     const n = this.map[this.at], foe = atStage(LEADERS[n.foe!], stageOf(n.row));
-    return new Battle(this.deck, foe, this.rng, kind === 'elite', this.hp, this.foeHp(n), this.maxHp, [...this.relics], this.extra.map(d => [...d]));
+    // 비장의 수는 보통 전투에서는 쓰지 않는다
+    return new Battle(this.deck, kind === 'elite' || kind === 'boss' ? foe : { ...foe, trick: undefined }, this.rng, kind === 'elite', this.hp, this.foeHp(n), this.maxHp, [...this.relics], this.extra.map(d => [...d]));
   }
   /** 이 칸 리더의 체력. 깊이 들어갈수록 커진다 */
   foeHp(n: MapNode): number { const [low, high, boss] = FOE_HP[this.region]; return n.kind === 'boss' ? boss : Math.round(low + (high - low) * n.row / (ROWS - 1)) + (n.kind === 'elite' ? ELITE_HP : 0) + LEADERS[n.foe!].bulk; }

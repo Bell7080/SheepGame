@@ -16,10 +16,10 @@ const REGION: readonly SongId[] = ['meadow', 'forest', 'snow'], BOSS: readonly S
 const SAVE = 'sheep-night-sound';
 const MID: Spot = { pan: 0, gain: 1 };
 /** 리더 번호. 적은 그 리더의 목소리로 운다 */
-const VOICE: Record<string, string> = { mary: 'nanny', gate: 'wolf', manager: 'wolf', king: 'alpha', rookie: 'wolf', tiger: 'bear' };
+const VOICE: Record<string, string> = { mary: 'nanny', gate: 'wolf', manager: 'wolf', king: 'alpha', rookie: 'wolf' };
 /** 말소리. 글자마다 짧게 웅얼거린다: 목청 높이(Hz), 거친 정도, 소리꼴 */
 const MURMUR: Record<string, { hz: number; rough: number; type: OscillatorType; vol?: number }> = {
-  sheep: { hz: 175, rough: 0.35, type: 'sawtooth' }, rookie: { hz: 340, rough: 0.3, type: 'sawtooth' }, crow: { hz: 430, rough: 0.75, type: 'sawtooth' }, weasel: { hz: 390, rough: 0.1, type: 'square', vol: 0.7 }, cat: { hz: 250, rough: 0.1, type: 'triangle', vol: 1.5 }, fox: { hz: 235, rough: 0.05, type: 'triangle', vol: 1.5 }, tiger: { hz: 150, rough: 0.4, type: 'sawtooth', vol: 1.2 }, king: { hz: 118, rough: 0.5, type: 'sawtooth', vol: 1.3 },
+  sheep: { hz: 175, rough: 0.35, type: 'sawtooth' }, rookie: { hz: 340, rough: 0.3, type: 'sawtooth' }, crow: { hz: 430, rough: 0.75, type: 'sawtooth' }, weasel: { hz: 390, rough: 0.1, type: 'square', vol: 0.7 }, cat: { hz: 250, rough: 0.1, type: 'triangle', vol: 1.5 }, fox: { hz: 235, rough: 0.05, type: 'triangle', vol: 1.5 }, king: { hz: 118, rough: 0.5, type: 'sawtooth', vol: 1.3 },
 };
 /** 한글 가운뎃소리 21개의 높이와 입 모양(Hz). 글자가 다르면 소리도 다르다 */
 const LIPS = [900, 1150, 950, 1200, 700, 1050, 740, 1100, 520, 640, 720, 760, 560, 430, 600, 660, 980, 480, 620, 820, 1300];

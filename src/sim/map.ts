@@ -47,7 +47,7 @@ function flaws(map: readonly MapNode[], mood: (n: MapNode) => NodeKind): number 
     n.next.forEach((i, a) => {
       run[i] = Math.max(run[i], run[n.id]);
       if (ups[a] === n.kind) bad += APART.includes(n.kind) ? 20 : n.kind === 'mystery' ? 3 : 0;
-      for (let b = 0; b < a; b++) if (ups[a] === ups[b]) bad += 10; // 갈림길의 두 칸이 같다
+      for (let b = 0; b < a; b++) if (ups[a] === ups[b]) bad += 14; // 갈림길의 두 칸이 같다
     });
     if (n.row === ROWS - 2 && !ups.includes('fire')) bad += 12; // 보스 앞에서 쉴 수 있다
   }
@@ -115,20 +115,15 @@ function fair(map: readonly MapNode[]): boolean {
 export function drawMap(rng: Rng): MapNode[] { for (let k = 0; ; k++) { const map = trails(rng); fill(map, rng); if (k > 50 || fair(map)) return map; } }
 /** 자주 나오는 얼굴(main)과 가끔 나오는 얼굴(guest) */
 export interface Cast { main: readonly string[]; guest: readonly string[] }
-/** 칸마다 기다리는 리더. 보통 전투는 main에서 고르고, 이웃한 줄과 갈림길의 옆 칸이 모두 겹칠 때만 guest가 온다.
- *  사나운 리더는 앞 절반에 main의 첫째, 뒤 절반의 마지막에 둘째가 온다. 그 사이와, 오는 길에 이미 만났을 수 있을 때는 guest */
-export function seat(map: readonly MapNode[], rng: Rng, foes: Cast, elites: Cast): void {
+/** main이 저마다 이만큼 나온 뒤에야 guest가 끼어든다 */
+const GUEST_WAIT = 4;
+/** 칸마다 기다리는 리더. 이웃한 줄과 갈림길의 옆 칸에는 되도록 다른 얼굴이 온다. 사나운 리더는 되도록 한 길에서 같은 얼굴을 다시 만나지 않는다 */
+export function seat(map: readonly MapNode[], rng: Rng, foes: Cast, elites: readonly string[]): void {
   const seen = new Map<string, number>(), met = new Map<number, Set<string>>(), count = (id: string): number => seen.get(id) ?? 0;
   for (const n of map) {
     const below = map.filter(b => b.next.includes(n.id)), past = new Set(below.flatMap(b => [...met.get(b.id)!])); met.set(n.id, past);
-    if (n.kind === 'elite') {
-      const last = (m: MapNode): boolean => m.next.every(i => map[i].kind !== 'elite' && last(map[i]));
-      const lead = n.row > HALF && !last(n) ? '' : elites.main[n.row <= HALF ? 0 : elites.main.length - 1], all = [...elites.main.filter(id => id !== lead), ...elites.guest];
-      n.foe = lead && !past.has(lead) ? lead : rng.shuffle(lead ? all : [...elites.guest]).sort((a, b) => Number(past.has(a)) - Number(past.has(b)) || count(a) - count(b))[0]; past.add(n.foe);
-    } else if (n.kind === 'battle' || n.kind === 'mystery') {
-      const near = new Set(below.flatMap(b => [b.foe, ...b.next.map(i => map[i].foe)])), cost = (id: string): number => (near.has(id) ? 100 : 0) + (foes.guest.includes(id) ? 50 : 0) + count(id);
-      n.foe = rng.shuffle([...foes.main, ...foes.guest]).sort((a, b) => cost(a) - cost(b))[0];
-    } else continue;
-    seen.set(n.foe, count(n.foe) + 1);
+    const near = new Set(below.flatMap(b => [b.foe, ...b.next.map(i => map[i].foe)])), elite = n.kind === 'elite'; if (!elite && n.kind !== 'battle' && n.kind !== 'mystery') continue;
+    const cost = (id: string): number => (near.has(id) || (elite && past.has(id)) ? 100 : 0) + (!elite && foes.guest.includes(id) ? GUEST_WAIT : 0) + count(id);
+    n.foe = rng.shuffle(elite ? [...elites] : [...foes.main, ...foes.guest]).sort((a, b) => cost(a) - cost(b))[0]; seen.set(n.foe, count(n.foe) + 1); if (elite) past.add(n.foe);
   }
 }
