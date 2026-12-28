@@ -2,7 +2,7 @@
 import type { Combo, Rolled } from './dice';
 export type Side = 'p' | 'e';
 export type SigilId = 'watch' | 'charge' | 'fly' | 'thick' | 'thorn' | 'venom' | 'fork' | 'grow' | 'lead' | 'brave'
-  | 'chime' | 'call' | 'lull' | 'flock' | 'poke' | 'bomb' | 'split' | 'dream';
+  | 'chime' | 'call' | 'lull' | 'flock' | 'poke' | 'bomb' | 'split' | 'dream' | 'quake';
 
 /** 간식 개수: 고구마, 감자, 옥수수 차례 */
 export type Snacks = [number, number, number];
@@ -47,20 +47,20 @@ export type ItemId = 'shears' | 'pebble' | 'whistle' | 'pouch' | 'hourglass' | '
 export type RelicId = 'coin' | 'spoon' | 'sticks' | 'patch' | 'marker' | 'clover' | 'honey' | 'boot' | 'crook' | 'popgun' | 'basket' | 'twins' | 'comb' | 'blanket' | 'rainbow' | 'woolly' | 'stroller' | 'rope' | 'cracker';
 /** 등급: 0 일반, 1 고급, 2 희귀. 양, 유물, 사용 아이템이 함께 쓴다 */
 export type Tier = 0 | 1 | 2;
-/** 리더의 재주. 간식(상대는 먹이) 2를 내고 한 차례에 한 번 */
-export type TalentId = 'baa' | 'peck' | 'deal' | 'nap' | 'copy' | 'brew' | 'snort' | 'charm' | 'toss' | 'bolt' | 'overtime' | 'howl';
 /** 보스가 체력 절반 밑으로 내려가면 한 번 쓰는 비장의 수 */
 export type TrickId = 'steal' | 'roar' | 'pack';
 /** bulk는 층의 바탕 체력에 더하는 값, gang은 대표로 보여 줄 짐승, style은 싸우는 버릇 한 줄 */
 /** 적 리더가 자기 차례마다 차례로 벌이는 일. 다음에 할 일은 내 차례 동안 미리 보인다 */
-export interface Wave { name: string; /** 한꺼번에 나오는 하수인 */ units?: readonly string[]; /** 적 하수인 모두가 얻는 힘과 체력 */ cheer?: readonly [number, number]; heal?: number; draw?: number; /** 하수인을 지나 양치기에게 바로 주는 피해 */ hit?: number }
-export interface Leader { id: string; name: string; bulk: number; talent: TalentId; gang: readonly string[]; style: string; deck: readonly string[]; hello: string; trick?: TrickId; trickLine?: string
+export interface Wave { name: string; /** 한꺼번에 나오는 하수인 */ units?: readonly string[]; /** 적 하수인 모두가 얻는 힘과 체력 */ cheer?: readonly [number, number]; heal?: number; draw?: number }
+export interface Leader { id: string; name: string; bulk: number; gang: readonly string[]; style: string; deck: readonly string[]; hello: string; trick?: TrickId; trickLine?: string
   /** 전투가 시작될 때 먼저 깔려 있는 하수인 */
   open: readonly string[];
   /** 사나운 리더일 때 더 세우는 강한 하수인 */
   heavy: string;
   /** 차례마다 돌아가며 하는 일 */
   plan: readonly Wave[];
+  /** 지도의 중턱과 끝자락에서 바뀌는 점. 아래 단계를 덮어쓴다 */
+  later?: readonly Partial<Pick<Leader, 'open' | 'heavy' | 'plan'>>[];
   /** 보스가 비장의 수를 쓴 뒤부터 plan 대신 돌아가며 하는 일 */
   rage?: readonly Wave[] }
 
@@ -94,6 +94,8 @@ export type Ev =
   | { t: 'attack'; uid: number; target: number }
   | { t: 'poke'; uid: number; target: number }
   | { t: 'burst'; uid: number }
+  /** 땅 구르기. 뒤이어 상대 하수인마다 hurt가 온다 */
+  | { t: 'quake'; uid: number }
   | { t: 'hurt'; uid: number; hp: number; dmg: number }
   | { t: 'heal'; uid: number; hp: number; n: number }
   | { t: 'shield'; uid: number }
@@ -102,7 +104,6 @@ export type Ev =
   | { t: 'back'; uid: number; card: Card }
   /** 하수인이 주인(side)의 손으로 돌아간다. 손이 차 있거나 카드가 없으면 kept가 false */
   | { t: 'return'; uid: number; side: Side; card?: Card; kept: boolean }
-  | { t: 'talent'; side: Side; id: TalentId; target?: number }
   | { t: 'item'; id: ItemId }
   | { t: 'freeze' }
   | { t: 'phase'; id: TrickId; line: string }

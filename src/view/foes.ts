@@ -1,6 +1,6 @@
 // 적 리더의 대사. 규칙은 모르고 말만 한다. *별표* 사이는 힘준 말. 첫마디가 따로 없으면 leaders.ts의 hello를 쓴다.
 export interface Lines { hello?: readonly string[]; wave?: readonly string[]; hurt?: readonly string[]; low?: readonly string[]; draw?: readonly string[]; fuse?: readonly string[]; greed?: readonly string[]; fat?: readonly string[]; idle?: readonly string[]; win?: readonly string[]; lose?: readonly string[] }
-/** draw 적이 패를 더 뽑음, fuse 적이 합침, greed 내가 한 마리 더 뽑음, fat 내가 합침 */
+/** draw 적이 패를 더 뽑음, fuse 적이 합침, greed 내가 한 장 더 뽑음, fat 내가 합침 */
 export type Cue = 'wave' | 'hurt' | 'low' | 'idle' | 'draw' | 'fuse' | 'greed' | 'fat';
 
 export const FOE_LINES: Record<string, Lines> = {

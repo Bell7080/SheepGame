@@ -1,6 +1,6 @@
 // 욕심쟁이 봇으로 완주율을 잰다: npm run bot -- 300
 // 뒤에 cards를 붙이면 양마다 '양 떼에 있던 판'의 완주율도 보여 준다.
-import { LEAVE_COST, ODDS, PRICES, Run } from '../src/sim/run';
+import { LEAVE_COST, ODDS, PRICES, Run, stageOf } from '../src/sim/run';
 import { CARDS, RELICS, TARGET, costOf } from '../src/sim/cards';
 import { think } from '../src/sim/battle';
 import { everything } from '../src/sim/unlock';
@@ -25,7 +25,7 @@ for (let i = 0; i < N; i++) {
     const low = r.hp < r.maxHp * 0.5, ways = r.open.filter(i => !low || r.map[i].kind !== 'elite'), rest = low ? r.open.filter(i => r.map[i].kind === 'fire') : [];
     const n = r.enter(r.rng.pick(rest.length ? rest : ways.length ? ways : r.open));
     if (n.kind === 'battle' || n.kind === 'elite' || n.kind === 'boss') {
-      if (n.kind === 'boss') bags.push(r.relics.length); const b = r.fight(n.kind), tag = `${r.region + 1} ${n.kind} ${b.foe.name}`; b.start(); let spent = 0;
+      if (n.kind === 'boss') bags.push(r.relics.length); const b = r.fight(n.kind), tag = `${r.region + 1}-${stageOf(n.row) + 1} ${n.kind} ${b.foe.name}`; b.start(); let spent = 0;
       while (!b.over) {
         if (b.canHook()) { b.hook(hookAt(b)); if (b.over) break; }
         if (b.side === 'p' && spent < b.turn && b.turn > 1 && (n.kind === 'boss' || r.items.length > 2 || b.p.hp < 9)) { spent = b.turn; if (spend(r, b) && b.over) break; }

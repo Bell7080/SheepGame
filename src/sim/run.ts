@@ -2,7 +2,7 @@
 import { FEED, ITEMS, RECRUITS, RELICS, SNACKS, STARTER, makeCard, type SnackId } from './cards';
 import { MAX_PIP, PLAIN, diceOf } from './dice';
 import { Battle } from './battle';
-import { BOY, ELITE_HP, FIRST_FOE, FOE_HP, LEADERS, PLAY_REGIONS, REGIONS } from './leaders';
+import { BOY, ELITE_HP, FIRST_FOE, FOE_HP, LEADERS, PLAY_REGIONS, REGIONS, atStage } from './leaders';
 import { Rng } from './rng';
 import { UNLOCKS, blank, isLocked, noteBattle, noteMeal } from './unlock';
 import type { Card, ItemId, Loot, MapNode, NodeKind, RelicId, Tier } from './types';
@@ -18,7 +18,7 @@ export const PRICES = { sheep: [3, 4, 6], relic: [5, 6, 8], item: [2, 3, 4] } as
 /** 무릎 담요로 차는 체력 */
 const BLANKET = 3;
 /** 모닥불에서 쉬면 차는 체력, 보스를 넘으면 느는 최대 체력과 차는 체력 */
-export const FIRE_REST = 10, BOSS_MAX = 3, BOSS_REST = 10;
+export const FIRE_REST = 12, BOSS_MAX = 3, BOSS_REST = 10;
 /** 지도의 크기: 세로 줄 수(보스 빼고), 가로 자리, 아래에서 위로 긋는 길의 수 */
 export const ROWS = 13;
 const COLS = 7, TRAILS = 6;
@@ -26,8 +26,9 @@ const COLS = 7, TRAILS = 6;
 const OPENING = 2, MIN_FIGHTS = 6;
 /** 모두 배낭(유물 셋 중 하나)인 줄. 출발할 때 받는 하나와 더해, 누구나 보스 전에 유물을 넷은 얻는다 */
 export const GIFT_ROWS: readonly number[] = [3, 6, 9];
-/** 이 줄부터 적이 먼저 까는 하수인이 하나씩 는다 */
-export const DEEP: readonly number[] = [8];
+/** 적이 한 단계 세지는 줄(0부터). 단계마다 나오는 하수인은 leaders.ts의 later */
+export const STEPS: readonly number[] = [4, 8];
+export const stageOf = (row: number): number => STEPS.filter(r => row >= r).length;
 /** 아무 칸이나 나올 수 있는 줄에서 종류가 나올 무게와, 나오기 시작하는 줄 */
 const MIX: readonly (readonly [NodeKind, number, number])[] = [['battle', 46, 0], ['mystery', 24, 2], ['elite', 14, 3], ['fire', 10, 3], ['shop', 13, 4]];
 /** 길 위에서 바로 이어 나오지 않는 칸 */
@@ -119,9 +120,9 @@ export class Run {
   enter(id: number): MapNode { if (!this.open.includes(id)) throw new Error('갈 수 없는 칸'); this.at = id; const n = this.map[id]; if (n.kind === 'mystery') n.kind = this.rng.pick(SECRET); return n; }
 
   // ───── 전투 ─────
-  /** 지금 선 칸의 리더와 싸운다. DEEP의 줄을 넘을 때마다 먼저 깔리는 하수인이 하나씩 는다 */
+  /** 지금 선 칸의 리더와 싸운다. STEPS의 줄을 넘을 때마다 더 강한 하수인이 더 많이 나온다 */
   fight(kind: NodeKind): Battle {
-    const n = this.map[this.at], who = LEADERS[n.foe!], more = n.kind === 'boss' ? [] : DEEP.filter(r => n.row >= r).map(() => who.open[0]), foe = { ...who, open: [...more, ...who.open] };
+    const n = this.map[this.at], foe = atStage(LEADERS[n.foe!], stageOf(n.row));
     return new Battle(this.deck, foe, this.rng, kind === 'elite', this.hp, this.foeHp(n), this.maxHp, [...this.relics], this.extra.map(d => [...d]));
   }
   /** 이 칸 리더의 체력. 깊이 들어갈수록 커진다 */

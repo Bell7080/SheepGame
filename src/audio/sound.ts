@@ -123,13 +123,12 @@ export class Sound {
       case 'attack': s.puff(400, 1800, 0.2, 0.2, at, 0.08); this.trot(at, at, 3, 0.07, 0, 0.4); if (u) speak(s, u.id, u.beast, 0.55, at); break;
       case 'rush': for (let i = 0; i < 3; i++) this.trot({ pan: -0.5 + i * 0.4, gain: 0.8 }, { pan: 0.1, gain: 1 }, 4, 0.06, i * 0.05, 0.3); if (e.side === 'p') s.baa(1.1, 0.35, 0.22); break;
       case 'poke': s.puff(3000, 900, 0.09, 0.3, at); s.blip('sine', 900, 320, 0.22, 0.12, at, 0.05); break;
-      case 'burst': s.blip('sine', 120, 32, 0.5, 0.8, at); s.puff(1400, 160, 0.4, 0.6, at); break;
+      case 'quake': case 'burst': s.blip('sine', 120, 32, 0.5, 0.8, at); s.puff(1400, 160, 0.4, 0.6, at); break;
       case 'hurt': { const k = Math.min(1, 0.55 + e.dmg * 0.09), lead = e.uid < 0; s.blip('sine', lead ? 130 : 175, lead ? 38 : 48, 0.16, 0.75 * k, at); s.puff(900, 240, 0.1, 0.45 * k, at); s.boing(e.dmg > 3 ? 95 : 140, 0.22, 0.2 * k, at, 0.02); if (e.uid === LEADER.p) m.fear = Math.min(1, Math.max(0, (9 - e.hp) / 9)); break; }
       case 'heal': [0, 2, 4].forEach((d, i) => s.chime(this.tone(d, 2), 0.08, undefined, i * 0.07)); if (e.uid === LEADER.p) m.fear = Math.min(1, Math.max(0, (9 - e.hp) / 9)); break;
       case 'shield': s.boing(240, 0.3, 0.25, at); s.puff(900, 500, 0.12, 0.2, at); break;
       case 'buff': s.chime(this.tone(4, 2), 0.07, at); s.chime(this.tone(5, 2), 0.06, at, 0.06); break;
       case 'die': s.blip('sine', 620, 110, 0.4, 0.14, at); s.puff(700, 260, 0.14, 0.25, at, 0.26); if (u && !u.beast) s.baa(1.5, 0.3, 0.12, at); this.who.delete(e.uid); break;
-      case 'talent': if (e.side === 'p') { s.baa(1.2, 0.3, 0.18); s.chime(this.tone(3), 0.12); } else foe(0.7); break;
       case 'item': s.puff(1600, 3200, 0.12, 0.2); if (e.id === 'whistle') for (const w of [0, 0.16]) s.cry({ type: 'sine', f: [2200, 2500, 2350], dur: 0.13, vol: 0.2, rough: 28, depth: 0.7, mouth: 2300 }, undefined, w); else if (e.id === 'shears') this.ui('snip'); else this.ui('up'); break;
       case 'turncoat': s.cry({ type: 'sine', f: [300, 900, 420, 700], dur: 0.6, vol: 0.22, mouth: 700, wet: true }, at); break;
       case 'freeze': case 'cold': s.blip('sine', 70, 38, 0.8, 0.5); s.puff(260, 120, 0.7, 0.4); break;

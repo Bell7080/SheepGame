@@ -1,16 +1,16 @@
 // 리더 대 리더 전투. 화면을 모른다. 행동을 하면 일어난 일(Ev)을 돌려준다.
-import { BASKET_MAX, CARDS, SNACK_MAX, TALENT_COST, TALENT_PRICE, TARGET, DRAW_PRICE, canPay, costOf, makeCard, newUid, pay, priceOf, total } from './cards';
+import { BASKET_MAX, CARDS, SNACK_MAX, TARGET, DRAW_PRICE, canPay, costOf, makeCard, newUid, pay, priceOf, total } from './cards';
 import { BOY } from './leaders';
 import type { Rng } from './rng';
 import { LAMB, PLAIN, RAINBOW, cast, combo, diceOf, type Die, type Extra, type Rolled } from './dice';
-import { LEADER, type Card, type Ev, type ItemId, type Leader, type RelicId, type Side, type Price, type SigilId, type Snacks, type TalentId, type Unit, type Wave } from './types';
+import { LEADER, type Card, type Ev, type ItemId, type Leader, type RelicId, type Side, type Price, type SigilId, type Snacks, type Unit, type Wave } from './types';
 
 export const MAX_BOARD = 6, MAX_HAND = 8, MAX_FOOD = 6;
 /** 이 차례부터 양쪽 리더가 추위에 떤다. 끝나지 않는 전투를 막는다 */
 const COLD_AT = 14;
 /** 양치기는 snacks로, 적 리더는 차례마다 하나씩 느는 food로 값을 치른다 */
-export interface Camp { hp: number; maxHp: number; snacks: Snacks; food: number; maxFood: number; deck: Card[]; hand: Card[]; gone: Card[]; board: Unit[]; talent: TalentId; ready: boolean }
-export type Act = { k: 'play'; card: number; at: number } | { k: 'move'; uid: number; to: number } | { k: 'talent' } | { k: 'fetch' }
+export interface Camp { hp: number; maxHp: number; snacks: Snacks; food: number; maxFood: number; deck: Card[]; hand: Card[]; gone: Card[]; board: Unit[] }
+export type Act = { k: 'play'; card: number; at: number } | { k: 'move'; uid: number; to: number } | { k: 'fetch' }
   /** 손의 양(card)이나 판의 양(uid)을 판의 같은 양 onto에 합친다 */
   | { k: 'stack'; card: number; onto: number } | { k: 'merge'; uid: number; onto: number };
 const other = (s: Side): Side => (s === 'p' ? 'e' : 'p');
@@ -34,8 +34,8 @@ export class Battle {
       const camp = (c: Camp): Camp => ({ ...c, snacks: [...c.snacks], deck: [...c.deck], hand: [...c.hand], gone: [...c.gone], board: c.board.map(u => ({ ...u, sigils: [...u.sigils], packed: [...u.packed] })) });
       this.p = camp(from.p); this.e = camp(from.e); this.turn = from.turn; this.side = from.side; this.over = from.over; this.tricked = from.tricked; this.rageAt = from.rageAt; this.frozen = from.frozen; this.hooked = from.hooked; return;
     }
-    const camp = (hp: number, maxHp: number, cards: readonly Card[], talent: TalentId): Camp => ({ hp, maxHp, snacks: [0, 0, 0], food: 0, maxFood: 0, deck: rng.shuffle([...cards]), hand: [], gone: [], board: [], talent, ready: true });
-    this.p = camp(hp, maxHp, deck, 'baa'); this.e = camp(foeHp, foeHp, foe.deck.map(makeCard), foe.talent);
+    const camp = (hp: number, maxHp: number, cards: readonly Card[]): Camp => ({ hp, maxHp, snacks: [0, 0, 0], food: 0, maxFood: 0, deck: rng.shuffle([...cards]), hand: [], gone: [], board: [] });
+    this.p = camp(hp, maxHp, deck); this.e = camp(foeHp, foeHp, foe.deck.map(makeCard));
   }
   clone(): Battle { return new Battle([], this.foe, this.rng.clone(), this.elite, 0, 0, 0, this.relics, this.extra, this); }
   has(r: RelicId): boolean { return this.relics.includes(r); }
@@ -55,12 +55,11 @@ export class Battle {
   canPlay(c: Card): boolean { const m = this.camp(this.side); return !this.over && this.afford(this.side, priceOf(c), costOf(c)) && m.board.length < MAX_BOARD; }
   /** 손의 양을 판의 같은 양에 바로 합칠 수 있는가. 자리가 없어도 된다 */
   canStack(c: Card, onto?: Unit): boolean { return !this.over && this.side === 'p' && this.afford('p', priceOf(c), costOf(c)) && this.p.board.some(u => u.id === c.id && (!onto || u === onto)); }
-  /** 간식으로 양 떼에서 한 마리를 더 데려올 수 없는 까닭. 되면 빈 글 */
+  /** 간식으로 양 떼에서 한 장 더 뽑을 수 없는 까닭. 되면 빈 글 */
   get fetchBlock(): string {
     const m = this.p; if (this.over || this.side !== 'p') return '내 차례가 아니다.';
     return !canPay(m.snacks, DRAW_PRICE) ? '간식이 모자란다.' : m.hand.length >= MAX_HAND ? '손이 가득 찼다.' : !m.deck.length && !m.gone.length ? '남은 양이 없다.' : '';
   }
-  canTalent(): boolean { const m = this.camp(this.side); return !this.over && m.ready && this.afford(this.side, TALENT_PRICE, TALENT_COST) && !(['baa', 'howl'].includes(m.talent) && m.board.length >= MAX_BOARD) && !(['brew', 'snort', 'bolt', 'overtime'].includes(m.talent) && !m.board.length) && !(m.talent === 'charm' && !this.camp(other(this.side)).board.length); }
   /** 돌격할 때 들이받을 상대: 막아서는 하수인, 없으면 맨 왼쪽 하수인, 그마저 없으면 리더 */
   aim(u: Unit): number {
     const foe = other(u.side), row = this.camp(foe).board; if (u.sigils.includes('fly') || !row.length) return LEADER[foe];
@@ -114,28 +113,6 @@ export class Battle {
     return this.log(() => {
       const row = this.camp(this.side).board, i = row.findIndex(u => u.uid === uid); if (i < 0 || this.over) throw new Error('옮길 수 없다');
       const [u] = row.splice(i, 1); to = Math.max(0, Math.min(row.length, to)); row.splice(to, 0, u); this.ev.push({ t: 'move', uid, to });
-    });
-  }
-  talent(): Ev[] {
-    return this.log(() => {
-      if (!this.canTalent()) throw new Error('재주를 쓸 수 없다'); const s = this.side, m = this.camp(s), f = this.camp(other(s)); m.ready = false; this.charge(s, TALENT_PRICE, TALENT_COST);
-      const best = (row: Unit[]) => row.reduce<Unit | undefined>((a, u) => (!a || this.powerOf(u) > this.powerOf(a) ? u : a), undefined), mark = (target?: number) => this.ev.push({ t: 'talent', side: s, id: m.talent, target });
-      const buff = (u: Unit | undefined, fn: (u: Unit) => void) => { mark(u?.uid); if (u) { fn(u); this.glow(u); } };
-      switch (m.talent) {
-        case 'baa': mark(); this.put(s, 'lamb', m.board.length); break;
-        case 'howl': mark(); this.put(s, 'kit', m.board.length); break;
-        case 'peck': { const t = this.rng.pick([...f.board.map(u => u.uid), LEADER[other(s)]]); mark(t); this.strike(t, 1); break; }
-        case 'deal': mark(); this.draw(s); break;
-        case 'nap': mark(); this.heal(s, 3); break;
-        case 'copy': { mark(); const pool = [...f.deck, ...f.hand, ...f.gone]; if (pool.length) this.take(s, { ...this.rng.pick(pool), uid: newUid() }); break; }
-        case 'brew': buff(this.rng.pick(m.board), u => { if (!u.sigils.includes('venom')) u.sigils.push('venom'); }); break;
-        case 'snort': buff(this.rng.pick(m.board), u => { u.power += 2; }); break;
-        case 'charm': buff(best(f.board), u => { u.power = Math.max(0, u.power - 2); }); break;
-        case 'toss': { mark(); const l = [...f.board]; if (l.length) this.hit(this.rng.pick(l), 2); else this.hitLeader(other(s), 1); break; }
-        case 'bolt': buff(this.rng.pick(m.board), u => { u.shield = true; }); break;
-        case 'overtime': buff(this.rng.pick(m.board), u => { u.power++; u.hp++; u.maxHp++; }); break;
-      }
-      this.settle();
     });
   }
   /** 지금 이 아이템을 못 쓰는 까닭. 쓸 수 있으면 빈 글 */
@@ -195,7 +172,7 @@ export class Battle {
   }
   /** 지금 종을 치면 어떻게 될지 미리 본다. 이 전투는 바뀌지 않는다 */
   forecast(): Battle { const b = this.clone(); b.rush(); return b; }
-  act(a: Act): Ev[] { return a.k === 'play' ? this.play(this.camp(this.side).hand.find(c => c.uid === a.card)!, a.at) : a.k === 'stack' ? this.stack(this.p.hand.find(c => c.uid === a.card)!, a.onto) : a.k === 'merge' ? this.merge(a.uid, a.onto) : a.k === 'move' ? this.move(a.uid, a.to) : a.k === 'fetch' ? this.fetch() : this.talent(); }
+  act(a: Act): Ev[] { return a.k === 'play' ? this.play(this.camp(this.side).hand.find(c => c.uid === a.card)!, a.at) : a.k === 'stack' ? this.stack(this.p.hand.find(c => c.uid === a.card)!, a.onto) : a.k === 'merge' ? this.merge(a.uid, a.onto) : a.k === 'move' ? this.move(a.uid, a.to) : this.fetch(); }
   /** 할 수 있는 일을 모두 늘어놓는다. 적 리더는 줄을 고르지 않고 오른쪽 끝에 세우기만 한다 */
   acts(): Act[] {
     const m = this.camp(this.side), out: Act[] = [], seen = new Set<string>();
@@ -205,7 +182,6 @@ export class Battle {
       for (const u of m.board) { for (const c of m.hand) if (this.canStack(c, u)) out.push({ k: 'stack', card: c.uid, onto: u.uid }); for (const a of m.board) if (a !== u && a.id === u.id) out.push({ k: 'merge', uid: a.uid, onto: u.uid }); }
       if (!this.fetchBlock) out.push({ k: 'fetch' });
     }
-    if (this.canTalent()) out.push({ k: 'talent' });
     return out;
   }
 
@@ -252,11 +228,12 @@ export class Battle {
   private begin(s: Side): void {
     this.side = s; if (s === 'p') this.turn++; const m = this.camp(s);
     this.ev.push({ t: 'turn', side: s, n: this.turn });
-    m.ready = true; this.supply(s);
+    this.supply(s);
     for (const u of m.board) {
       u.acts = runs(u.sigils);
       if (u.sigils.includes('grow')) { u.power++; u.hp++; u.maxHp++; this.glow(u); }
     }
+    for (const u of [...m.board]) if (u.sigils.includes('quake') && u.hp > 0 && this.camp(other(s)).board.length) { this.ev.push({ t: 'quake', uid: u.uid }); for (const x of [...this.camp(other(s)).board]) this.hit(x, 1); this.settle(); }
     if (s === 'p' && this.turn >= COLD_AT) { const d = this.turn - COLD_AT + 1; this.ev.push({ t: 'cold', dmg: d }); this.hitLeader('e', d); this.hitLeader('p', d); this.settle(); }
     this.settle(); if (this.over) return;
     if (s === 'e') { this.wave(); if (this.over) return; }
@@ -271,7 +248,6 @@ export class Battle {
     const w = this.plan, row = this.e.board; this.ev.push({ t: 'wave', name: w.name });
     if (w.cheer && row.length) for (const u of row) { u.power += w.cheer[0]; u.hp += w.cheer[1]; u.maxHp += w.cheer[1]; this.glow(u); }
     if (w.heal) this.heal('e', w.heal);
-    if (w.hit) { this.hitLeader('p', w.hit); this.settle(); if (this.over) return; }
     // 응원할 하수인이 없으면 하나를 세운다
     for (const id of w.units ?? (w.cheer && !row.length ? [this.foe.open[0]] : [])) this.put('e', id, row.length);
     for (let i = 0; i < (w.draw ?? 0); i++) this.draw('e');
@@ -361,7 +337,7 @@ export class Battle {
 }
 
 // ───── 생각하기: 적 리더와 점검용 봇이 함께 쓴다 ─────
-const WORTH: Partial<Record<SigilId, number>> = { watch: 1, fly: 1, thorn: 1, venom: 2.5, fork: 2, grow: 2.5, lead: 1.5, brave: 1, bomb: 1.2, split: 1.6, dream: 1.5 };
+const WORTH: Partial<Record<SigilId, number>> = { watch: 1, fly: 1, thorn: 1, venom: 2.5, fork: 2, grow: 2.5, lead: 1.5, brave: 1, bomb: 1.2, split: 1.6, dream: 1.5, quake: 3 };
 export function worth(b: Battle, s: Side): number {
   if (b.over) return b.over.win === (s === 'p') ? 1000 : -1000;
   const side = (x: Side) => { const m = b.camp(x); return m.board.reduce((n, u) => n + b.powerOf(u) * 1.15 + u.hp + (u.shield ? 1.5 : 0) + u.sigils.reduce((k, g) => k + (WORTH[g] ?? 0), 0), 0) + m.hand.length * 1.1 + m.hp * (m.hp < 9 ? 1.1 : 0.75) - (m.hp < 9 ? 3.15 : 0); };

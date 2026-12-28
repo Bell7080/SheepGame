@@ -1,5 +1,5 @@
 // 탑뷰 전투판. Battle의 행동을 부르고 돌려받은 Ev를 차례로 연출한 뒤 규칙의 상태와 맞춘다(sync).
-import { CARDS, ITEMS, RELICS, DRAW_PRICE, TALENTS, TALENT_COST, TALENT_PRICE, TARGET, canPay, priceOf, total } from '../sim/cards';
+import { CARDS, ITEMS, RELICS, DRAW_PRICE, TARGET, canPay, priceOf, total } from '../sim/cards';
 import type { Battle } from '../sim/battle';
 import type { Run } from '../sim/run';
 import { PLAY_REGIONS } from '../sim/leaders';
@@ -34,15 +34,15 @@ export class BattleView {
   private cards: Card[] = []; private readonly faces = new Map<number, HTMLElement>();
   private readonly hp: Record<Side, number>; private readonly count: Record<Side, number> = { p: 0, e: 0 };
   private readonly ground = el('div', 'ground2'); private readonly hand = el('div', 'hand');
-  private readonly heroes = {} as Record<Side, HTMLElement>; private readonly talents = {} as Record<Side, HTMLButtonElement>;
+  private readonly heroes = {} as Record<Side, HTMLElement>;
   private readonly pocket = el('div', 'purse g-p');
   private readonly heap = el('div', 'herdpile h-p');
   /** 적 리더의 패와 앞발. extra는 이번 차례의 정해진 행동에 드는 먹이, waves는 그 행동으로 낼 패의 수 */
   private readonly rival: Rival; private extra = 0; private waves = 0; private drew = 0; private next: Ev[] = [];
   private readonly speech = el('div', 'speech'); private readonly intent = el('div', 'intent'); private readonly banner = el('div', 'banner');
   private readonly gap = el('div', 'gap'); private readonly ghost = el('div', 'ghost');
-  /** 간식을 내고 한 마리 더 데려오는 단추 */
-  private readonly more = button('', 'talent more', () => this.fetch());
+  /** 간식을 내고 한 장 더 뽑는 단추. 내 리더 옆에 있다 */
+  private readonly more = button('', 'more', () => this.fetch());
   /** 끌고 있는 양을 놓으면 합쳐질 판 위의 양. 없으면 0 */
   private onto = 0;
   private readonly arrow = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -61,15 +61,14 @@ export class BattleView {
   async play(): Promise<void> {
     const s = await this.st.swap('battle'), fin = new Promise<void>(r => (this.done = r)); this.st.hud(this.run);
     for (const k of ['e', 'p'] as const) {
-      const h = el('div', `leader s-${k}`), id = k === 'e' ? this.b.foe.id : 'boy', t = button('', 'talent s-' + k, () => this.useTalent()), info = TALENTS[this.b.camp(k).talent];
+      const h = el('div', `leader s-${k}`), id = k === 'e' ? this.b.foe.id : 'boy';
       h.dataset.uid = String(LEADER[k]); h.append(face(id), el('div', 'l-hp', String(this.hp[k]))); h.style.left = HERO[k].x + 'px'; h.style.top = HERO[k].y + 'px';
       if (k === 'e') h.append(el('div', 'l-name', (this.b.elite ? '사나운 ' : '') + this.b.foe.name));
-      t.innerHTML = `<b>${info.name}</b>${k === 'p' ? priceTag(TALENT_PRICE) : `<i>${icon('food')}${TALENT_COST}</i>`}`; t.dataset.tip = tip(info.name, `${k === 'p' ? '아무 간식' : '먹이'} ${TALENT_COST}: ${info.text}`); if (k === 'e') t.tabIndex = -1;
-      this.heroes[k] = h; this.talents[k] = t; this.els.set(LEADER[k], h);
+      this.heroes[k] = h; this.els.set(LEADER[k], h);
     }
-    this.more.innerHTML = `<b>한 마리 더</b>${priceTag(DRAW_PRICE)}`; this.more.dataset.tip = tip('한 마리 더', `아무 간식 ${DRAW_PRICE.any}: 양 떼에서 한 마리를 더 데려온다.`);
+    this.more.innerHTML = `<b>한 장 더</b>${priceTag(DRAW_PRICE)}`; this.more.dataset.tip = tip('한 장 더', `아무 간식 ${DRAW_PRICE.any}: 양 떼에서 한 장 더 뽑는다.`);
     this.arrow.setAttribute('class', 'arrow'); this.arrow.setAttribute('viewBox', '0 0 1280 720');
-    s.append(board(this.run.region), this.ground, this.heroes.e, this.heroes.p, this.talents.e, this.talents.p, this.rival.bones, this.rival.fan, this.pocket, this.heap, this.more, this.bell, this.gap, this.hand, this.arrow, this.ghost, this.tray.el, this.fx.el, this.intent, this.speech, this.banner);
+    s.append(board(this.run.region), this.ground, this.heroes.e, this.heroes.p, this.rival.bones, this.rival.fan, this.pocket, this.heap, this.more, this.bell, this.gap, this.hand, this.arrow, this.ghost, this.tray.el, this.fx.el, this.intent, this.speech, this.banner);
     this.listen(s); this.st.onItem = i => this.useItem(i); this.snacks([0, 0, 0]); this.rival.set(0, 0); this.pile();
     void anim(this.heroes.e, [{ transform: 'translate(-50%,-50%) scale(2.2)', opacity: 0 }, { transform: 'translate(-50%,-50%)', opacity: 1 }], 520);
     await wait(420); await this.speak(FOE_LINES[this.b.foe.id]?.hello ?? [this.b.foe.hello]);
@@ -107,8 +106,8 @@ export class BattleView {
   /** 적 리더가 다음 차례에 할 일을 옆에 띄운다 */
   private tell(on: boolean): void {
     this.intent.classList.toggle('on', on); if (!on) return; const w = this.b.plan;
-    const does = [w.units ? `${w.units.map(id => CARDS[id].name).join(', ')} 등장.` : '', w.cheer ? `적 모두 힘 +${w.cheer[0]}${w.cheer[1] ? `, 체력 +${w.cheer[1]}` : ''}.` : '', w.heal ? `체력 +${w.heal}.` : '', w.draw ? '한 마리 더 뽑는다.' : '', w.hit ? `양치기에게 바로 피해 ${w.hit}.` : ''].filter(Boolean).join(' ');
-    this.intent.innerHTML = '<small>다음</small>'; this.intent.append(...(w.units ?? []).map(id => portrait(id))); if (w.cheer) this.intent.insertAdjacentHTML('beforeend', `<u class="star"></u><b>+${w.cheer[0]}</b>`); if (w.heal) this.intent.insertAdjacentHTML('beforeend', `${icon('hp')}<b>+${w.heal}</b>`); if (w.hit) this.intent.insertAdjacentHTML('beforeend', `<b class="hit">${icon('battle')}${w.hit}</b>`); this.intent.append(w.name); this.intent.dataset.tip = tip(w.name, does);
+    const does = [w.units ? `${w.units.map(id => CARDS[id].name).join(', ')} 등장.` : '', w.cheer ? `적 모두 힘 +${w.cheer[0]}${w.cheer[1] ? `, 체력 +${w.cheer[1]}` : ''}.` : '', w.heal ? `체력 +${w.heal}.` : '', w.draw ? '한 장 더 뽑는다.' : ''].filter(Boolean).join(' ');
+    this.intent.innerHTML = '<small>다음</small>'; this.intent.append(...(w.units ?? []).map(id => portrait(id))); if (w.cheer) this.intent.insertAdjacentHTML('beforeend', `<u class="star"></u><b>+${w.cheer[0]}</b>`); if (w.heal) this.intent.insertAdjacentHTML('beforeend', `${icon('hp')}<b>+${w.heal}</b>`); this.intent.append(w.name); this.intent.dataset.tip = tip(w.name, does);
   }
   /** 연출이 끝나면 규칙의 상태와 똑같이 맞춘다 */
   private sync(): void {
@@ -136,7 +135,7 @@ export class BattleView {
     // 돌격할 차례와, 종을 치면 적 리더가 얼마나 다칠지 미리 보여 준다
     if (mine) for (const u of this.b.p.board) if (u.acts > 0 && this.b.powerOf(u) > 0) this.els.get(u.uid)!.dataset.no = String(++no);
     const dmg = after ? this.b.e.hp - after.e.hp : 0;
-    const t = this.talents.p, can = mine && this.b.canTalent(); any ||= can; t.disabled = !can; this.bell.disabled = !mine; this.bell.classList.toggle('idle', mine && !any); this.bell.innerHTML = mine ? `<b>${no ? '돌격!' : '차례 마치기'}</b>${no ? `<small>${after?.over?.win ? '이긴다!' : dmg > 0 ? `리더에게 ${dmg}` : '리더에게 안 닿음'}</small>` : ''}` : this.st.root.dataset.turn === 'e' ? '<b>상대 차례</b><small>누르고 있으면 빨리</small>' : '<b>…</b>';
+    this.bell.disabled = !mine; this.bell.classList.toggle('idle', mine && !any); this.bell.innerHTML = mine ? `<b>${no ? '돌격!' : '차례 마치기'}</b>${no ? `<small>${after?.over?.win ? '이긴다!' : dmg > 0 ? `리더에게 ${dmg}` : '리더에게 안 닿음'}</small>` : ''}` : this.st.root.dataset.turn === 'e' ? '<b>상대 차례</b><small>누르고 있으면 빨리</small>' : '<b>…</b>';
     this.st.root.classList.toggle('placing', h?.k === 'card'); if (h?.k !== 'card') this.gap.classList.remove('on');
     this.tray.hookable(mine && this.b.canHook()); if (h?.k !== 'item') this.arrow.replaceChildren();
   }
@@ -219,7 +218,6 @@ export class BattleView {
     if (h?.k === 'item') await this.spendItem(h.slot, uid);
   }
   private fetch(): void { if (!this.busy && !this.b.fetchBlock) { this.drop(); this.quip('greed', 2200); void this.show(this.b.fetch()); } }
-  private useTalent(): void { if (!this.busy && this.b.canTalent()) { this.held = null; void this.show(this.b.talent()); } }
   /** 위쪽 줄의 아이템 칸을 눌렀다. 고를 상대가 필요하면 고르게 하고, 아니면 바로 쓴다 */
   private useItem(slot: number): void {
     const id = this.run.items[slot]; if (this.busy || this.b.over || !id) return;
@@ -330,6 +328,10 @@ export class BattleView {
         this.fx.boom(t.x, t.y, 54); void anim(node, [{ transform: `translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px))` }, { transform: 'translate(-50%,-50%)' }], 260, { easing: 'ease-out' }).then(() => { node.style.zIndex = ''; }); if (foe) await wait(70); break;
       }
       case 'poke': { const t = this.pos(e.target), d = el('div', 'spit'); this.st.scene.append(d); await anim(d, [{ left: at.x + 'px', top: at.y + 'px' }, { left: (at.x + t.x) / 2 + 'px', top: Math.min(at.y, t.y) - 40 + 'px' }, { left: t.x + 'px', top: t.y + 'px' }], 300, { easing: 'linear' }); d.remove(); break; }
+      case 'quake': {
+        if (!node) break; void anim(node, [{ transform: 'translate(-50%,-50%)' }, { transform: 'translate(-50%,-105%) scale(.94,1.1)', offset: 0.55, easing: 'ease-in' }, { transform: 'translate(-50%,-46%) scale(1.18,.8)', offset: 0.75 }, { transform: 'translate(-50%,-50%)' }], 620); this.num({ x: at.x, y: at.y - 60 }, '쿵!', 'name'); await wait(460);
+        const row = this.unit(e.uid)?.side === 'e' ? 'p' : 'e'; this.shake(12); for (const u of this.rows[row]) { const t = this.pos(u.uid); this.fx.boom(t.x, t.y + 34, 40, '#c98e62'); } await wait(120); break;
+      }
       case 'burst': this.fx.boom(640, 305, 150, '#ffb25c'); this.shake(12); await wait(160); break;
       case 'hurt': {
         const u = this.unit(e.uid); if (u) { u.hp = e.hp; if (node) refreshUnit(node, u, this.power(u)); } else { const s: Side = e.uid === LEADER.p ? 'p' : 'e'; this.hp[s] = e.hp; this.heroes[s].querySelector('.l-hp')!.textContent = String(Math.max(0, e.hp)); this.shake(Math.min(12, 3 + e.dmg)); if (s === 'e' && e.hp > 0) { if (!this.told.low && e.hp <= this.b.e.maxHp * 0.35) this.quip('low'); else if (Math.random() < 0.6) this.quip('hurt'); } }
@@ -348,7 +350,6 @@ export class BattleView {
         node.remove(); if (e.kept && e.card) { this.count[e.side]++; if (e.side === 'p') this.cards.push(e.card); else this.rival.set(this.rival.cards + 1, this.rival.food); } this.layout(); this.pile(); break;
       }
       case 'back': this.count.p++; this.cards.push(e.card); this.layout(); break;
-      case 'talent': { const b = this.talents[e.side]; void anim(b, [{ transform: 'none' }, { transform: 'scale(1.25)' }, { transform: 'none' }], 300); this.num({ x: HERO[e.side].x + (e.side === 'e' ? -190 : 190), y: HERO[e.side].y }, TALENTS[e.id].name + '!', 'name'); await wait(340); if (e.target !== undefined && ['peck'].includes(e.id)) { const t = this.pos(e.target); this.fx.boom(t.x, t.y, 34); } break; }
       case 'item': this.num({ x: 640, y: 300 }, ITEMS[e.id].name, 'name'); await wait(380); break;
       case 'freeze': this.num({ x: 640, y: ROW.e }, '멈춰!', 'name'); await wait(300); break;
       case 'phase': this.st.root.classList.add('rage'); this.shake(12); void anim(this.heroes.e, [{ transform: 'translate(-50%,-50%)' }, { transform: 'translate(-50%,-50%) scale(1.7)' }, { transform: 'translate(-50%,-50%)' }], 700); await wait(500); await this.speak([e.line]); break;

@@ -22,9 +22,9 @@ export function piece(name: string, w: number, flip = false): HTMLCanvasElement 
   return c;
 }
 /** 몸집 차이. 적지 않으면 0.92 */
-const SIZE: Record<string, number> = { lamb: 0.66, kit: 0.72, giant: 1, bear: 1, longleg: 1, cat: 1, weasel: 0.84, hedgehog: 0.8, chick: 0.74, ferret: 0.7, kitten: 0.86, hoglet: 0.68, pup: 0.76 };
+const SIZE: Record<string, number> = { lamb: 0.66, kit: 0.72, giant: 1, bear: 1, longleg: 1, cat: 1, weasel: 0.84, hedgehog: 0.8, chick: 0.74, ferret: 0.7, kitten: 0.86, hoglet: 0.68, pup: 0.76, piglet: 0.72 };
 /** 꼬마들은 어른 그림을 줄여 쓴다 */
-const SMALL: Record<string, string> = { chick: 'crow', ferret: 'weasel', kitten: 'cat', hoglet: 'hedgehog', pup: 'wolf' };
+const SMALL: Record<string, string> = { chick: 'crow', ferret: 'weasel', kitten: 'cat', hoglet: 'hedgehog', pup: 'wolf', piglet: 'boar' };
 const cache = new Map<string, HTMLCanvasElement>();
 function draw(key: string, cls: string, w: number, h: number, paint: (g: CanvasRenderingContext2D) => void): HTMLCanvasElement {
   let src = cache.get(key);
