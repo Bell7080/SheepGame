@@ -112,4 +112,6 @@ const P: Record<string, string> = {
   lantern: p('M8 8V5h8v3M12 1.500V5') + p('M7 8h10l2 13H5z', GOLD) + p('M12 11c2 2 2 3 2 4a2 2 0 0 1-4 0c0-1 0-2 2-4z', EMBER),
 };
 export type IconId = SigilId | NodeKind | ItemId | RelicId | 'snack' | `snack${0 | 1 | 2}` | 'food' | 'wool' | 'bell' | 'hay' | 'power' | 'hp' | 'lantern' | 'recruit';
-export const icon = (id: IconId, cls = ''): string => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[id] ?? ''}</svg>`;
+/** 소모 아이템, 유물, 배낭은 일러스트(art-src/items.png, relics.png)로 보인다. 그림을 읽기 전이거나 없으면 아래 선 그림을 쓴다. loadAtlas가 채운다 */
+export const PAINTED = new Map<string, string>();
+export const icon = (id: IconId, cls = ''): string => PAINTED.has(id) ? `<img class="ic ${cls}" src="${PAINTED.get(id)}" alt="" draggable="false">` : `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[id] ?? ''}</svg>`;

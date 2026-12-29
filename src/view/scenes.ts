@@ -16,7 +16,6 @@ export const FIRE = svg('fire', 220, 230, `
 /** 버려진 도시락 */
 const K = 'stroke="#1c1418" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"';
 const BENTO = svg('bento', 230, 130, `<path d="M14 46l200-8 6 70-14 14H26l-14-12z" fill="#ee4f55" ${K}/><path d="M26 54l84-4v48H30zM124 50l78-3 4 48-82 2z" fill="#fff6e6" ${K}/><circle cx="68" cy="74" r="9" fill="#ee4f55" ${K} stroke-width="5"/><path d="M136 82c8-22 22-20 26-2 6-20 24-18 30-2" fill="none" ${K}/><path d="M150 22l66-14M152 34l68-8" fill="none" ${K}/>`);
-const PACK = svg('pack', 250, 210, `<path d="M58 70c-40 16-46 112-18 124h170c28-12 22-108-18-124z" fill="#c98a5a" ${I}/><path d="M92 56c0-46 66-46 66 0" fill="none" ${I} stroke-width="13"/><path d="M50 74c10-38 140-38 150 0 6 34-4 48-75 48s-81-14-75-48z" fill="#e0a873" ${I}/><rect x="80" y="132" width="90" height="54" rx="14" fill="#e0a873" ${I}/><rect x="110" y="108" width="30" height="34" rx="7" fill="#ffcf66" ${I}/>`);
 
 /** 들판 위 소품. 좌표는 무대(1280×720) 그대로, y는 소품이 땅에 닿는 선이다. 양이 서는 가운데(발치 y 500 안팎)는 비워 둔다. */
 export function diorama(kind: NodeKind, region: number): HTMLElement {
@@ -31,7 +30,7 @@ export function diorama(kind: NodeKind, region: number): HTMLElement {
       for (let i = 0; i < 9; i++) { const s = el('i', 'spark'); s.style.left = 590 + ((i * 47) % 100) + 'px'; s.style.animationDelay = -i * 0.37 + 's'; d.append(s); } break;
     case 'feast': put(tree, 180, 150, 420, 'tree'); put(low, 130 * S, 1120, 440); put('p_hay', 120, 1090, 640); html(BENTO, 180, 640); break;
     case 'shop': { const rug = el('div', 'rug'); rug.style.backgroundImage = `url(${BACKDROPS.shop})`; d.append(rug); put('q_ride', 330, 186, 672, 'courier', true); break; }
-    case 'gift': put(tree, 200, 1080, 420, 'tree'); put(tree, 160, 220, 400, 'tree', true); html(PACK, 640, 478); put(low, 110 * S, 850, 440); put('p_grass', 66, 470, 470); put(small, 46 * S + 8, 800, 480); break;
+    case 'gift': put(tree, 200, 1080, 420, 'tree'); put(tree, 160, 220, 400, 'tree', true); put('o_gift', 200, 640, 470); put(low, 110 * S, 850, 440); put('p_grass', 66, 470, 470); put(small, 46 * S + 8, 800, 480); break;
     default: put(low, 120 * S, 200, 420);
   }
   return d;

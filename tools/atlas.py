@@ -17,7 +17,10 @@ SHEETS = {
   'icons-map.png': (4, 2, 'n_', (190, 190), 'battle elite boss fire shop mystery send power'.split()),
   f'art-leaders-1{STYLE}.png': (3, 2, 'l_', (340, 340), 'boy crow weasel cat fox snake'.split()),
   f'art-leaders-2{STYLE}.png': (3, 2, 'l_', (340, 340), 'boar mary bear gate manager king'.split()),
+  'items.png': (6, 3, 'o_', (200, 200), 'shears pebble whistle pouch hourglass scarecrow salt yarn yams spuds cobs token lunch lid coffee pepper parcel bandage'.split()),
+  'relics.png': (5, 4, 'o_', (200, 200), 'spoon sticks honey marker clover boot crook coin patch popgun rainbow woolly stroller rope cracker basket twins comb blanket gift'.split()),
 }
+BLUE = {'items.png', 'relics.png'}  # 초록 물건이 있어 배경이 파란 시트. 배낭(gift)은 장면에 크게 놓여 줄이지 않는다
 # 이미 배경이 투명한 한 장짜리 그림: 파일 → (이름, 잘라 낼 네모, 담을 크기). 대사 상자에서 크게 쓰므로 시트보다 크게 담는다
 SOLO = {  # 팀원 그림. 가슴 위만. 시트에 같은 이름이 있으면 이 그림이 이긴다
   'leader-rookie.png': ('l_rookie', (90, 0, 650, 640), (560, 560)), 'leader-weasel.png': ('l_weasel', (0, 0, 674, 690), (560, 560)),
@@ -45,7 +48,9 @@ LEAD = (700, 560)
 TEAM_LEAD = {'team/l_boy.png': ('l_boy', 376, 0, 640), 'leader-crow.png': ('l_crow', 441, 2, 700), 'team/leader-boar.png': ('l_boar', 340, 0, 600), 'team/leader-snake.png': ('l_snake', 343, 0, 660), 'team/leader-bear.png': ('l_bear', 302, 0, 660), 'team/leader-hyena.png': ('l_manager', 303, 0, 660)}
 # 배경은 화면 크기로 줄여 src/art/backdrops.ts에 따로 넣는다
 BACKDROPS = {'meadow': 'bg-meadow.png', 'forest': 'bg-forest.png', 'snow': 'bg-snow.png', 'board-meadow': 'board-meadow.png', 'board-forest': 'board-forest.png', 'board-snow': 'board-snow.png', 'shop': 'shop-rug.png', 'title': 'title-bg.png'}
-def key(im):
+def key(im, blue=False):
+    if blue:  # 파랑과 초록을 바꿔 뺀 다음 되돌린다
+        r, g, b = im.convert('RGB').split(); c = key(Image.merge('RGB', (r, b, g))); return c[..., [0, 2, 1, 3]]
     a = np.asarray(im.convert('RGB')).astype(np.float32); g = a[..., 1] - np.maximum(a[..., 0], a[..., 2])
     bg = g > 90; near = ndimage.binary_dilation(bg, iterations=2)
     al = np.where(bg, 0, np.where(near, np.clip(1 - (g + 5) / 95, 0, 1), 1))
@@ -73,9 +78,9 @@ for f, (cols, rows, pre, box, names) in SHEETS.items():
     if not os.path.exists(p): print('없음', f); continue
     art = Image.open(p).convert('RGB')
     if f == 'title-logo.png': ImageDraw.Draw(art).ellipse((1122, 438, 1171, 475), fill=(58, 24, 36))  # 양 얼굴의 입은 뚫지 않는다
-    for n, c in zip(names, cells(key(art), cols, rows)):
+    for n, c in zip(names, cells(key(art, f in BLUE), cols, rows)):
         if c is None: print('빈 칸', f, n); continue
-        k = min(1, box[0] / c.width, box[1] / c.height); out[pre + n] = c.resize((round(c.width * k), round(c.height * k)), Image.LANCZOS)
+        k = 1 if n == 'gift' else min(1, box[0] / c.width, box[1] / c.height); out[pre + n] = c.resize((round(c.width * k), round(c.height * k)), Image.LANCZOS)
 for f, (n, area, box) in SOLO.items():
     c = Image.open(os.path.join(SRC, f)).convert('RGBA').crop(area); c = c.crop(c.getbbox()); k = min(1, box[0] / c.width, box[1] / c.height); out[n] = c.resize((round(c.width * k), round(c.height * k)), Image.LANCZOS)
 def window(f, cx, top, h, cell):

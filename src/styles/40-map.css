@@ -26,4 +26,3 @@
 .walker.lead{z-index:5;filter:drop-shadow(3px 0 0 #ffd42e) drop-shadow(-3px 0 0 #ffd42e) drop-shadow(0 3px 0 #ffd42e) drop-shadow(0 -3px 0 #ffd42e)}
 .walking>*{animation:trot .17s infinite alternate}.walker.walking:nth-of-type(even)>*{animation-delay:-.1s}@keyframes trot{to{transform:translateY(-6px) rotate(4deg)}}
 #stage[data-scene=map] .relics{width:900px}
-.bag{display:block;line-height:0}
