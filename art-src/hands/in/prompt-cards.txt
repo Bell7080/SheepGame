@@ -1,0 +1,10 @@
+Use your built-in image generation tool to make ONE image: a sprite sheet of 2 separate playing cards, landscape 1536x1024, side by side, each upright and seen exactly from the front, not tilted, each about 560 wide and 760 tall (portrait 3:4), centred in its half, with wide empty blue gaps around them.
+
+ART STYLE: copy style.png exactly, as if the same artist drew these on the same page: clumsy, charming kid-like doodle, THICK even pure black #000000 outline (about 12 pixels) with round ends, wobbly and hand-made, simple chunky shapes. FLAT colour fills only, a few short black inner lines. NO gradients, NO shading, NO highlights, NO texture, NO drop shadow, NO white sticker border, NO realistic anatomy, NO 3D. They are shown about 90 pixels wide in a game, so every silhouette must be big, simple and readable at a glance, and each one clearly different from the others. No text, no letters, no numbers, no grid lines, no frames.
+BACKGROUND: one perfectly flat pure blue #0000FF everywhere, including gaps and holes. No blue #0000FF inside the drawings.
+
+THE CARDS:
+left: the BACK of the opponent's card. The opponent is a rival delivery company run by a tiger who calls himself the Wolf King, with wolves, crows and foxes as staff. A red #E0453A card with a wobbly rounded outline and a cream #FFF3E6 border line inside. In the middle one big cream paw print wearing a small yellow #FFC21A crown, sitting on a simple cardboard parcel box, orange wood #E39A3B with a crossed string. One tiny cream claw scratch in two opposite corners. Bold and simple: it must still read at 60 pixels wide.
+right: the FRONT of the same card, empty, for a picture to be placed on it later: same size and same wobbly outline, cream #FFF3E6 paper, a red #E0453A border line inside, a small red paw print in the top left and bottom right corners, the large middle completely empty.
+
+Save the generated image at full resolution, unedited, as cards.png in the current folder. Do nothing else.

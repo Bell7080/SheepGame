@@ -11,6 +11,8 @@ export async function loadAtlas(): Promise<void> { const i = new Image(); i.src 
 /** 물건 그림(o_)을 icon()이 쓸 정사각 그림으로 오려 둔다 */
 function paintIcons(): void {
   for (const n in RECTS) if (n.startsWith('o_')) { const c = document.createElement('canvas'); c.width = c.height = OBJ; const [, , w, h] = RECTS[n]; stamp(c.getContext('2d')!, n, OBJ / 2, OBJ / 2, w * Math.min(OBJ / w, OBJ / h)); PAINTED.set(n.slice(2), c.toDataURL()); }
+  // 적 손패의 뒷면과 앞면
+  for (const id of ['back', 'front']) { const [, , w, h] = RECTS['k_' + id], c = document.createElement('canvas'); c.width = w; c.height = h; stamp(c.getContext('2d')!, 'k_' + id, w / 2, h / 2, w); document.documentElement.style.setProperty(`--k-${id}`, `url(${c.toDataURL()})`); }
   // 카드와 리더의 숫자 뒤에 깔리는 별과 심장
   for (const id of ['power', 'hp']) document.documentElement.style.setProperty(`--i-${id}`, `url(${PAINTED.get(id)})`);
 }
@@ -31,6 +33,8 @@ export function piece(name: string, w: number, flip = false): HTMLCanvasElement 
   keep(c, () => stamp(c.getContext('2d')!, name, c.width / 2, c.height / 2, c.width, { flip }));
   return c;
 }
+/** 리더의 손(a_). 위에서 내려오는 팔이라 높이를 맞춘다 */
+export const arm = (id: string, h: number): HTMLCanvasElement => { const n = has('a_' + id) ? 'a_' + id : 'a_rookie', [, , pw, ph] = RECTS[n]; return piece(n, Math.round((h * pw) / ph)); };
 /** 몸집 차이. 적지 않으면 0.92 */
 const SIZE: Record<string, number> = { lamb: 0.7, giant: 1, bear: 1, wolf: 1, kit: 0.8, chick: 0.7, ferret: 0.7, kitten: 0.7, hoglet: 0.7, pup: 0.7, piglet: 0.7 };
 /** 그림 상자. 캔버스는 상자보다 양옆과 위로(낙서는 아래로도) 조금 넓어서 크게 움직여도 잘리지 않는다. side, top, foot은 상자 크기에 대한 비율. sink는 그림을 상자 아래로 내려 잘린 밑동을 숨기는 비율 */
