@@ -16,7 +16,7 @@ const CAST: readonly [string, number, number, number, boolean][] = [['dazed', 30
 export async function title(st: Stage, trip = 1, known: ReadonlySet<string> = new Set()): Promise<'go' | 'lesson'> {
   const s = await st.swap('title'); st.region(0); st.mood('calm'); st.hud(null); st.say('');
   return new Promise(done => {
-    const yard = el('div', 'yard'); yard.append(scenery('title'), ...CAST.map(([id, x, y, w, flip]) => { const e = el('div', 'actor'); e.style.cssText = `left:${x}px;top:${y}px;scale:${flip ? -w / 126 : w / 126} ${w / 126}`; e.append(portrait(id)); return e; }));
+    preload('night', 'shop'); const yard = el('div', 'yard'); yard.append(scenery('title'), ...CAST.map(([id, x, y, w, flip]) => { const e = el('div', 'actor'); e.style.cssText = `left:${x}px;top:${y}px;scale:${flip ? -w / 126 : w / 126} ${w / 126}`; e.append(portrait(id)); return e; }));
     const row = el('div', 'menu'); row.append(button(trip > 1 ? `${trip}번째 배달 나가기` : '배달 나가기', 'start', () => done('go')), button('튜토리얼', '', () => done('lesson')), button(`양 수첩 ${openCount(known)}`, '', () => notebook(st, known)));
     const logo = el('div', 'logo', `<h1 class="sr">중꺾양</h1><p>${trip > 1 ? pick(REDO) : '중요한 건 꺾이지 않는 양 배달'}</p>`); logo.prepend(piece('q_logo', 640)); s.append(yard, logo, row);
   });

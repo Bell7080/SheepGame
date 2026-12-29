@@ -74,11 +74,16 @@ export const atStage = (l: Leader, stage: number): Leader => (l.later ?? []).sli
 /** 첫 전투에서 늘 만나는 리더(임시로 고정, 응태). 뒤에서는 나오지 않는다 */
 export const FIRST_FOE = 'rookie';
 /** foes의 main은 자주, guest는 가끔 나온다. 첫 지역의 main은 팀원 그림이 있는 리더들이다(응태). elites는 새로 디자인할 때까지 쓰는 임시 얼굴이다(응태) */
-export const REGIONS: readonly { name: string; tint: string; foes: Cast; elites: readonly string[]; boss: string }[] = [
+interface Region { name: string; tint: string; foes: Cast; elites: readonly string[]; boss: string }
+const ALL_REGIONS: readonly Region[] = [
   { name: '달맞이 초원', tint: 'meadow', foes: { main: ['crow', 'weasel', 'cat', 'fox'], guest: ['snake', 'boar'] }, elites: ['mary', 'gate', 'manager', 'bear'], boss: 'king' },
   { name: '안개 숲', tint: 'forest', foes: { main: ['snake', 'boar', 'mary'], guest: [] }, elites: ['snake', 'boar', 'mary'], boss: 'bear' },
   { name: '눈 덮인 고개', tint: 'snow', foes: { main: ['gate', 'manager', 'boar'], guest: [] }, elites: ['gate', 'manager', 'boar'], boss: 'fox' },
 ];
+/** 그림이 없어 잠시 쉬는 리더: 마담 메리, 문지기 늑대(응태). 그림이 오면 여기서 이름을 빼면 다시 나온다 */
+const RESTING: readonly string[] = ['mary', 'gate'];
+const awake = (ids: readonly string[]): string[] => ids.filter(id => !RESTING.includes(id));
+export const REGIONS: readonly Region[] = ALL_REGIONS.map(r => ({ ...r, foes: { main: awake(r.foes.main), guest: awake(r.foes.guest) }, elites: awake(r.elites) }));
 /** 이번에 완성하는 지역 수. 3으로 바꾸면 만들어 둔 둘째, 셋째 지역까지 이어진다 */
 export const PLAY_REGIONS: number = 1;
 /** 지역마다 리더의 바탕 체력. 여기에 리더마다 다른 몸집(bulk)을 더한다. 첫 줄, 보스 바로 앞줄, 보스. 사이는 고르게 는다 */
