@@ -9,6 +9,7 @@ import { icon } from '../art/icons';
 import { face, has, plump, portrait, stand } from '../art/portraits';
 import { board } from '../art/scenes';
 import { grow } from './meadow';
+import { RAINBOW } from '../sim/dice';
 import { Fx, anim, button, clock, el, wait, tip } from './dom';
 import { PEEK_W, fitPeek, handEl, peekEl, priceTag, refreshUnit, unitEl } from './card';
 import { DiceView } from './dice';
@@ -55,6 +56,8 @@ export class BattleView {
   /** 이번 차례에 낸 양을 끌 때 손 자리에 뜨는 표시, 지금 그 위에 있는지 */
   private readonly home = el('div', 'homezone', '손패로 되돌리기'); private homing = false;
   /** 내 차례의 첫 주사위는 직접 던진다. lucky는 딱 맞춘 덤이 남았는지 */
+  /** 간식이 튀어나올 자리(유물 알림, 게이지 덤)와, 유물이 얹어 줘서 알림에서 날아갈 간식 */
+  private readonly springs = new WeakMap<Ev, Element | Pt>(); private owed: number[] = [];
   private toThrow = false; private lucky = false;
   private readonly gap = el('div', 'gap'); private readonly ghost = el('div', 'ghost');
   /** 간식을 내고 한 장 더 뽑는 단추. 내 리더 옆에 있다 */
@@ -122,6 +125,24 @@ export class BattleView {
     this.pocket.innerHTML = now.map((n, i) => `<i class="${n ? '' : 'used'}">${icon(`snack${i as 0 | 1 | 2}`)}<b>${n}</b></i>`).join('');
     this.pocket.dataset.tip = tip(`간식 ${total(now)}개`, '양을 소환할 때 쓴다. 남은 간식은 다음 턴에도 쓴다.');
   }
+  /** 받은 간식이 from에서 하나씩 뾰봉 튀어나와 주머니로 뽁뽁 들어간다(응태). had는 받기 전의 수 */
+  private async fly(list: readonly { k: number; by: Element | Pt }[], had: Snacks, ms = 620): Promise<void> {
+    if (!clock.speed || !list.length) return; const r = this.st.root.getBoundingClientRect(), z = r.width / 1280, gap = Math.min(ms * 0.13, ms * 1.2 / list.length), nth = new Map<Element | Pt, number>();
+    const mid = (e: Element): Pt => { const b = e.getBoundingClientRect(); return { x: (b.left + b.width / 2 - r.left) / z, y: (b.top + b.height / 2 - r.top) / z }; };
+    await Promise.all(list.map(async ({ k, by }, i) => {
+      const n = nth.get(by) ?? 0; nth.set(by, n + 1); const a = by instanceof Element ? mid(by) : by, to = mid(this.pocket.children[k].firstElementChild!), x = a.x - to.x, y = a.y - to.y, side = (n % 2 ? 1 : -1) * (14 + n * 7);
+      const e = el('i', 'morsel', icon(`snack${k as 0 | 1 | 2}`)), at = (tx: number, ty: number, s: number, deg = 0): string => `translate(${tx}px,${ty}px) scale(${s}) rotate(${deg}deg)`; e.style.left = to.x + 'px'; e.style.top = to.y + 'px'; this.st.root.append(e);
+      await anim(e, [{ transform: at(x, y, 0.2), easing: 'ease-out' }, { transform: at(x + side, y - 58, 1.35, side), offset: 0.34, easing: 'ease-in-out' }, { transform: at(x + side, y - 48, 1.1, side), offset: 0.46, easing: 'ease-in' }, { transform: at(0, 0, 0.8) }], ms, { easing: 'linear', delay: i * gap / clock.speed, fill: 'backwards' });
+      e.remove(); if (this.left) return; const slot = this.pocket.children[k]; had[k]++; slot.className = ''; slot.querySelector('b')!.textContent = String(had[k]); this.snd.ui('tick'); void anim(slot, [{ scale: '1' }, { scale: '1.4' }, { scale: '1' }], 170);
+    }));
+  }
+  /** 주사위마다 나온 간식을 날린다. 안대가 얹어 준 몫은 남겨 뒀다가 안대 알림에서 날린다 */
+  private async harvest(e: Extract<Ev, { t: 'roll' }>): Promise<void> {
+    if (!clock.speed) { this.snacks(e.now); return; }
+    const had = [...e.now] as Snacks, list: { k: number; by: Element | Pt }[] = []; for (const k of e.got) had[k]--; let at = 0; this.owed = [];
+    for (const d of [...e.dice.filter(d => d.id < 3), ...e.dice.filter(d => d.id === RAINBOW)]) { const mine = e.got.slice(at, at += d.value * (e.double ? 2 : 1)), by = this.tray.tag(d.id) ?? { x: 640, y: 290 }; list.push(...mine.slice(0, d.value).map(k => ({ k, by }))); this.owed.push(...mine.slice(d.value)); }
+    await this.fly(list, had, this.tray.ms(620)); if (!this.owed.length) this.snacks(e.now);
+  }
   private pile(): void {
     const n = this.b.p.deck.length; this.gate.set(n); this.gate.el.dataset.tip = tip(`남은 양 ${n}마리`, `턴마다 {양}을 ${this.b.has('twins') ? 2 : 1}마리씩 뽑는다.`);
   }
@@ -159,7 +180,7 @@ export class BattleView {
     // 돌격할 차례를 미리 보여 준다
     if (mine) for (const u of this.b.p.board) if (u.acts > 0 && this.b.powerOf(u) > 0) this.els.get(u.uid)!.dataset.no = String(++no);
     this.bell.disabled = !mine || !this.may('end'); this.bell.classList.toggle('charge', mine && no > 0); this.bell.classList.toggle('idle', !this.bell.disabled && !any); this.bell.innerHTML = mine ? `<b>${no ? '돌격!' : '턴 종료'}</b>` : this.st.root.dataset.turn === 'e' ? '<b>적의 턴</b><small>누르고 있으면 빨리</small>' : '<b>…</b>';
-    this.st.root.classList.toggle('placing', h?.k === 'card'); if (h?.k !== 'card') this.gap.classList.remove('on');
+    this.st.root.classList.toggle('placing', h?.k === 'card'); this.st.root.classList.toggle('aiming', mine && h?.k === 'item'); if (h?.k !== 'card') this.gap.classList.remove('on');
     if (h?.k !== 'item') this.arrow.replaceChildren();
   }
 
@@ -270,7 +291,7 @@ export class BattleView {
     if (TARGET[id]) { this.drop(); this.held = { k: 'item', id, slot }; this.snd.ui('tick'); this.glow(); this.st.hint(`<b>${ITEMS[id].name}</b> ${TARGET[id] === 'foe' ? '적 하수인을' : '아군을'} 하나 고른다.`); this.coach?.did('item'); this.coach?.point(); return; }
     this.held = null; void this.spendItem(slot);
   }
-  private async spendItem(slot: number, target?: number): Promise<void> { const [id] = this.run.items.splice(slot, 1); this.coach?.did('target'); this.st.hud(this.run, !!this.coach); this.st.hint(''); await this.show(this.b.useItem(id, target)); }
+  private async spendItem(slot: number, target?: number): Promise<void> { const from = this.st.slotAt(slot), [id] = this.run.items.splice(slot, 1); this.coach?.did('target'); this.st.hud(this.run, !!this.coach); this.st.hint(''); const evs = this.b.useItem(id, target); for (const x of evs) this.springs.set(x, from); await this.show(evs); }
   private async end(): Promise<void> { if (this.busy || !this.may('end')) return; this.coach?.did('end'); this.held = null; this.snd.ui('bell'); await this.show(this.b.end()); }
 
   // ───── 연출 ─────
@@ -302,7 +323,7 @@ export class BattleView {
     for (let i = 0; !this.left; i++) {
       if (this.hooking && (i >= evs.length || AFTER_DICE.includes(evs[i].t)) && !evs.slice(i).some(x => x.t === 'roll')) { await this.again(evs, i); if (this.left) return; }
       if (i >= evs.length) break;
-      const e = evs[i], _ = (this.next = evs.slice(i + 1)), soft = (x?: Ev) => x?.t === 'hurt' || x?.t === 'shield' || x?.t === 'buff'; this.snd.play(e); if (['turn', 'draw', 'recycle', 'over', 'burn'].includes(e.t)) await this.tray.close(); await this.step(e); if (this.lucky && e.t === 'roll') this.bonus(evs, i); if (soft(e) && !soft(evs[i + 1])) await wait(280);
+      const e = evs[i], _ = (this.next = evs.slice(i + 1)), soft = (x?: Ev) => x?.t === 'hurt' || x?.t === 'shield' || x?.t === 'buff'; this.snd.play(e); if (['turn', 'draw', 'recycle', 'over', 'burn'].includes(e.t) || (e.t === 'summon' && e.side === 'p')) await this.tray.close(); await this.step(e); if (this.lucky && e.t === 'roll') this.bonus(evs, i); if (soft(e) && !soft(evs[i + 1])) await wait(280);
     }
     if (this.left) return; await this.tray.close();
     void this.gate.close(); this.busy = false; this.sync(); this.tell(!this.b.over); if (!this.b.over) { this.coach?.point(); this.boring = window.setTimeout(() => { if (this.speech.isConnected && !this.busy) this.quip('idle'); }, IDLE); }
@@ -316,16 +337,21 @@ export class BattleView {
   /** 딱 맞춰 던진 덤을 마지막 주사위 뒤에 끼워 넣는다 */
   private bonus(evs: Ev[], from: number): void {
     this.lucky = false; const more = this.b.luck(); if (!more.some(x => x.t === 'snack' && x.got?.length)) return;
-    let at = from; evs.forEach((x, k) => { if (k > at && x.t === 'roll') at = k; }); evs.splice(at + 1, 0, ...more); this.num({ x: 640, y: 128 }, '딱 맞췄다! 간식 +1', 'name');
+    let at = from; evs.forEach((x, k) => { if (k > at && x.t === 'roll') at = k; }); evs.splice(at + 1, 0, ...more); for (const x of more) this.springs.set(x, { x: 640, y: 150 }); this.num({ x: 640, y: 128 }, '딱 맞췄다! 간식 +1', 'name');
   }
   /** 문이 열리고 양이 슉 튀어나와, 손에 닿는 순간 카드가 된다 */
   private async leap(c: Card): Promise<void> {
-    const f = this.faces.get(c.uid)!; if (!clock.speed) return; f.style.opacity = '0'; await this.gate.open();
-    const x = parseFloat(f.style.left), dx = GATE.x - x, dy = GATE.y + 14 - HAND_Y, m = el('div', 'leaper'), at = (tx: number, ty: number, more: string): string => `translate(calc(-50% + ${tx}px),calc(-50% + ${ty}px)) ${more}`;
-    m.append(plump(c.id, c.fed)); m.style.left = x + 'px'; m.style.top = HAND_Y + 'px'; this.st.scene.append(m); this.gate.bump(); this.snd.ui('tick');
+    const f = this.faces.get(c.uid)!; if (!clock.speed) return; f.style.opacity = '0'; await this.gate.open(); const x = parseFloat(f.style.left);
+    await this.vault(plump(c.id, c.fed), { x, y: HAND_Y });
+    f.style.opacity = ''; this.fx.puff(x, HAND_Y + 20, 6, '#fff', { r: 9 }); await anim(f, [{ scale: '.6' }, { scale: '1.1', offset: 0.55 }, { scale: '1' }], 200);
+  }
+  /** 열린 문에서 양이 뛰어올라 to에 내려앉는다. 손패로 오는 양과 바로 소환되는 아기 양이 같은 길로 온다(응태) */
+  private async vault(body: HTMLElement, to: Pt): Promise<void> {
+    const dx = GATE.x - to.x, dy = GATE.y + 14 - to.y, m = el('div', 'leaper'), at = (tx: number, ty: number, more: string): string => `translate(calc(-50% + ${tx}px),calc(-50% + ${ty}px)) ${more}`;
+    m.append(body); m.style.left = to.x + 'px'; m.style.top = to.y + 'px'; this.st.scene.append(m); this.gate.bump(); this.snd.ui('tick');
     if (clock.speed) this.fx.puff(GATE.x - 10, GATE.y + 52, 7, '#fff3e2', { flat: 0.4, up: 14, r: 10 });
     await anim(m, [{ transform: at(dx, dy, 'scale(.4)'), easing: 'ease-out' }, { transform: at(dx - 14, dy + 12, 'scale(1.15,.82)'), offset: 0.24, easing: 'ease-out' }, { transform: at(dx * 0.5, Math.min(dy, 0) - 118, 'scale(.96,1.08) rotate(-13deg)'), offset: 0.62, easing: 'ease-in' }, { transform: at(0, 0, 'scale(1.05,.95) rotate(4deg)') }], 470, { easing: 'linear' });
-    m.remove(); f.style.opacity = ''; this.fx.puff(x, HAND_Y + 20, 6, '#fff', { r: 9 }); await anim(f, [{ scale: '.6' }, { scale: '1.1', offset: 0.55 }, { scale: '1' }], 200);
+    m.remove();
   }
   private async step(e: Ev): Promise<void> {
     const node = 'uid' in e ? this.els.get(e.uid) : undefined, at = 'uid' in e ? this.pos(e.uid) : { x: 640, y: 300 };
@@ -334,12 +360,20 @@ export class BattleView {
       case 'snack': {
         if (!e.got?.length) { this.snacks(e.now); break; }
         // 받은 간식을 하나씩 주머니에 넣는다
-        const now = [...e.now] as Snacks; for (const k of e.got) now[k]--;
+        const now = [...e.now] as Snacks, by = this.springs.get(e); for (const k of e.got) now[k]--;
+        if (by) { this.snacks(now); await this.fly(e.got.map(k => ({ k, by })), now); this.snacks(e.now); break; }
         for (const k of e.got) { now[k]++; this.snacks(now); this.snd.ui('tick'); await anim(this.pocket.children[k], [{ translate: '0 -34px', scale: '1.5' }, { translate: '0 0', scale: '1' }], 170); }
         break;
       }
-      case 'roll': if (this.toThrow) { this.toThrow = false; this.lucky = await this.tray.aim(); if (this.left) return; if (this.hooking && this.b.canHook()) this.st.proc('crook', true); } await this.tray.roll(e, async () => { this.snacks(e.now); await Promise.all([...new Set(e.got)].map(k => anim(this.pocket.children[k], [{ translate: '0 -30px', scale: '1.6' }, { translate: '0 0', scale: '1' }], 240))); }); break;
-      case 'relic': if (e.id === 'crook') break; this.st.proc(e.id); await wait(e.id === 'boot' || e.id === 'coin' ? 620 : 380); break;
+      case 'roll': if (this.toThrow) { this.toThrow = false; this.lucky = await this.tray.aim(); if (this.left) return; if (this.hooking && this.b.canHook()) this.st.proc('crook', true); } await this.tray.roll(e, () => this.harvest(e)); break;
+      case 'relic': {
+        // 알림이 뽁 하고 부푼 다음에 힘을 낸다. 간식을 주는 유물이면 그 알림에서 간식이 날아간다(응태)
+        if (e.id === 'crook') break; if (this.next.some(x => x.t === 'turn' && x.side === 'p')) await wait(450); // 전투를 여는 유물은 판이 다 깔린 것을 본 다음, 손대기 전에(응태)
+        const note = this.st.proc(e.id), then = this.next[0]; await wait(300); this.snd.ui('pop');
+        if (note && then?.t === 'snack') this.springs.set(then, note);
+        if (note && e.id === 'patch' && this.owed.length) { const had = [...this.b.p.snacks] as Snacks; [...this.pocket.children].forEach((s, k) => { had[k] = Number(s.textContent); }); const got = this.owed; this.owed = []; await this.fly(got.map(k => ({ k, by: note })), had); this.snacks(had); break; }
+        await wait(e.id === 'boot' || e.id === 'coin' ? 320 : 160); break;
+      }
       case 'food': {
         if (!this.waves && this.next.some(x => x.t === 'wave')) {
           // 차례 처음: 정해진 행동에 드는 만큼을 얹어 한꺼번에 받는 것처럼 보여 준다
@@ -361,6 +395,11 @@ export class BattleView {
         if (e.t === 'play') { this.count[e.side]--; if (e.side === 'p') { const f = this.faces.get(e.card.uid); if (f) from = { x: parseFloat(f.style.left), y: HAND_Y }; f?.remove(); this.faces.delete(e.card.uid); this.cards = this.cards.filter(c => c.uid !== e.card.uid); } this.pile(); }
         this.rows[e.side].splice(e.at, 0, u); const x = this.addUnit(u); this.layout(); const p = this.pos(u.uid), big = u.power >= 5;
         if (foe) { this.fx.puff(p.x, p.y + 46, big ? 16 : 10, '#fff3e2', { flat: 0.35, up: 10 }); this.shake(big ? 8 : 2); void anim(x, [{ transform: 'translate(-50%,-50%) scale(1.3,.6)' }, { transform: 'translate(-50%,-62%) scale(.9,1.18)' }, { transform: 'translate(-50%,-50%)' }], 230); await wait(big ? 200 : 90); break; }
+        if (e.t === 'summon' && e.side === 'p' && u.id === 'lamb' && clock.speed) {
+          x.style.visibility = 'hidden'; await this.gate.open(); await this.vault(plump(u.id, [0, 0, 0]), p); x.style.visibility = ''; this.fx.puff(p.x, p.y + 46, 8, '#fff3e2', { flat: 0.35, up: 10 });
+          const more = this.next[0]; if (!(more?.t === 'summon' && more.side === 'p') && more?.t !== 'draw') void this.gate.close();
+          await anim(x, [{ transform: 'translate(-50%,-50%) scale(1.2,.7)' }, { transform: 'translate(-50%,-58%) scale(.94,1.1)' }, { transform: 'translate(-50%,-50%)' }], 200); break;
+        }
         await anim(x, [{ transform: `translate(calc(-50% + ${from.x - p.x}px),calc(-50% + ${from.y - p.y}px)) scale(.5)`, opacity: 0.3 }, { transform: 'translate(-50%,-85%) scale(1.25)', opacity: 1, offset: 0.65 }, { transform: 'translate(-50%,-50%) scale(1.16,.8)', offset: 0.85 }, { transform: 'translate(-50%,-50%)' }], e.t === 'summon' ? 300 : 420, { easing: 'ease-in-out' });
         this.fx.puff(p.x, p.y + 46, big ? 14 : 8, '#fff3e2', { flat: 0.35, up: 10 }); if (big) this.shake(7); await wait(e.t === 'summon' ? 50 : 140); break;
       }

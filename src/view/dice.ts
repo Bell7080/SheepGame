@@ -45,15 +45,17 @@ export class DiceView {
     const scene = el('div', 'dice-scene'); this.board.append(piece('b_tray', W)); scene.append(this.board); this.meter.type = 'button'; this.meter.hidden = true; this.skip.hidden = true; this.el.append(scene, this.label, this.meter, this.skip);
     this.lay(dice.map(d => ({ ...d, face: 0, value: d.faces[0] }))); this.label.textContent = IDLE;
     // 구르는 동안 누르면 빨리 멈춘다
-    this.el.addEventListener('pointerdown', () => { if (!this.open || this.cut) return; this.rush = true; for (const a of this.el.getAnimations({ subtree: true })) a.playbackRate = 4; });
+    this.el.addEventListener('pointerdown', () => { if (!this.open || this.cut) return; this.rush = true; for (const a of this.el.getAnimations({ subtree: true })) a.playbackRate = 4; for (const t of document.querySelectorAll('.morsel')) for (const a of t.getAnimations()) a.playbackRate = 4; });
   }
+  /** 주사위 밑에 붙은 '+2' 쪽지. 간식이 여기서 튀어나온다 */
+  tag(id: number): Element | null { return this.board.querySelector(`.die[data-kind="${id}"] small`); }
 /** 굴러 나온 주사위들이 놓인 그대로, 하나를 골라 더 굴릴 기회를 준다. 넘기면 null */
   async choose(): Promise<SnackId | null> {
     if (!clock.speed) return null; await this.show(); this.label.textContent = '하나 골라 더 굴려요!'; this.el.classList.remove('jack'); this.el.classList.add('choose', 'dusk'); this.skip.hidden = false; this.snd.ui('up');
     const kind = await new Promise<SnackId | null>(done => { this.pick = done; this.cut = () => done(null); });
     this.pick = this.cut = null; this.skip.hidden = true; this.el.classList.remove('choose', 'dusk'); this.snd.ui('tick'); return kind;
   }
-  private ms(t: number): number { return this.rush ? t * 0.3 : t; }
+  ms(t: number): number { return this.rush ? t * 0.3 : t; }
 
   /** 멈춘 자리에 주사위를 놓는 변환. lift는 판에서 뜬 높이, spin은 아직 남은 회전 */
   private static pose(face: number, s: Spot, lift = 0, spin: readonly [number, number, number] = [0, 0, 0]): string {
@@ -100,7 +102,7 @@ export class DiceView {
   }
   /** 기다리던 게이지를 치운다 */
   drop(): void { this.cut?.(); }
-  async close(): Promise<void> { if (!this.open) return; await wait(this.ms(300)); this.open = false; this.el.dataset.tip = this.about; this.meter.hidden = true; this.el.classList.remove('big', 'aim', 'dusk', 'jack'); this.label.textContent = IDLE; await wait(160); }
+  async close(): Promise<void> { if (!this.open) return; await wait(this.ms(300)); this.open = false; this.el.dataset.tip = this.about; this.meter.hidden = true; this.el.classList.remove('big', 'aim', 'dusk', 'jack'); for (const x of this.dice) x.e.classList.remove('ding'); this.label.textContent = IDLE; await wait(160); }
 
   /** 놓여 있던 자리에서 탁 튀어올라 돌다가 새 자리에 떨어진다. 뒤 주사위일수록 오래 떠 있어 하나씩 떨어진다 */
   private async leap(e: HTMLElement, face: number, from: Spot, to: Spot, i: number): Promise<void> {
@@ -117,9 +119,22 @@ export class DiceView {
     void wait(fly).then(() => this.snd.ui('tick'));
     void anim(shade, drop, ms, { easing: 'linear' }); await anim(cube, move, ms, { easing: 'linear' });
   }
+  /** 유물을 깨운 짝의 주사위들이 하나씩 딩, 딩, 딩 튀어 오르고 금빛 테를 두른다(응태). 같은 눈이 먼저, 이어진 눈은 작은 것부터 */
+  private async ding(e: Extract<Ev, { t: 'roll' }>): Promise<void> {
+    const all = e.dice.filter(d => d.id !== LAMB), count = (v: number): number => all.filter(d => d.value === v).length, hit: Rolled[] = [];
+    if (e.combo.triple || e.combo.double) { const most = Math.max(...all.map(d => count(d.value))), v = all.find(d => count(d.value) === most)!.value; hit.push(...all.filter(d => d.value === v)); }
+    if (e.combo.run) { const low = Math.min(...all.map(d => d.value).filter(v => count(v + 1) && count(v + 2))); for (const v of [low, low + 1, low + 2]) if (!hit.some(d => d.value === v)) hit.push(all.find(d => d.value === v)!); }
+    this.meter.hidden = true; this.label.textContent = '';
+    for (const [i, d] of hit.entries()) {
+      const die = this.dice.find(x => x.e.dataset.kind === String(d.id))?.e; if (!die) continue; die.classList.add('ding'); this.snd.ui('ting', i);
+      void anim(die, [{ translate: '0 0 0' }, { translate: '0 -30px 44px', offset: 0.35 }, { translate: '0 0 0', offset: 0.75 }, { translate: '0 -6px 8px', offset: 0.87 }, { translate: '0 0 0' }], 380, { easing: 'ease-out' });
+      await wait(this.ms(210));
+    }
+    await wait(this.ms(130));
+  }
   /** 한 번 굴린다. e.only면 e.dice에 든 주사위만 구르고 나머지는 그대로 있다. gain은 간식이 주머니로 들어가는 순간에 불린다 */
   async roll(e: Extract<Ev, { t: 'roll' }>, gain: () => Promise<void>): Promise<void> {
-    await this.show(); if (this.meter.hidden) this.label.textContent = '데구루루…'; this.el.classList.remove('jack', 'match'); let list: typeof this.dice; const was = new Map(this.dice.map(x => [x.e.dataset.kind, x.spot]));
+    await this.show(); if (this.meter.hidden) this.label.textContent = '데구루루…'; this.el.classList.remove('jack', 'match'); for (const x of this.dice) x.e.classList.remove('ding'); let list: typeof this.dice; const was = new Map(this.dice.map(x => [x.e.dataset.kind, x.spot]));
     if (e.only) { const d = e.dice[0], i = this.dice.findIndex(x => x.e.dataset.kind === String(d.id)), old = this.dice[i], spot = this.spot(i, this.dice.length); this.dice[i] = { spot, e: this.make(d, spot) }; old.e.replaceWith(this.dice[i].e); list = [this.dice[i]]; }
     else { this.lay(e.dice); list = this.dice; }
     // 한꺼번에 탁 튀어올라 하나씩 떨어진다: 틱, 틱, 틱
@@ -133,6 +148,7 @@ export class DiceView {
     }
     const sum = e.dice.reduce((s, d) => s + (d.id === LAMB ? 0 : d.value), 0) * (e.double ? 2 : 1);
     const name = e.combo.triple ? '트리플!' : e.combo.run ? '줄줄이!' : e.combo.double ? '더블!' : '';
+    if (name && clock.speed) await this.ding(e);
     this.label.textContent = `${name}${e.double ? ' 2배' : ''}`.trim(); // 얻은 수는 주사위마다 붙어 있어 여기에는 쓰지 않는다(응태)
     this.el.classList.toggle('match', !!name); this.el.classList.toggle('jack', e.combo.triple || (!e.only && sum >= 9));
     this.meter.hidden = true; this.el.classList.remove('dusk'); this.snd.ui('coin'); void anim(this.label, [{ transform: 'none' }, { transform: 'scale(1.18)' }, { transform: 'none' }], 240); await gain(); await wait(this.ms(e.double ? 460 : 300));
