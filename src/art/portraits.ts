@@ -59,6 +59,10 @@ const washOf = (fed: Snacks): number => Math.min(0.26, 0.1 + total(fed) * 0.035)
 const mini = (id: string): Frame => ({ w: 280, h: 240, k: SIZE[id] ?? 0.92, pad: 8, side: 0.3, top: 0.35, foot: 0.12 });
 /** 판 위의 낙서 하수인. 280×240, 발바닥이 아래 가장자리 근처에 온다. */
 export const portrait = (id: string): HTMLElement => draw('c_' + id, 'portrait', mini(id));
+/** 발밑의 낙서풍 그림자. 몸집에 맞춰 넓이가 다르다 */
+export function shadow(id: string, fat = 1): HTMLElement { const e = document.createElement('i'); e.className = 'floor'; e.style.setProperty('--sz', String((SIZE[id] ?? 0.92) * fat)); return e; }
+/** 그림자를 깔고 선 하수인. 그림이 폴짝거려도 그림자는 바닥에 남는다 */
+export function stand(id: string, p: HTMLElement = portrait(id), fat = 1): HTMLElement { const e = document.createElement('div'); e.className = 'stand'; e.append(shadow(id, fat), p); return e; }
 /** 간식을 먹은 만큼 통째로 커진 낙서 */
 export function plump(id: string, fed: Snacks): HTMLElement {
   if (!total(fed)) return portrait(id); const e = draw('c_' + id, 'portrait', mini(id), fed); e.style.setProperty('--fat', String(fatness(fed))); return e;

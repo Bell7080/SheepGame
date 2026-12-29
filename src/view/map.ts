@@ -3,7 +3,7 @@ import { ROWS } from '../sim/map';
 import type { Run } from '../sim/run';
 import type { NodeKind } from '../sim/types';
 import { LEADERS, REGIONS } from '../sim/leaders';
-import { piece, plump } from '../art/portraits';
+import { piece, plump, shadow, fatness } from '../art/portraits';
 import { anim, button, clock, el, tip, wait } from './dom';
 import { LOST, WON, AGAIN, ENTER, mapLine, pick } from './lines';
 import type { Stage } from './stage';
@@ -110,7 +110,7 @@ function legend(sheet: HTMLElement): HTMLElement {
 class Flock {
   private readonly all: HTMLElement[];
   constructor(run: Run, sheet: HTMLElement, private readonly night: HTMLElement) {
-    this.all = [null, ...run.deck.slice(0, 3)].map((c, i) => { const e = el('div', i ? 'walker' : 'walker lead'); e.append(c ? plump(c.id, c.fed) : piece('h_lantern', 26)); sheet.append(e); return e; });
+    this.all = [null, ...run.deck.slice(0, 3)].map((c, i) => { const e = el('div', i ? 'walker' : 'walker lead'); e.append(...(c ? [shadow(c.id, fatness(c.fed)), plump(c.id, c.fed)] : [piece('h_lantern', 26)])); sheet.append(e); return e; });
   }
   private set(e: HTMLElement, p: Pt): void { e.style.left = p.x + 'px'; e.style.top = p.y + 'px'; }
   private glow(p: Pt): void { this.night.style.setProperty('--x', p.x + 'px'); this.night.style.setProperty('--y', p.y + 'px'); }

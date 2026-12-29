@@ -8,7 +8,7 @@ import { gauge, sheepButton } from '../art/gauge';
 import { icon } from '../art/icons';
 import { piece } from '../art/portraits';
 import { SNACKS, type SnackId } from '../sim/cards';
-import { anim, clock, el, wait, tip } from './dom';
+import { button, anim, clock, el, wait, tip } from './dom';
 
 /** 면 번호 → 그 면을 위로 올리는 회전(앞, 뒤, 오른쪽, 왼쪽, 위, 아래) */
 const TURN = [[0, 0], [0, 180], [0, -90], [0, 90], [-90, 0], [90, 0]] as const;
@@ -27,6 +27,7 @@ const SPOTS: Record<number, readonly (readonly [number, number])[]> = {
 };
 interface Spot { x: number; y: number; angle: number }
 
+const IDLE = '간식 주사위';
 export class DiceView {
   readonly el = el('div', 'tray');
   private readonly label = el('div', 'tray-label'); private readonly board = el('div', 'board');
@@ -36,15 +37,22 @@ export class DiceView {
   /** 판 아래에 뜨는 게이지. 노란 칸(PERFECT)에서 떼면 덤이 있고, 셀수록 주사위가 높이 튄다 */
   private readonly meter = el('button', 'meter', gauge(PERFECT, piece('c_lamb', 264).toDataURL()) + sheepButton() + '<b></b>');
   private force = 0.5; private cut: (() => void) | null = null;
-  onHook: (kind: SnackId) => void = () => {};
+  /** 하나 더 굴릴 주사위를 고르는 중일 때, 고른 것을 받는다 */
+  private pick: ((kind: SnackId | null) => void) | null = null;
+  private readonly skip = button('그냥 두기', 'small dice-skip', () => this.pick?.(null));
 
   constructor(dice: readonly Die[], private readonly snd: Sound) {
-    const scene = el('div', 'dice-scene'); this.board.append(piece('b_tray', W)); scene.append(this.board); this.meter.type = 'button'; this.meter.hidden = true; this.el.append(scene, this.label, this.meter);
-    this.lay(dice.map(d => ({ ...d, face: 0, value: d.faces[0] }))); this.hookable(false);
+    const scene = el('div', 'dice-scene'); this.board.append(piece('b_tray', W)); scene.append(this.board); this.meter.type = 'button'; this.meter.hidden = true; this.skip.hidden = true; this.el.append(scene, this.label, this.meter, this.skip);
+    this.lay(dice.map(d => ({ ...d, face: 0, value: d.faces[0] }))); this.label.textContent = IDLE;
     // 구르는 동안 누르면 빨리 멈춘다
     this.el.addEventListener('pointerdown', () => { if (!this.open || this.cut) return; this.rush = true; for (const a of this.el.getAnimations({ subtree: true })) a.playbackRate = 4; });
   }
-  hookable(on: boolean): void { this.el.classList.toggle('hookable', on); this.label.textContent = on ? '하나 더 굴리기!' : '간식 주사위'; }
+/** 굴러 나온 주사위들이 놓인 그대로, 하나를 골라 더 굴릴 기회를 준다. 넘기면 null */
+  async choose(): Promise<SnackId | null> {
+    if (!clock.speed) return null; await this.show(); this.label.textContent = '하나 골라 더 굴려요!'; this.el.classList.remove('jack'); this.el.classList.add('choose', 'dusk'); this.skip.hidden = false; this.snd.ui('up');
+    const kind = await new Promise<SnackId | null>(done => { this.pick = done; this.cut = () => done(null); });
+    this.pick = this.cut = null; this.skip.hidden = true; this.el.classList.remove('choose', 'dusk'); this.snd.ui('tick'); return kind;
+  }
   private ms(t: number): number { return this.rush ? t * 0.3 : t; }
 
   /** 멈춘 자리에 주사위를 놓는 변환. lift는 판에서 뜬 높이, spin은 아직 남은 회전 */
@@ -60,14 +68,14 @@ export class DiceView {
     b.dataset.kind = String(d.id); b.setAttribute('role', 'button'); b.setAttribute('aria-label', `${NAMES[d.id]} 주사위 ${d.value}`);
     b.querySelector<HTMLElement>('.cube')!.style.transform = DiceView.pose(d.face, spot); b.querySelector<HTMLElement>('.shade')!.style.transform = `translate3d(${spot.x + 4}px,${spot.y + 6}px,1px) rotateZ(${spot.angle}deg)`;
     const tag = el('small', '', d.id === LAMB ? (d.value ? '아기 양!' : '꽝') : `${d.id === RAINBOW ? '' : icon(`snack${d.id as SnackId}`)}+${d.value}`); tag.style.translate = `${spot.x}px ${spot.y + 46}px 72px`; b.append(tag);
-    b.addEventListener('click', e => { if (!this.open && d.id < 3 && this.el.classList.contains('hookable')) { e.stopPropagation(); this.onHook(d.id as SnackId); } }); return b;
+    b.addEventListener('click', e => { if (this.pick && d.id < 3) { e.stopPropagation(); this.pick(d.id as SnackId); } }); return b;
   }
   private spot(i: number, count: number): Spot { const [x, y] = SPOTS[count][i], r = (n: number) => (Math.random() - 0.5) * n; return { x: x + r(34), y: y + r(44), angle: r(76) }; }
   private lay(dice: readonly Rolled[]): void {
     this.about = tip('간식 주사위', `차례마다 한 번 던진다. 게이지를 꾹 누르다 노란 칸에서 떼면 간식 하나 더.${dice.map(d => `</p><p>${NAMES[d.id]} ${d.id === LAMB ? '아기 양이 나온다' : [...d.faces].sort((a, b) => a - b).map(v => `[${v}]`).join('')}`).join('')}`);
     for (const x of this.dice) x.e.remove(); this.dice = dice.map((d, i) => { const spot = this.spot(i, dice.length); return { spot, e: this.make(d, spot) }; }); this.board.append(...this.dice.map(x => x.e)); if (!this.open) this.el.dataset.tip = this.about;
   }
-  private async show(): Promise<void> { if (this.open) return; this.open = true; delete this.el.dataset.tip; this.rush = false; this.hookable(false); this.el.classList.add('big'); await wait(180); }
+  private async show(): Promise<void> { if (this.open) return; this.open = true; delete this.el.dataset.tip; this.rush = false; this.el.classList.add('big'); await wait(180); }
   /** 게이지를 띄우고 꾹 눌렀다 뗄 때까지 기다린다. 누르는 동안 찼다 줄었다 한다. 나올 눈은 바뀌지 않고, 노란 칸에서 뗐으면 true */
   async aim(): Promise<boolean> {
     this.force = 0.5; if (!clock.speed) return false; this.el.classList.add('aim', 'dusk'); for (const x of this.dice) x.e.querySelector('small')!.style.opacity = '0'; await this.show();
@@ -92,7 +100,7 @@ export class DiceView {
   }
   /** 기다리던 게이지를 치운다 */
   drop(): void { this.cut?.(); }
-  async close(): Promise<void> { if (!this.open) return; await wait(this.ms(300)); this.open = false; this.el.dataset.tip = this.about; this.meter.hidden = true; this.el.classList.remove('big', 'aim', 'dusk', 'jack'); this.hookable(false); await wait(160); }
+  async close(): Promise<void> { if (!this.open) return; await wait(this.ms(300)); this.open = false; this.el.dataset.tip = this.about; this.meter.hidden = true; this.el.classList.remove('big', 'aim', 'dusk', 'jack'); this.label.textContent = IDLE; await wait(160); }
 
   /** 놓여 있던 자리에서 탁 튀어올라 돌다가 새 자리에 떨어진다. 뒤 주사위일수록 오래 떠 있어 하나씩 떨어진다 */
   private async leap(e: HTMLElement, face: number, from: Spot, to: Spot, i: number): Promise<void> {

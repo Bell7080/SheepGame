@@ -10,7 +10,7 @@ for(let i=0;Date.now()-t0<40000;i++){await S();const sc=document.getElementById(
  if(sc==='title'){q('.start')[0]?.click();continue}
  if(sc==='ending')return {seen,foes,done:G.run.done,region:G.run.region,i,deck:G.run.deck.length};
  if(sc==='map'){pick(q('.node.open'))?.click();continue}
- if(sc==='battle'){const v=G.battle,b=v?.b;const sp=q('.spoils button');if(sp.length){pick(sp).click();seen.spoils=(seen.spoils??0)+1;continue}const hk=q('.tray.hookable .die');if(hk.length&&!v.busy&&R()<.5){hk[0].click();continue}const rb=q('.result button');if(rb.length){rb[0].click();continue}if(!b||v.busy||b.over)continue;const ok=q('.guide .btn');if(ok.length){ok[0].click();continue}
+ if(sc==='battle'){const v=G.battle,b=v?.b;const sp=q('.spoils button');if(sp.length){pick(sp).click();seen.spoils=(seen.spoils??0)+1;continue}const rb=q('.result button');if(rb.length){rb[0].click();continue}if(!b||v.busy||b.over)continue;const ok=q('.guide .btn');if(ok.length){ok[0].click();continue}
   if(b!==last){last=b;foes[b.foe.name]=(foes[b.foe.name]??0)+1;}if(R()<help&&b.e.hp>1)b.e.hp=1;
   const ui=document.querySelectorAll('.unit').length,si=b.p.board.length+b.e.board.length;if(ui!==si)return{MISMATCH:[ui,si]};if(document.querySelectorAll('.hcard').length!==b.p.hand.length)return{HAND:1};
   const h=q('.hcard.can');if(h.length&&R()<.9){tap(pick(h));await S();const gr=document.querySelector('.boardbg');const r=document.getElementById('stage').getBoundingClientRect();tap(gr,r.x+640,r.y+440);continue}
