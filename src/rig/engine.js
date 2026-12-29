@@ -66,7 +66,7 @@ export class Rig {
     if (!this.d.acts[a] || (this.act === a && !force && a === 'idle')) return;
     this.from = { ...this.pose }; this.fade = 0; this.act = a; this.at = 0; this.fired = new Set(); this.front = null; if (a === 'idle') this.setExpr('idle');
   }
-  setExpr(n) { if (this.exprName === n) return; this.exprName = n; this.expr = this.d.exprs[n]; this.pop = 0; }
+  setExpr(n) { if (this.exprName === n) return; const o = this.expr; this.exprName = n; const e = this.expr = this.d.exprs[n]; if (!o || o.eye !== e.eye || o.mouth !== e.mouth) this.pop = 0; }
   sample(A, t) {
     const K = A.keys; let i = 0; while (i < K.length - 1 && K[i + 1].t <= t) i++;
     const a = K[i], b = K[Math.min(i + 1, K.length - 1)], k = b === a ? 1 : EASE[b.e || 'io'](clamp((t - a.t) / (b.t - a.t), 0, 1)), o = {};
