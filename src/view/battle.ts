@@ -22,7 +22,7 @@ interface Pt { x: number; y: number }
 const ROW: Record<Side, number> = { e: 226, p: 368 }, HERO: Record<Side, Pt> = { e: { x: 640, y: 82 }, p: { x: 640, y: 498 } }, GAP = 132;
 const HAND_Y = 644, DECK: Record<Side, Pt> = { p: { x: 1196, y: 640 }, e: { x: 1196, y: 60 } };
 /** 리더마다 한 글자를 말하는 시간. 적지 않으면 52 */
-const PACE: Record<string, number> = { rookie: 44, weasel: 44, cat: 74, king: 64, crow: 50, fox: 66 };
+const PACE: Record<string, number> = { rookie: 68, weasel: 66, cat: 108, king: 100, crow: 76, fox: 94, bear: 104, manager: 90, snake: 90 };
 /** 싸우는 중의 한마디 사이에 두는 시간, 내 차례에 이만큼 가만히 있으면 말을 건다 */
 const FAST = 3, QUIET = 5000, IDLE = 25000;
 type Held = { k: 'card'; card: Card } | { k: 'unit'; uid: number } | { k: 'item'; id: ItemId; slot: number } | null;
@@ -239,8 +239,8 @@ export class BattleView {
   private async end(): Promise<void> { if (this.busy || !this.may('end')) return; this.coach?.did('end'); this.held = null; this.snd.ui('bell'); await this.show(this.b.end()); }
 
   // ───── 연출 ─────
-  private readonly voice: Say = (ch, rise) => this.snd.murmur(this.b.foe.id, ch, rise);
-  private get pace(): number { return PACE[this.b.foe.id] ?? 52; }
+  private readonly voice: Say = beat => this.snd.murmur(this.b.foe.id, beat);
+  private get pace(): number { return PACE[this.b.foe.id] ?? 78; }
   /** 큰 대사 상자. 눌러서 넘길 때까지 기다린다 */
   private async speak(lines: readonly string[]): Promise<void> { this.hush(); await talkBox(this.st.scene, { id: this.b.foe.id, name: this.b.foe.name, pace: this.pace, voice: this.voice }, lines); }
   private hush(): void { this.typing?.stop(); this.typing = null; this.speech.classList.remove('on'); }
@@ -250,7 +250,7 @@ export class BattleView {
     const n = this.told[cue] ?? Math.floor(Math.random() * list.length); this.told[cue] = n + 1; this.spokeAt = now; this.hush();
     const face = this.heroes.e.querySelector('.face'); let i = 0; this.speech.classList.add('on'); hop(face, true);
     void anim(this.speech, [{ transform: 'scale(.6)' }, { transform: 'none' }], 240);
-    const t = (this.typing = typeOut(this.speech, list[n % list.length], this.pace, (ch, rise) => { this.voice(ch, rise); if (i++ % 2 === 0) hop(face); }));
+    const t = (this.typing = typeOut(this.speech, list[n % list.length], this.pace, beat => { this.voice(beat); if (i++ % 2 === 0) hop(face); }));
     void t.done.then(() => setTimeout(() => { if (this.typing === t) this.hush(); }, 1500));
   }
   private async call(text: string, cls = ''): Promise<void> { this.banner.textContent = text; this.banner.className = 'banner on ' + cls; await anim(this.banner, [{ transform: 'translate(-50%,-50%) scale(.3)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1.08)', opacity: 1, offset: 0.25 }, { transform: 'translate(-50%,-50%)', opacity: 1, offset: 0.75 }, { transform: 'translate(-50%,-50%) scale(1.1)', opacity: 0 }], 640, { easing: 'ease-out' }); this.banner.className = 'banner'; }

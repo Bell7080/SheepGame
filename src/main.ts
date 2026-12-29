@@ -15,7 +15,7 @@ import { ending, title } from './view/title';
 
 async function main(): Promise<void> {
   await loadAtlas();
-  const st = new Stage(), snd = new Sound(); st.ready(); st.onSay = (ch, rise) => snd.murmur('sheep', ch, rise);
+  const st = new Stage(), snd = new Sound(); st.ready(); st.onSay = beat => snd.murmur('sheep', beat);
   for (const e of ['pointerdown', 'pointerup', 'keydown']) addEventListener(e, () => snd.unlock());
   st.root.append(snd.panel());
   const dbg: Record<string, unknown> = { st, snd, clock, Run, BattleView, playEvent, rewards, showMap }; (window as unknown as Record<string, unknown>).__game = dbg;

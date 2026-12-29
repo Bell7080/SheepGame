@@ -6,6 +6,8 @@ import { Music, hz } from './music';
 import type { SongId } from './score';
 import { Synth, type Spot } from './synth';
 import { speak } from './voices';
+import { Mouth } from './speech';
+import type { Beat } from './reading';
 import { soundPanel } from './panel';
 
 export type UiSound = 'tick' | 'pick' | 'snip' | 'no' | 'up' | 'coin' | 'baa' | 'bell' | 'step' | 'munch' | 'flame' | 'lose' | 'ting';
@@ -17,16 +19,10 @@ const SAVE = 'sheep-night-sound';
 const MID: Spot = { pan: 0, gain: 1 };
 /** 리더 번호. 적은 그 리더의 목소리로 운다 */
 const VOICE: Record<string, string> = { mary: 'nanny', gate: 'wolf', manager: 'wolf', king: 'alpha', rookie: 'wolf' };
-/** 말소리. 글자마다 짧게 웅얼거린다: 목청 높이(Hz), 거친 정도, 소리꼴 */
-const MURMUR: Record<string, { hz: number; rough: number; type: OscillatorType; vol?: number }> = {
-  sheep: { hz: 175, rough: 0.35, type: 'sawtooth' }, rookie: { hz: 340, rough: 0.3, type: 'sawtooth' }, crow: { hz: 430, rough: 0.75, type: 'sawtooth' }, weasel: { hz: 390, rough: 0.1, type: 'square', vol: 0.7 }, cat: { hz: 250, rough: 0.1, type: 'triangle', vol: 1.5 }, fox: { hz: 235, rough: 0.05, type: 'triangle', vol: 1.5 }, king: { hz: 118, rough: 0.5, type: 'sawtooth', vol: 1.3 },
-};
-/** 한글 가운뎃소리 21개의 높이와 입 모양(Hz). 글자가 다르면 소리도 다르다 */
-const LIPS = [900, 1150, 950, 1200, 700, 1050, 740, 1100, 520, 640, 720, 760, 560, 430, 600, 660, 980, 480, 620, 820, 1300];
-
 export class Sound {
   private s: Synth | null = null;
   private m: Music | null = null;
+  private mouth: Mouth | null = null;
   private place: [SceneName, number] = ['title', 0];
   /** 판 위 하수인의 id와 울음 종류, 소리가 나는 쪽 */
   private who = new Map<number, { id: string; beast: boolean; at: Spot }>();
@@ -47,7 +43,7 @@ export class Sound {
     if (!document.hidden) void (this.s!.ac as AudioContext).resume();
   }
   /** 소리판을 붙인다. 파일로 뽑아 점검할 때는 OfflineAudioContext로 만든 판을 넣는다. */
-  wire(s: Synth): Music { this.s = s; this.m = new Music(s); this.level(0); this.scene(...this.place); return this.m; }
+  wire(s: Synth): Music { this.s = s; this.mouth = null; this.m = new Music(s); this.level(0); this.scene(...this.place); return this.m; }
   setMix(p: Partial<Mix>): void { Object.assign(this.mix, p); this.level(0.05); try { localStorage.setItem(SAVE, JSON.stringify(this.mix)); } catch { /* 저장을 막은 브라우저 */ } }
   /** 음량 단추. 무대 오른쪽 위에 붙는다. */
   panel(): HTMLElement { return soundPanel(this); }
@@ -92,13 +88,8 @@ export class Sound {
       case 'lose': s.baa(1.35, 0.35, 0.25); for (let i = 0; i < 5; i++) s.puff(800, 300, 0.06, 0.2 - i * 0.03, { pan: i * 0.18, gain: 1 }, 0.25 + i * 0.1); break;
     }
   }
-  /** 글자 하나를 웅얼거린다. rise(0~1)만큼 끝을 올린다 */
-  murmur(id: string, ch: string, rise = 0): void {
-    const s = this.s; if (!s) return;
-    const v = MURMUR[id] ?? { hz: 220, rough: 0.4, type: 'sawtooth' as const }, code = ch.charCodeAt(0) - 0xac00, han = code >= 0 && code < 11172, first = han ? Math.floor(code / 588) : ch.charCodeAt(0) % 19, lip = LIPS[han ? Math.floor((code % 588) / 28) : ch.charCodeAt(0) % 21];
-    const f = v.hz * (0.88 + first * 0.014 + Math.random() * 0.06) * (1 + rise * 0.3);
-    s.cry({ type: v.type, f: [f * 1.06, f, f * (0.92 + rise * 0.2)], dur: 0.075, vol: 0.4 * (v.vol ?? 1), rough: 34, depth: v.rough, mouth: lip * (0.7 + v.hz / 700), q: 1.6 }, MID);
-  }
+  /** 대사의 글자 하나를 그 캐릭터 목소리로 읽는다 */
+  murmur(id: string, beat: Beat): void { if (this.s) (this.mouth ??= new Mouth(this.s)).say(id, beat); }
 
   // ───── 들판 소리 재료 ─────
   /** 풀을 한 번 밟는다. heavy가 크면 무거운 발 */

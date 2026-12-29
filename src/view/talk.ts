@@ -1,27 +1,27 @@
 // 대사. 글자가 하나씩 찍히고(typeOut), 큰 대사 상자(TalkBox)는 눌러서 넘긴다.
 import { bust } from '../art/portraits';
+import { read, type Beat } from '../audio/reading';
 import { calm, clock, el, tween } from './dom';
 
-/** 소리 내어 읽는 글자인지. 띄어쓰기와 문장부호는 조용하다 */
-export const spoken = (ch: string): boolean => /[가-힣a-z0-9]/i.test(ch);
 /** 문장부호 뒤에 쉬는 시간 */
 const rest = (ch: string): number => (/[.!?…]/.test(ch) ? 260 : ch === ',' ? 170 : 0);
-/** 글자가 찍힐 때마다 부른다. rise는 문장 끝에서 올리는 정도 0~1 */
-export type Say = (ch: string, rise: number) => void;
+/** 소리 나는 글자가 찍힐 때마다 부른다. beat는 그 글자를 읽는 법(발음, 높낮이, 세기) */
+export type Say = (beat: Beat) => void;
 export interface Typing { done: Promise<void>; skip(): void; stop(): void }
 
 /** 글자를 하나씩 찍는다. 자리는 처음부터 잡아 두어 줄이 밀리지 않는다. *별표* 사이는 힘준 말 */
 export function typeOut(box: HTMLElement, text: string, ms: number, say: Say): Typing {
   box.replaceChildren(); const all: HTMLElement[] = [];
   text.split('*').forEach((part, k) => { const into = k % 2 ? el('em') : box; if (k % 2) box.append(into); for (const ch of part) { const s = el('i'); s.textContent = ch; into.append(s); all.push(s); } });
+  const beats = read(text);
   let i = 0, timer = 0, end!: () => void; const done = new Promise<void>(r => (end = r));
   const finish = () => { clearTimeout(timer); for (; i < all.length; i++) all[i].classList.add('on'); end(); };
   const step = () => {
     if (i >= all.length) return end();
-    const ch = all[i].textContent!, left = all.slice(i + 1, i + 4).findIndex(s => /[?!~]/.test(s.textContent!)); all[i++].classList.add('on');
-    if (spoken(ch)) say(ch, left < 0 ? 0 : 1 - left / 3);
+    const ch = all[i].textContent!, beat = beats[i]; all[i++].classList.add('on');
+    if (beat) say(beat);
     // 말줄임표나 "?!"처럼 이어진 부호는 마지막에 한 번만 쉰다
-    const next = all[i]?.textContent ?? ''; timer = window.setTimeout(step, ms + (rest(next) ? 0 : rest(ch)));
+    const next = all[i]?.textContent ?? ''; timer = window.setTimeout(step, ms * (beat ? beat.long : 0.3) + (rest(next) ? 0 : rest(ch)));
   };
   if (clock.speed) step(); else finish();
   return { done, skip: finish, stop: () => { clearTimeout(timer); end(); } };
@@ -45,7 +45,7 @@ export async function talkBox(scene: HTMLElement, who: Speaker, lines: readonly 
   tween(box, [{ transform: 'translateY(60px)', opacity: 0 }, { transform: 'none', opacity: 1 }], 200);
   for (const line of lines) {
     veil.classList.remove('wait'); hop(face, true); let n = 0;
-    const t = typeOut(text, line, who.pace, (ch, rise) => { who.voice(ch, rise); if (n++ % 2 === 0) hop(face); });
+    const t = typeOut(text, line, who.pace, beat => { who.voice(beat); if (n++ % 2 === 0) hop(face); });
     press = t.skip; await t.done; veil.classList.add('wait'); await new Promise<void>(r => (press = r));
   }
   removeEventListener('keydown', key); veil.remove();

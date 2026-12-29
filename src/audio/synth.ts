@@ -62,6 +62,8 @@ export class Synth {
     if (at.pan) { const p = this.ac.createStereoPanner(); p.pan.value = at.pan; g.connect(p); n = p; }
     n.connect(this.sfx); if (wet) n.connect(this.echo);
   }
+  /** 말소리가 나가는 길 */
+  voice(g: AudioNode): void { this.out(g, HERE); }
   private osc(type: OscillatorType, f: number, t: number, dur: number): OscillatorNode {
     const o = this.ac.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); o.start(t); o.stop(t + dur + 0.03); return o;
   }
