@@ -92,6 +92,8 @@ node tools/autoplay.mjs 1 0.1  # 실제 화면을 눌러 보는 점검(puppeteer
 
 시트는 단색 초록(#00ff00) 배경 PNG, 같은 크기의 칸. `art-src/`에 넣고 `tools/atlas.py`의 `SHEETS`에 이름을 순서대로 적은 뒤 `python3 tools/atlas.py`(numpy, pillow, scipy). 팀원이 그린 양, 적의 동물(`foe-0`, `foe-1`), 리더는 `art-src/team/`에 있고 `TEAM_MINI`(판 위), `TEAM_ART`(원화), `TEAM_LEAD`(리더)에 자를 자리를 적는다. 양은 모두 같은 칸으로 자르고, 원화와 리더는 자를 높이로 얼굴 크기를 맞춘다(응태).
 양의 id는 예전 이름 그대로다: dazed 양, lamb 아기 양(양 새끼), flipped 네모모양, pot 보양, sulky 앙?, longneck 공중부양, ram 뿔양, potato 토양, nanny 찬양, yam 돼지양, bomber 태양, corn 동양, black 문양, longleg 모델양, giant 털찐양, west 서양, ocean 해양, pacific 태평양. 양털은 뺐다(응태).
+**원화의 바닥선**(응태: 이름표 아래로 나오지 않게): 손패와 영입·내 양의 원화는 이름표 윗변(`20-card.css`의 `--plate`)부터 10px 사이에서 사라진다. 손패는 옆도 지우고, 얼굴이 쏠린 그림은 `portraits.ts`의 `LEAN`만큼 민다. 새 원화를 넣으면 빌드한 뒤 `node tools/plate-check.mjs`로 확인한다.
+
 앞글자는 낙서 `c_`, 원화 `g_`, 리더 `l_`. 배경이 투명한 한 장짜리 그림은 `SOLO`에 적는다.
 새 하수인은 `cards.ts`에 id를 더하고 낙서와 원화를 한 칸씩 넣는다. 원화가 없으면 낙서를 크게 보여 준다.
 

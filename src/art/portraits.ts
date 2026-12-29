@@ -74,7 +74,10 @@ export const MEAL_COLOR = ['#ffc23d', '#ff5a66', '#ff7a1c'] as const;
 /** 커지는 배율. 가로세로가 함께 는다(응태). 옆 칸을 가리지 않게 1.24에서 멈춘다 */
 export const fatness = (fed: Snacks): number => Math.min(1.24, 1 + total(fed) * 0.06);
 /** 원화. 456×380으로 모두 같은 칸. 원화가 없는 하수인(들짐승, 허수아비)은 낙서를 그대로 쓴다. */
-export const artwork = (id: string): HTMLElement => has('g_' + id) ? draw('g_' + id, 'artwork', { w: 456, h: 380, k: 1, pad: 0, side: 0, top: 0, foot: 0 }) : draw('c_' + id, 'artwork plain', { w: 456, h: 380, k: 0.92, pad: 0, side: 0, top: 0, foot: 0 });
+export const artwork = (id: string): HTMLElement => { const e = original(id); if (LEAN[id]) e.style.setProperty('--lean', String(LEAN[id])); return e; };
+/** 손패에서 얼굴을 가운데로 데려오는 옆 밀기(칸 너비의 %, 오른쪽이 +). 새 원화의 얼굴이 가운데에서 9% 넘게 벗어나면 적는다 */
+const LEAN: Record<string, number> = { ocean: 23, lamb: 7, giant: 5, potato: -7, longneck: -7 };
+const original = (id: string): HTMLElement => has('g_' + id) ? draw('g_' + id, 'artwork', { w: 456, h: 380, k: 1, pad: 0, side: 0, top: 0, foot: 0 }) : draw('c_' + id, 'artwork plain', { w: 456, h: 380, k: 0.92, pad: 0, side: 0, top: 0, foot: 0 });
 /** 대사 상자에 크게 서는 리더 */
 export const bust = (id: string): HTMLElement => draw('l_' + id, 'bust', { w: 800, h: 640, k: 1, pad: 0, side: 0.06, top: 0.12, foot: 0, sink: id === 'rookie' ? 0.04 : 0.13 });
 /** 리더 얼굴. 450×360, 허리 위. 원화가 없으면(튜토리얼의 허수아비) 낙서를 쓴다 */
