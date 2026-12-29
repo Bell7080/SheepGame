@@ -4,6 +4,7 @@ import { Sound } from './audio/sound';
 import { Run } from './sim/run';
 import { BattleView } from './view/battle';
 import { lesson } from './sim/lesson';
+import { loadCut, playCut } from './view/cutscene';
 import { clock } from './view/dom';
 import { playEvent } from './view/events';
 import { Coach, learn, learned } from './view/guide';
@@ -19,11 +20,14 @@ async function main(): Promise<void> {
   for (const e of ['pointerdown', 'pointerup', 'keydown']) addEventListener(e, () => snd.unlock());
   st.root.append(snd.panel());
   const dbg: Record<string, unknown> = { st, snd, clock, Run, BattleView, playEvent, rewards, showMap }; (window as unknown as Record<string, unknown>).__game = dbg;
+  let told = false; loadCut('intro');
   let trip = 1; const known = loadOpen();
   // 튜토리얼 판. 처음 나설 때 한 번 거치고, 시작 화면에서 다시 할 수 있다. 모험과는 이어지지 않는다
   const practice = async (): Promise<void> => { snd.scene('battle', 0); const run = new Run(1); run.items = []; const v = new BattleView(st, run, lesson(), snd, new Coach()); dbg.battle = v; await v.play(); learn(); };
   for (;;) {
     snd.scene('title'); while (await title(st, trip, known) === 'lesson') { await practice(); snd.scene('title'); }
+    // 시작 이야기는 페이지를 열고 처음 나설 때 한 번
+    if (!told) { told = true; await playCut(st, snd, 'intro'); }
     if (!learned()) await practice();
     const run = new Run((dbg.seed as number) ?? (Date.now() & 0x7fffffff), known); dbg.run = run; run.trip = trip;
     // 나서기 전에 유물 셋 중 하나를 고른다
@@ -31,6 +35,7 @@ async function main(): Promise<void> {
     while (!run.done) {
       snd.scene('map', run.region);
       const n = run.enter(await showMap(st, run)); snd.ui('step'); snd.scene(n.kind, run.region);
+      if (n.kind === 'boss') loadCut('ending');
       if (n.kind === 'battle' || n.kind === 'elite' || n.kind === 'boss') {
         const v = new BattleView(st, run, run.fight(n.kind), snd); dbg.battle = v; await v.play(); const loot = run.finish(v.b, n.kind); announce(st, run);
         // 이기면 보상 창에서 짚, 먹이 주기, 아이템을 고른다. 사나운 리더는 유물도 준다
@@ -38,6 +43,7 @@ async function main(): Promise<void> {
       } else await playEvent(st, run, n.kind, snd);
       announce(st, run);
     }
+    if (run.done === 'win') await playCut(st, snd, 'ending');
     snd.scene(run.done === 'win' ? 'win' : 'lose'); await ending(st, run); trip = run.done === 'win' ? 1 : trip + 1;
   }
 }

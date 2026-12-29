@@ -50,6 +50,7 @@ AI로 고칠 때도 같은 설정을 쓰면 시킨 사람 이름으로 남습니
 | 화면 배치와 색 | `src/styles/` |
 | 그림 원본 | `art-src/` (넣은 뒤 `python3 tools/atlas.py`) |
 | 소리 | `src/audio/` |
+| 시작과 엔딩 컷씬 영상 | `art-src/cut/` (같은 이름의 mp4로 바꾸면 된다) |
 
 `src/art/atlas.ts`와 `src/art/backdrops.ts`는 `tools/atlas.py`가 만드는 파일이라 직접 고치지 않습니다. 그림을 바꾸는 사람은 한 번에 한 명이면 충돌이 없습니다.
 
