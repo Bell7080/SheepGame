@@ -4,7 +4,8 @@
 import { has, piece } from '../art/portraits';
 import type { Sound } from '../audio/sound';
 import { clamp, lerp, type Rig } from '../rig/engine.js';
-import { drawFx, ink, star } from '../rig/fx.js';
+import { drawFx, ink } from '../rig/fx.js';
+import { drawHit, hitBit, hitFrame, warmHit } from '../rig/hit.js';
 import { hold, paint, puppet, type Puppet } from '../rig/live';
 import { calm, clock, el } from './dom';
 
@@ -79,13 +80,13 @@ class Scene {
         this.stand(b, mid + dir * (215 + fly * 80) + Math.sin(t * 95) * j, 276 + (1 - up) * 340 - fly * 34, 112, -dir, step, dir * fly * 0.2, hit && s < 0.07 ? 1 : 0);
         this.stand(a, mid - dir * lerp(270, 140, q * q * q), 270, 112, dir, step, dir * (q * q * 0.13 - 0.05));
       });
-      if (hit) { const z = 128 * (1 + ease(s / 0.2) * 0.35) * (s > 0.38 ? 1 - (s - 0.38) / 0.5 : 1), x = cx + dir * 40; star(g, x, 430, z, 13, 0.6, 0.2 + wob(t, 1, 0.1), '#fff', 10); star(g, x, 430, z * 0.64, 10, 0.55, wob(t, 2, 0.2), o.win ? '#ffb03a' : '#ff5a50', 7); this.word('퍽!', x, 428, 124, -0.12 * dir + wob(t, 3, 0.03), '#fff', Math.min(1.12, 0.5 + s * 8)); }
+      if (hit) { const x = cx + dir * 40; if (s < 0.32) hitFrame(g, s < 0.04 ? 1 : 2, x, 430, 170 * (1 + ease(s / 0.2) * 0.2), wob(t, 1, 0.05), dir < 0); else drawHit(g, x, 430, 200, 0.36 + (s - 0.32) * 3.4, 0, dir < 0); this.word('퍽!', x, 428, 124, -0.12 * dir + wob(t, 3, 0.03), '#fff', Math.min(1.12, 0.5 + s * 8)); }
       g.restore();
     } else { // 맞은 얼굴
       if (this.beat < 4) { this.beat = 4; const r = b.pup?.rig; if (r) { r.play('hit', true); r.setExpr('hit'); r.update(0.04); r.warm = false; r.fx = []; } this.snd.hit('squeak', 0.7, undefined, 0.7); }
       const s = t - k.face, slow = b.pup && b.pup.rig.at > 0.5 ? 0.25 : 1, x = mid + dir * (30 + s * 24), y = 268 + Math.sin(s * 40) * 8 * (1 - clamp(s / 0.4, 0, 1)) + shut * 380, w = clamp((s - 0.2) / 0.12, 0, 1);
       this.panel(t, lerp(530, 370, ease(s / 0.16)), -26 * dir, 1 - shut, cold, () => this.rays(x, 380, 260, 40, t, '#ffffff80'), () => this.stand(b, x, y, 128 - s * 6, -dir, dt * slow, dir * (0.05 + s * 0.05)));
-      if (shut < 0.4) for (let i = 0; i < 5; i++) { const an = i * 1.2566 + s * 2.6; star(g, x + Math.cos(an) * 215, 130 + Math.sin(an) * 44, 25 + (i % 2) * 7, 5, 0.48, an * 2, '#ffe45c', 6); }
+      if (shut < 0.4) for (let i = 0; i < 5; i++) { const an = i * 1.2566 + s * 2.6; hitBit(g, 'star', x + Math.cos(an) * 215, 130 + Math.sin(an) * 44, 30 + (i % 2) * 8, an * 2); }
       this.word(o.win ? '막타!' : '으악!', mid - dir * 285, 540 + wob(t, 5, 3), 112, 0.08 * dir, o.win ? '#ffe45c' : '#fff', w * (1 - shut) * (1.3 - 0.3 * ease((s - 0.28) / 0.15)));
     }
   }
@@ -93,6 +94,7 @@ class Scene {
 
 /** 막타 컷씬을 끝까지 보여 준다 */
 export async function finisher(root: HTMLElement, snd: Sound, blow: Blow): Promise<void> {
+  warmHit();
   if (!clock.speed) return; const speed = clock.speed; clock.speed = 1;
   // 그림을 오래 기다리지는 않는다
   const both = await Promise.race([Promise.all([actor(blow.by), actor(blow.to)]), new Promise<null>(r => setTimeout(r, 2500, null))]); if (!both) { clock.speed = speed; return; }

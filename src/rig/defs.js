@@ -2,7 +2,7 @@
 /** 손으로 적은 뼈대. 나머지는 자리표(art-src/rig/meta.json)를 읽을 때 rigOf가 만든다 */
 const RIGS = {};
 const S = Math.sin, tremble = (t, a, f = 52) => S(t * f) * a;
-const FX = { hit: { k: 'star', d: .45 }, sweat: { k: 'sweat', d: 1.1 }, vein: { k: 'vein', d: 1.5 }, steam: { k: 'steam', d: 1.2 }, slash: { k: 'slash', d: .4 }, shake: { k: 'shake', d: .35 }, laugh: { k: 'laugh', d: 1.4 }, arc: { k: 'arc', d: .32 }, boom: { k: 'boom', d: .4 }, dust: { k: 'dust', d: .6 } };
+const FX = { hit: { k: 'star', d: .46 }, sweat: { k: 'sweat', d: 1.1 }, vein: { k: 'vein', d: 1.5 }, steam: { k: 'steam', d: 1.2 }, slash: { k: 'slash', d: .4 }, shake: { k: 'shake', d: .35 }, laugh: { k: 'laugh', d: 1.4 }, arc: { k: 'arc', d: .32 }, boom: { k: 'boom', d: .46 }, dust: { k: 'dust', d: .6 } };
 
 /* ── 곰 ── */
 RIGS.bear = {

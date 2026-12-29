@@ -87,6 +87,8 @@ node tools/autoplay.mjs 1 0.1  # 실제 화면을 눌러 보는 점검(puppeteer
 ## 그림 넣기
 효과는 번지는 빛 대신 새까만 선과 단색 면으로 그린다. 특식 오라는 `src/art/aura.ts`, 전투 파티클은 `src/view/dom.ts`의 `Fx`. 글자는 팀이 만든 중꺾양체이고, 폰트 파일(`art-src/font/`)을 바꾸면 `python3 tools/font.py`를 돌린다.
 
+맞는 순간의 폭발은 어디서나 그림 한 벌을 쓴다(응태). 그림은 `art-src/rig/hit.webp`(원본 `art-src/fx/hit-sheet.png`, `python3 tools/hit.py`로 묶음), 그리는 법과 프레임 시간은 `src/rig/hit.js`(`drawHit`, `hitFrame`, `hitBit`). 타이틀 대결, 전투(`Fx.boom`, `Fx.stars`), 막타 컷씬, 관절 그림이 함께 쓴다.
+
 시트는 단색 초록(#00ff00) 배경 PNG, 같은 크기의 칸. `art-src/`에 넣고 `tools/atlas.py`의 `SHEETS`에 이름을 순서대로 적은 뒤 `python3 tools/atlas.py`(numpy, pillow, scipy). 팀원이 그린 양, 적의 동물(`foe-0`, `foe-1`), 리더는 `art-src/team/`에 있고 `TEAM_MINI`(판 위), `TEAM_ART`(원화), `TEAM_LEAD`(리더)에 자를 자리를 적는다. 양은 모두 같은 칸으로 자르고, 원화와 리더는 자를 높이로 얼굴 크기를 맞춘다(응태).
 양의 id는 예전 이름 그대로다: dazed 양, lamb 아기 양(양 새끼), flipped 네모모양, pot 보양, sulky 앙?, longneck 공중부양, ram 뿔양, potato 토양, nanny 찬양, yam 돼지양, bomber 태양, corn 동양, black 문양, longleg 모델양, giant 털찐양, west 서양, ocean 해양, pacific 태평양. 양털은 뺐다(응태).
 앞글자는 낙서 `c_`, 원화 `g_`, 리더 `l_`. 배경이 투명한 한 장짜리 그림은 `SOLO`에 적는다.
