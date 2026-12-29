@@ -24,9 +24,9 @@
 .purse{position:absolute;display:flex;align-items:center;z-index:4;color:#fff;font-size:24px;-webkit-text-stroke:5px #1c1418;paint-order:stroke fill}.purse b{font-weight:400;margin-left:4px}.purse .ic{width:30px;height:30px;stroke:#1c1418}
 .g-p{right:736px;top:472px;gap:10px;padding:6px 14px 5px;background:#fff6e6;border:5px solid #1c1418;border-radius:24px 20px 26px 18px;box-shadow:0 5px 0 #1f102a88}.g-p i{display:flex;align-items:center;font-style:normal;font-size:27px}.g-p .ic{width:36px;height:36px}.g-p .used .ic{filter:grayscale(1);opacity:.45}
 .g-e{left:744px;top:38px}
-.gate{position:absolute;right:16px;bottom:16px;width:160px;height:150px;z-index:4;color:#fff;-webkit-text-stroke:7px #1c1418;paint-order:stroke fill;transform-origin:50% 100%}
+.gate{position:absolute;right:14px;bottom:14px;width:104px;height:98px;z-index:4;color:#fff;-webkit-text-stroke:5px #1c1418;paint-order:stroke fill;transform-origin:50% 100%}
 .gate img{position:absolute;inset:0;width:100%;height:100%}.gate .leaf-l{transform-origin:11% 50%}.gate .leaf-r{transform-origin:89% 50%}
-.gate b{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-weight:400;font-size:44px;line-height:1}.gate small{position:absolute;left:0;right:0;bottom:-8px;text-align:center;font-size:18px;-webkit-text-stroke-width:6px}
+.gate b{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-weight:400;font-size:30px;line-height:1}.gate small{position:absolute;left:0;right:0;bottom:-9px;text-align:center;font-size:15px;-webkit-text-stroke-width:4.5px}
 .leaper{position:absolute;z-index:23;pointer-events:none}.leaper .portrait{display:block;width:112px;height:96px;scale:var(--fat,1)}
 .endturn{position:absolute;right:28px;top:264px;width:150px;height:66px;padding:0;font-size:23px;z-index:4;border-radius:24px 20px 26px 18px}.endturn.charge:not(:disabled){color:#fff;-webkit-text-stroke:6px #1c1418;paint-order:stroke fill}.endturn.charge b{font-size:31px}.endturn b{display:block;font-weight:400;line-height:1.1}.endturn small{display:block;font-size:15px;line-height:1.1}.endturn:disabled{opacity:1;background:#b9a7ae}.endturn.idle{background:#ff5550;animation:glowing .6s infinite alternate}
 
