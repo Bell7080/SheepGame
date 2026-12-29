@@ -5,6 +5,7 @@ html,body{height:100%;background:#120a19;overflow:hidden;font-family:JungGyang,"
 #stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;overflow:hidden;background:var(--night)}
 /* 들판: 지평선은 y 250 근처. 그림마다 다른 지평선을 크기와 위치로 맞춘다. */
 .field{position:absolute;inset:0;background-size:1280px 720px;background-position:50% 0;background-repeat:no-repeat;filter:brightness(.86)}
+.scenery{position:absolute;inset:0;overflow:hidden;background:#5a7350}.scenery>img:not(.tuft){position:absolute;inset:0;width:100%;height:100%}.scenery .tuft{position:absolute;translate:-50% -84%;scale:var(--f) 1;transform-origin:50% 84%;animation:rustle 3s infinite alternate ease-in-out}@keyframes rustle{from{transform:skewX(-7deg)}to{transform:skewX(9deg)}}@media (prefers-reduced-motion:reduce){.scenery .tuft{animation:none}}
 [data-region=forest] .field{background-size:1434px 807px;background-position:50% 100%}[data-region=snow] .field{background-size:1382px 778px;background-position:50% 100%;filter:brightness(.72) saturate(1.1)}
 .air{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 [data-region=meadow] .air{background:radial-gradient(circle,#ffe58acc 0 2px,#ffe58a33 4px,#0000 8px) 40px 60px/310px 240px,radial-gradient(circle,#ffe58acc 0 1.5px,#ffe58a33 3px,#0000 7px) 190px 10px/430px 310px;-webkit-mask:linear-gradient(#0000 34%,#000 50%);mask:linear-gradient(#0000 34%,#000 50%);animation:firefly 11s infinite alternate ease-in-out}@keyframes firefly{50%{opacity:.35}to{background-position:90px 20px,130px 50px}}

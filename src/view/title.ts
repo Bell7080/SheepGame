@@ -1,25 +1,25 @@
 // 시작과 결과.
 import type { Run } from '../sim/run';
-import { BACKDROPS } from '../art/backdrops';
 import { piece, plump } from '../art/portraits';
 import { CARDS } from '../sim/cards';
 import { UNLOCKS } from '../sim/unlock';
 import { button, el } from './dom';
 import { pick, review, DONE, LOSE, REDO } from './lines';
 import { notebook, openCount } from './notebook';
+import { scenery } from './scenery';
 import type { Stage } from './stage';
 
 /** trip: 몇 번째 배달인지. 한 번 꺾였다면 바로 다시 나설 수 있게 말을 바꾼다. 튜토리얼을 고르면 'lesson' */
 export async function title(st: Stage, trip = 1, known: ReadonlySet<string> = new Set()): Promise<'go' | 'lesson'> {
   const s = await st.swap('title'); st.region(0); st.mood('calm'); st.hud(null); st.say('');
   return new Promise(done => {
-    const yard = el('div', 'yard'); yard.style.backgroundImage = `url(${BACKDROPS.title})`;
+    const yard = el('div', 'yard'); yard.append(scenery('title'));
     const row = el('div', 'menu'); row.append(button(trip > 1 ? `${trip}번째 배달 나가기` : '배달 나가기', 'start', () => done('go')), button('튜토리얼', '', () => done('lesson')), button(`양 수첩 ${openCount(known)}`, '', () => notebook(st, known)));
     const logo = el('div', 'logo', `<h1 class="sr">중꺾양</h1><p>${trip > 1 ? pick(REDO) : '중요한 건 꺾이지 않는 양 배달'}</p>`); logo.prepend(piece('q_logo', 640)); s.append(yard, logo, row);
   });
 }
 export async function ending(st: Stage, run: Run): Promise<void> {
-  const win = run.done === 'win', s = await st.swap(win ? 'ending dawn' : 'ending dark'); st.hud(null); st.mood(win ? 'kind' : 'sad');
+  const win = run.done === 'win', s = await st.swap(win ? 'ending dawn' : 'ending dark'); st.hud(null); st.mood(win ? 'kind' : 'sad'); if (win) st.sky('dawn');
   const fed = run.deck.reduce((n, c) => n + c.fed[0] + c.fed[1] + c.fed[2], 0), stars = Math.max(3, Math.min(5, 3 + Math.round((run.hp / run.maxHp) * 2)));
   st.say(pick(win ? DONE : LOSE));
   const herd = el('div', 'herd'); run.deck.slice(0, 12).forEach((c, i) => { const p = plump(c.id, c.fed); p.style.setProperty('--d', `${(i % 4) * 0.17}s`); herd.append(p); });

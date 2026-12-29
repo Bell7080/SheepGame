@@ -11,7 +11,7 @@
 .start{font-size:32px;padding:14px 44px}
 .herd{display:flex;justify-content:center;width:1200px}.herd .portrait{flex:0 1 122px;width:122px;height:105px;margin:-6px -8px;animation:hop .5s var(--d) infinite alternate}.dark .herd .portrait{animation:none;filter:brightness(.45) saturate(.6)}
 .stats{display:flex;gap:14px}.stats span{display:grid;justify-items:center;padding:9px 22px;border-radius:16px;background:#24122fd9;font-size:16px}.stats b{font-weight:400;font-size:24px;color:var(--gold)}
-#stage[data-scene="ending dawn"] .field{filter:brightness(1.12) sepia(.45) saturate(1.5) hue-rotate(-12deg)}#stage[data-scene="ending dawn"] .teller{filter:none}#stage[data-scene="ending dawn"] .tone.mul{opacity:.35}
+#stage[data-scene="ending dawn"] .field{filter:none}#stage[data-scene="ending dawn"] .teller{filter:none}#stage[data-scene="ending dawn"] .tone.mul{opacity:.35}
 #stage[data-scene="ending dark"] .field{filter:brightness(.42)}
 .aside{font-size:17px;opacity:.8}
 .review{padding:8px 22px;border-radius:16px;background:#fff3e2;border:3px solid var(--ink);color:var(--ink);font-size:20px}.review b{font-weight:400;color:#e08a00;letter-spacing:2px}

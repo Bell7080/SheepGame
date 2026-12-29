@@ -13,6 +13,7 @@ async function make() {
   writeFileSync('dist/index.html', html);
   cpSync('art-src/cut', 'dist/cut', { recursive: true });
   cpSync('art-src/rig', 'dist/rig', { recursive: true });
+  cpSync('art-src/bg', 'dist/bg', { recursive: true, filter: f => !/bg[\\/]src/.test(f) });
   cpSync('art-src/board/meadow', 'dist/board', { recursive: true });
   return html;
 }
@@ -28,6 +29,7 @@ if (process.argv.includes('--serve')) {
       return createReadStream(f, { start: a, end: b }).pipe(s);
     }
     const rig = /^\/rig\/([\w.]+)$/.exec(q.url ?? ''); if (rig) { const f = 'art-src/rig/' + rig[1]; if (!existsSync(f)) { s.statusCode = 404; return s.end(); } s.setHeader('content-type', f.endsWith('json') ? 'application/json' : 'image/webp'); return createReadStream(f).pipe(s); }
+    const bg = /^\/bg\/(\w+\/[\w-]+\.png)$/.exec(q.url ?? ''); if (bg) { const f = 'art-src/bg/' + bg[1]; if (!existsSync(f)) { s.statusCode = 404; return s.end(); } s.setHeader('content-type', 'image/png'); return createReadStream(f).pipe(s); }
     const lawn = /^\/board\/([\w.-]+\.webp)$/.exec(q.url ?? ''); if (lawn) { const f = 'art-src/board/meadow/' + lawn[1]; if (!existsSync(f)) { s.statusCode = 404; return s.end(); } s.setHeader('content-type', 'image/webp'); return createReadStream(f).pipe(s); }
     s.setHeader('content-type', 'text/html; charset=utf-8');
     try { s.end(await make()); } catch (e) { s.end('<pre>' + String(e) + '</pre>'); }
