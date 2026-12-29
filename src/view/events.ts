@@ -6,7 +6,7 @@ import type { Sound } from '../audio/sound';
 import { icon } from '../art/icons';
 import { piece } from '../art/portraits';
 import { anim, button, clock, el, wait, tip } from './dom';
-import { cardEl, describe, tierTag } from './card';
+import { cardEl, describe, itemTag, relicTag } from './card';
 import { LEAVE, eventLine, pick, SENDOFF } from './lines';
 import { burst, diorama } from './scenes';
 import { herd, type Stage } from './stage';
@@ -29,8 +29,8 @@ export function options(list: Option[], cls: string, done: (i: number) => void):
 }
 const pickOne = (box: HTMLElement, list: Option[], cls = 'row deal'): Promise<number> => new Promise(done => box.replaceChildren(options(list, cls, done)));
 /** 땅에 놓인 물건: 테두리 없는 아이콘과 팻말. 아이콘을 두른 빛의 색이 등급이다 */
-export const itemFace = (id: ItemId, extra = ''): Option => ({ html: `<i class="disc sticker t${ITEMS[id].tier}">${icon(id)}</i><span class="sign">${tierTag(ITEMS[id].tier)}<b>${ITEMS[id].name}</b><small>${ITEMS[id].text}</small></span>${extra}` });
-export const relicFace = (id: RelicId, extra = ''): Option => ({ html: `<i class="disc sticker t${RELICS[id].tier}">${icon(id)}</i><span class="sign">${tierTag(RELICS[id].tier)}<b>${RELICS[id].name}</b><small>${RELICS[id].text}</small></span>${extra}` });
+export const itemFace = (id: ItemId, extra = ''): Option => ({ html: `<i class="disc sticker t${ITEMS[id].tier}">${icon(id)}</i><span class="sign">${itemTag(ITEMS[id].tier)}<b>${ITEMS[id].name}</b><small>${ITEMS[id].text}</small></span>${extra}` });
+export const relicFace = (id: RelicId, extra = ''): Option => ({ html: `<i class="disc sticker t${RELICS[id].tier}">${icon(id)}</i><span class="sign">${relicTag(RELICS[id].tier)}<b>${RELICS[id].name}</b><small>${RELICS[id].text}</small></span>${extra}` });
 async function showOff(st: Stage, box: HTMLElement, c: Card): Promise<void> { const r = el('div', 'row'), e = st.explain(cardEl(c), c); e.classList.add('glad'); r.append(e); box.replaceChildren(r); if (clock.speed) burst(r); await wait(1200); }
 
 /** 네모난 단추 대신 글자와 수치만으로 고르는 자리. 올리면 커지고 밑줄이 그어진다 */
@@ -61,7 +61,7 @@ export async function feed(st: Stage, run: Run, box: HTMLElement, snd: Sound, gr
   return true;
 }
 
-/** 퀵 보따리상. 보따리 위에 양 셋, 유물 셋, 사용 아이템 셋을 늘어놓는다. 산 자리는 빈다 */
+/** 퀵 보따리상. 보따리 위에 양 셋, 유물 셋, 소모 아이템 셋을 늘어놓는다. 산 자리는 빈다 */
 async function shop(st: Stage, run: Run, box: HTMLElement, snd: Sound, talk: () => void): Promise<void> {
   const stock = run.wares(), tag = (n: number) => `${icon('hay')}${n}`; let out: () => void = () => {}, sent = false;
   interface Ware { e: HTMLButtonElement; cost: number; block: () => string; tip: string }
@@ -74,15 +74,15 @@ async function shop(st: Stage, run: Run, box: HTMLElement, snd: Sound, talk: () 
       const said = await buy(); if (said === undefined) return; run.spend(cost); snd.ui('coin'); e.classList.add('gone'); st.hud(run); st.say(said || '좋은 물건이에요. 환불은 안 돼요.'); st.hint(''); fresh();
     })());
   };
-  const flock = el('div', 'wares sheep'), relics = el('div', 'wares'), items = el('div', 'wares'), art = (cls: string, id: ItemId | RelicId) => el('i', `disc sticker ${cls}`, icon(id));
+  const flock = el('div', 'wares sheep'), relics = el('div', 'wares', '<span class="kind">유물</span>'), items = el('div', 'wares', '<span class="kind">소모 아이템</span>'), art = (cls: string, id: ItemId | RelicId) => el('i', `disc sticker ${cls}`, icon(id));
   for (const c of stock.sheep) { const card = cardEl(c); put(flock, [card], PRICES.sheep[tierOf(c.id)], describe(c), () => { run.recruit(c); snd.ui('baa'); return tierOf(c.id) ? '귀한 양이에요. 흔들리지 않게 모셔 가요.' : '튼튼한 양이에요. 많이 먹어요.'; }); }
-  for (const id of stock.relics) put(relics, [art(`t${RELICS[id].tier}`, id), RELICS[id].name], PRICES.relic[RELICS[id].tier], tip(RELICS[id].name, RELICS[id].text, tierTag(RELICS[id].tier)), () => run.addRelic(id));
-  for (const id of stock.items) put(items, [art(`t${ITEMS[id].tier}`, id), ITEMS[id].name], PRICES.item[ITEMS[id].tier], tip(ITEMS[id].name, ITEMS[id].text, tierTag(ITEMS[id].tier)), () => { run.addItem(id); return ''; }, () => (run.items.length >= MAX_ITEMS ? '아이템 칸이 가득 찼다.' : ''));
+  for (const id of stock.relics) put(relics, [art(`t${RELICS[id].tier}`, id), RELICS[id].name], PRICES.relic[RELICS[id].tier], tip(RELICS[id].name, RELICS[id].text, relicTag(RELICS[id].tier)), () => run.addRelic(id));
+  for (const id of stock.items) put(items, [art(`t${ITEMS[id].tier}`, id), ITEMS[id].name], PRICES.item[ITEMS[id].tier], tip(ITEMS[id].name, ITEMS[id].text, itemTag(ITEMS[id].tier)), () => { run.addItem(id); return ''; }, () => (run.items.length >= MAX_ITEMS ? '소모 아이템 칸이 가득 찼다.' : ''));
   const send = el('div', 'wares send'); put(send, [piece('n_send', 150), '양 먼저 보내기'], LEAVE_COST, tip('양 먼저 보내기', '한 마리를 양 떼에서 뺀다.'), async () => {
     const rug = [...box.children]; st.say('누구를 먼저 보낼까요?'); box.classList.add('sending'); const c = await pickCard(st, box, run.deck, '그만둔다'); box.classList.remove('sending'); box.replaceChildren(...rug); if (!c) { talk(); return undefined; }
     sent = true; run.drop(c); return `${CARDS[c.id].name}, 퀵으로 먼저 보냈어요. 도착하면 문자 갈 거예요.`;
   }, () => (sent || run.canLeave ? '' : `양이 ${MIN_DECK}마리뿐이라 보낼 수 없다.`));
-  box.replaceChildren(flock, relics, items, send, button('길을 나선다', 'pass', () => out())); fresh(); talk(); await left;
+  box.replaceChildren(flock, relics, items, send, button('길을 나선다', 'go', () => out())); fresh(); talk(); await left;
 }
 
 export async function playEvent(st: Stage, run: Run, kind: NodeKind, snd: Sound, start = false): Promise<void> {

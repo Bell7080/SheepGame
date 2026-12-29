@@ -29,7 +29,7 @@ const SECRET: readonly NodeKind[] = ['feast', 'feast', 'feast', 'gift', 'gift', 
 export class Run {
   readonly rng: Rng;
   deck: Card[] = STARTER.map(makeCard);
-  /** 사용 아이템. 전투에서 쓰면 사라진다 */
+  /** 소모 아이템. 전투에서 쓰면 사라진다 */
   items: ItemId[] = ['shears'];
   /** 유물. 배달이 끝날 때까지 이어진다 */
   relics: RelicId[] = [];
@@ -108,9 +108,9 @@ export class Run {
   unlock(): string[] { const got = UNLOCKS.filter(u => !this.known.has(u.id) && u.ok(this.tally)).map(u => u.id); got.forEach(id => this.known.add(id)); this.opened.push(...got); return got; }
   /** 상인에게 맡길 수 있는지. 양 떼가 너무 줄면 맡아 주지 않는다 */
   get canLeave(): boolean { return this.deck.length > MIN_DECK; }
-  /** 사용 아이템 셋 */
+  /** 소모 아이템 셋 */
   gifts(odds: Odds = ODDS.road): ItemId[] { return this.draws(Object.keys(ITEMS) as ItemId[], id => ITEMS[id].tier, odds); }
-  /** 퀵 보따리상이 펼쳐 놓는 물건: 양 셋, 유물 셋, 사용 아이템 셋 */
+  /** 퀵 보따리상이 펼쳐 놓는 물건: 양 셋, 유물 셋, 소모 아이템 셋 */
   wares(): { sheep: Card[]; relics: RelicId[]; items: ItemId[] } { return { sheep: this.offers(ODDS.shop), relics: this.relicOffers(ODDS.shop), items: this.gifts(ODDS.shop) }; }
   /** 유물을 갖는다. 바로 힘을 내는 것이 있으면 무슨 일이 있었는지 한 줄로 돌려준다 */
   addRelic(id: RelicId): string { this.relics.push(id); return id === 'marker' ? this.drawPip() : ''; }

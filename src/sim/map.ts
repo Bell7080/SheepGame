@@ -11,6 +11,8 @@ const SIDEWAY = 0.45;
 const MIN_RELICS = 3, AVG_RELICS = 3.6;
 /** 어느 길로 가도 보스 전에 치르는 전투의 최소 횟수, 쉬지 않고 이어지는 전투의 최대 횟수 */
 const MIN_FIGHTS = 6, MAX_STREAK = 3;
+/** 어느 길로 와도 상점 앞에서 치르는 전투의 최소 횟수. 두 번이면 짚이 4개는 있어 살 것이 생긴다(응태) */
+const FIGHTS_BEFORE_SHOP = 2;
 /** 사나운 리더는 어느 길로 가도 이 줄까지 한 번, 그 뒤로 한 번이나 두 번 만난다. 그래서 적어도 두 번은 싸운다(응태) */
 const HALF = 6;
 /** 한 지도에 있어야 할 칸의 수 [최소, 최대]. 보스 앞줄은 세지 않는다 */
@@ -35,13 +37,19 @@ function kindsAt(row: number): readonly NodeKind[] {
 }
 const fights = (k: NodeKind): boolean => k === 'battle' || k === 'elite', relic = (k: NodeKind): boolean => k === 'gift' || k === 'elite';
 
+/** 칸마다, 거기까지 오는 길 가운데 전투가 가장 적은 길의 전투 수 */
+function fought(map: readonly MapNode[]): number[] {
+  const out: number[] = Array(map.length).fill(Infinity);
+  for (const n of map) { if (n.row === 0) out[n.id] = 0; for (const i of n.next) out[i] = Math.min(out[i], out[n.id] + (fights(n.kind) ? 1 : 0)); } // 아래 줄부터
+  return out;
+}
 /** 지도의 나쁜 점을 더한 값. 작을수록 고르는 재미가 있다 */
 function flaws(map: readonly MapNode[], mood: (n: MapNode) => NodeKind): number {
-  let bad = 0; const least: number[] = [], bags: number[] = [], mean: number[] = [], miss: [number[], number[]] = [[], []], most: [number[], number[]] = [[], []], sells: boolean[] = [], run: number[] = Array(map.length).fill(0), count: Partial<Record<NodeKind, number>> = {};
+  let bad = 0; const least: number[] = [], bags: number[] = [], mean: number[] = [], miss: [number[], number[]] = [[], []], most: [number[], number[]] = [[], []], sells: boolean[] = [], run: number[] = Array(map.length).fill(0), count: Partial<Record<NodeKind, number>> = {}, before = fought(map);
   for (const n of map) { // 아래 줄부터
     if (n.kind === 'boss') continue;
     if (n.row < ROWS - 1) count[n.kind] = (count[n.kind] ?? 0) + 1;
-    if (n.kind === mood(n)) bad -= 1.5;
+    if (n.kind === mood(n)) bad -= 1.5; if (n.kind === 'shop' && before[n.id] < FIGHTS_BEFORE_SHOP) bad += 40;
     run[n.id] = fights(n.kind) ? run[n.id] + 1 : 0; if (run[n.id] > MAX_STREAK) bad += 12;
     const ups = n.next.map(i => map[i].kind);
     n.next.forEach((i, a) => {
@@ -107,9 +115,10 @@ function trails(rng: Rng): MapNode[] {
   return all;
 }
 
-/** 어느 길로 가도 사나운 리더, 전투, 유물을 정한 만큼 만나는지 */
+/** 어느 길로 가도 사나운 리더, 전투, 유물을 정한 만큼 만나고, 상점에 빈손으로 닿지 않는지 */
 function fair(map: readonly MapNode[]): boolean {
   const least = (n: MapNode, ok: (n: MapNode) => boolean): number => (ok(n) ? 1 : 0) + (n.next.length ? Math.min(...n.next.map(i => least(map[i], ok))) : 0);
+  const before = fought(map); if (map.some(n => n.kind === 'shop' && before[n.id] < FIGHTS_BEFORE_SHOP)) return false;
   return map.filter(n => n.row === 0).every(n => least(n, m => m.kind === 'elite' && m.row <= HALF) > 0 && least(n, m => m.kind === 'elite' && m.row > HALF) > 0 && least(n, m => fights(m.kind)) >= MIN_FIGHTS && least(n, m => relic(m.kind)) >= MIN_RELICS);
 }
 export function drawMap(rng: Rng): MapNode[] { for (let k = 0; ; k++) { const map = trails(rng); fill(map, rng); if (k > 50 || fair(map)) return map; } }

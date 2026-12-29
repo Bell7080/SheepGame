@@ -26,7 +26,7 @@ export function rewards(st: Stage, run: Run, loot: Loot, snd: Sound): Promise<vo
       { id: 'hay', name: `짚 ${loot.hay}개`, text: '보따리상에게 쓴다', take: async () => { run.hay += loot.hay; snd.ui('coin'); return '챙겼다'; } },
       { id: 'recruit', name: '새 양', text: '셋 중 하나', take: () => open('누구를 데려올까?', async () => { const c = await pickCard(st, box, loot.sheep, '넘기기'); if (!c) return ''; run.recruit(c); snd.ui('baa'); return CARDS[c.id].name; }) },
       { id: 'feast', name: '먹이 주기', text: '한 마리를 키운다', take: () => open('누구를 먹일까?', async () => ((await feed(st, run, box, snd, false, '넘기기')) ? '먹였다' : '')) },
-      { id: 'gift', name: '아이템', text: `셋 중 하나 (${run.items.length}/${MAX_ITEMS})`, take: () => open('하나만 고르세요', async () => { const i = await choose(loot.items.map(x => itemFace(x)), '넘기기'); if (i < 0 || !(await pack(loot.items[i]))) return ''; snd.ui('coin'); return ITEMS[loot.items[i]].name; }) },
+      { id: 'gift', name: '소모 아이템', text: `셋 중 하나 (${run.items.length}/${MAX_ITEMS})`, take: () => open('하나만 고르세요', async () => { const i = await choose(loot.items.map(x => itemFace(x)), '넘기기'); if (i < 0 || !(await pack(loot.items[i]))) return ''; snd.ui('coin'); return ITEMS[loot.items[i]].name; }) },
     ];
     if (loot.relics.length) rows.push({ id: 'elite', name: '유물', text: '셋 중 하나', take: () => open('하나만 고르세요', async () => { const i = await choose(loot.relics.map(x => relicFace(x)), '넘기기'); if (i < 0) return ''; const drew = run.addRelic(loot.relics[i]); snd.ui('coin'); return `${RELICS[loot.relics[i]].name}. ${drew}`; }) });
     // 짚은 안 눌러도 챙겨 간다. 깜빡해서 잃으면 억울하다

@@ -13,6 +13,8 @@ export interface Camp { hp: number; maxHp: number; snacks: Snacks; food: number;
 export type Act = { k: 'play'; card: number; at: number } | { k: 'move'; uid: number; to: number } | { k: 'fetch' }
   /** 손의 양(card)이나 판의 양(uid)을 판의 같은 양 onto에 합친다 */
   | { k: 'stack'; card: number; onto: number } | { k: 'merge'; uid: number; onto: number };
+/** 나설 때 일이 벌어지는 특기. 이미 벌어진 일은 무를 수 없다 */
+const ENTERS: readonly SigilId[] = ['chime', 'call', 'lull', 'flock', 'poke'];
 const other = (s: Side): Side => (s === 'p' ? 'e' : 'p');
 
 /** 한 번 돌격할 때 들이받는 횟수 */
@@ -26,6 +28,8 @@ export class Battle {
   /** 갈고리 지팡이를 이번 차례에 썼는가 */
   private hooked = true;
   private ev: Ev[] = [];
+  /** 주사위를 딱 맞춰 던져 덤을 받은 차례 */
+  private luckAt = 0;
   /** 새 양을 여는 조건에 쓰는 기록: 종을 칠 때 함께 선 아기 양 수, 돌격 한 번에 깎은 리더 체력 */
   readonly feat = { lambs: 0, blow: 0 };
 
@@ -86,11 +90,28 @@ export class Battle {
   }
   play(c: Card, at: number): Ev[] {
     return this.log(() => {
-      if (!this.canPlay(c)) throw new Error('낼 수 없다'); const s = this.side, m = this.camp(s);
+      if (!this.canPlay(c)) throw new Error('낼 수 없다'); const s = this.side, m = this.camp(s), had = m.snacks;
       m.hand.splice(m.hand.indexOf(c), 1); this.charge(s, priceOf(c), costOf(c));
-      const u = this.put(s, c.id, at, c)!; for (const k of c.sigils) this.enter(u, k); this.settle();
+      const u = this.put(s, c.id, at, c)!; if (s === 'p') u.paid = had.map((n, i) => n - m.snacks[i]) as Snacks; for (const k of c.sigils) this.enter(u, k); this.settle();
     });
   }
+  /** 이번 차례에 낸 양을 손으로 되돌릴 수 없는 까닭. 되면 빈 글 */
+  takeBlock(uid: number): string {
+    const m = this.p, u = m.board.find(x => x.uid === uid); if (this.over || this.side !== 'p' || !u) return '내 차례가 아니다.';
+    if (u.n > 1) return '합친 양은 되돌릴 수 없다.';
+    if (!u.paid || !u.card) return '이번 차례에 손에서 낸 양만 되돌린다.';
+    if (u.card.sigils.some(k => ENTERS.includes(k))) return '나설 때 특기를 쓴 양은 되돌릴 수 없다.';
+    return m.hand.length >= MAX_HAND ? '손이 가득 찼다.' : total(m.snacks) + total(u.paid) > this.snackMax ? '간식 주머니에 돌려받을 자리가 없다.' : '';
+  }
+  /** 돌격하기 전에, 이번 차례에 낸 양을 손으로 되돌리고 낸 간식을 그대로 돌려받는다(응태) */
+  takeBack(uid: number): Ev[] {
+    return this.log(() => {
+      if (this.takeBlock(uid)) throw new Error('되돌릴 수 없다'); const m = this.p, [u] = m.board.splice(m.board.findIndex(x => x.uid === uid), 1);
+      m.snacks = m.snacks.map((n, i) => n + u.paid![i]) as Snacks; m.hand.push(u.card!); this.ev.push({ t: 'return', uid, side: 'p', card: u.card, kept: true, undo: true }); this.pocket();
+    });
+  }
+  /** 주사위를 딱 맞춰 던진 덤: 가장 모자란 간식 하나. 한 차례에 한 번 */
+  luck(): Ev[] { return this.log(() => { if (this.over || this.side !== 'p' || this.luckAt === this.turn) return; this.luckAt = this.turn; this.earn([this.p.snacks.indexOf(Math.min(...this.p.snacks))]); }); }
   /** 손의 양을 내면서 판의 같은 양에 합친다. 값과 나설 때 효과는 그냥 낼 때와 같다 */
   stack(c: Card, onto: number): Ev[] {
     return this.log(() => {
@@ -155,7 +176,7 @@ export class Battle {
   }
   /** 내 차례를 마친다. 상대 차례가 다 지나고 다시 내 차례가 될 때까지의 일을 돌려준다. */
   end(): Ev[] {
-    const before = this.e.hp; this.feat.lambs = Math.max(this.feat.lambs, this.p.board.reduce((n, u) => n + (u.id === 'lamb' ? u.n : 0), 0));
+    for (const u of this.p.board) u.paid = undefined; const before = this.e.hp; this.feat.lambs = Math.max(this.feat.lambs, this.p.board.reduce((n, u) => n + (u.id === 'lamb' ? u.n : 0), 0));
     const out: Ev[] = this.rush(); this.feat.blow = Math.max(this.feat.blow, before - this.e.hp); if (!this.over) out.push(...this.log(() => this.begin('e')));
     for (let n = 0; n < 40 && !this.over; n++) { const a = think(this); if (!a) break; out.push(...this.act(a)); }
     if (!this.over) out.push(...this.log(() => this.pair()), ...this.rush());

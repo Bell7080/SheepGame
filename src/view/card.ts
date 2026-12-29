@@ -15,6 +15,10 @@ const cost = (c: Card): HTMLElement => el('div', 'c-cost', priceTag(priceOf(c)))
 
 /** 등급 딱지 */
 export const tierTag = (t: Tier): string => `<u class="tier t${t}">${TIERS[t]}</u>`;
+/** 소모 아이템의 등급 딱지. 유물과 헷갈리지 않게 '소모'를 붙인다(응태) */
+export const itemTag = (t: Tier): string => `<u class="tier t${t}">소모 · ${TIERS[t]}</u>`;
+/** 유물의 등급 딱지 */
+export const relicTag = (t: Tier): string => `<u class="tier t${t}">유물 · ${TIERS[t]}</u>`;
 
 /** 먹인 특식 색의 오라. 많이 먹을수록 크고 진하다 */
 function aura(e: HTMLElement, c: Card | Unit): void {

@@ -6,7 +6,7 @@ import { BACKDROPS } from '../art/backdrops';
 import { icon } from '../art/icons';
 import { piece } from '../art/portraits';
 import { anim, button, clock, el, tip } from './dom';
-import { cardEl, describe, tierTag } from './card';
+import { cardEl, describe, itemTag, relicTag } from './card';
 import { typeOut, type Say, type Typing } from './talk';
 import { Teller, type Mood } from './teller';
 import type { Card, RelicId, Unit } from '../sim/types';
@@ -33,7 +33,7 @@ export class Stage {
   private seen = { hay: 0, hp: 0, deck: 0 };
   onSay: Say = () => {};
   private typing: Typing | null = null;
-  /** 위쪽 줄의 사용 아이템을 눌렀을 때. 전투 화면이 맡는다 */
+  /** 위쪽 줄의 소모 아이템을 눌렀을 때. 전투 화면이 맡는다 */
   onItem: ((slot: number) => void) | null = null;
 
   constructor() {
@@ -74,18 +74,18 @@ export class Stage {
     // 전투에서는 양치기 옆 하트가 체력을 보여 주므로 위쪽에는 적지 않는다
     if (this.root.dataset.scene !== 'battle') left.append(life);
     left.append(hay, this.pack(run)); this.bar.append(left, deck);
-    const shelf = el('div', 'relics', run.relics.map(r => `<i class="sticker t${RELICS[r].tier}" data-relic="${r}">${icon(r)}</i>`).join('')); shelf.querySelectorAll<HTMLElement>('i').forEach((e, i) => { const r = RELICS[run.relics[i]]; e.dataset.tip = tip(r.name, r.text, tierTag(r.tier)); }); this.bar.append(shelf);
+    const shelf = el('div', 'relics', run.relics.map(r => `<i class="sticker t${RELICS[r].tier}" data-relic="${r}">${icon(r)}</i>`).join('')); shelf.querySelectorAll<HTMLElement>('i').forEach((e, i) => { const r = RELICS[run.relics[i]]; e.dataset.tip = tip(r.name, r.text, relicTag(r.tier)); }); this.bar.append(shelf);
     const d = run.hay - this.seen.hay; if (d) { const p = el('em', d > 0 ? 'gain' : 'gain down', (d > 0 ? '+' : '') + d); hay.append(p); }
     if (this.seen.deck && this.seen.deck !== run.deck.length) void anim(deck, [{ transform: 'scale(1)' }, { transform: 'scale(1.18)' }, { transform: 'scale(1)' }], 340);
     this.seen = { hay: run.hay, hp: run.hp, deck: run.deck.length };
   }
-  /** 사용 아이템 칸 세 개. 빈 칸도 보여 준다 */
+  /** 소모 아이템 칸 세 개. 빈 칸도 보여 준다 */
   private pack(run: Run): HTMLElement {
     const p = el('div', 'pack-row');
     for (let i = 0; i < MAX_ITEMS; i++) {
-      const id = run.items[i]; if (!id) { const e = el('i', 'potion empty', icon('gift')); e.dataset.tip = tip('빈 칸', `아이템은 ${MAX_ITEMS}개까지.`); p.append(e); continue; }
+      const id = run.items[i]; if (!id) { const e = el('i', 'potion empty', icon('gift')); e.dataset.tip = tip('빈 칸', `소모 아이템은 ${MAX_ITEMS}개까지.`); p.append(e); continue; }
       const b = el('button', `potion item sticker t${ITEMS[id].tier}`, icon(id)); b.type = 'button'; b.dataset.slot = String(i); b.setAttribute('aria-label', ITEMS[id].name);
-      b.dataset.tip = tip(ITEMS[id].name, ITEMS[id].text, tierTag(ITEMS[id].tier));
+      b.dataset.tip = tip(ITEMS[id].name, ITEMS[id].text, itemTag(ITEMS[id].tier));
       b.addEventListener('click', () => this.onItem?.(i)); p.append(b);
     }
     return p;
