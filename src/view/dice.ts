@@ -149,7 +149,7 @@ export class DiceView {
     const sum = e.dice.reduce((s, d) => s + (d.id === LAMB ? 0 : d.value), 0) * (e.double ? 2 : 1);
     const name = e.combo.triple ? '트리플!' : e.combo.run ? '줄줄이!' : e.combo.double ? '더블!' : '';
     if (name && clock.speed) await this.ding(e);
-    this.label.textContent = `${name}${e.double ? ' 2배' : ''}`.trim(); // 얻은 수는 주사위마다 붙어 있어 여기에는 쓰지 않는다(응태)
+    this.label.textContent = name; // 얻은 수는 주사위마다, 2배는 유물 알림에 있어 여기에는 이름만 쓴다(응태)
     this.el.classList.toggle('match', !!name); this.el.classList.toggle('jack', e.combo.triple || (!e.only && sum >= 9));
     this.meter.hidden = true; this.el.classList.remove('dusk'); this.snd.ui('coin'); void anim(this.label, [{ transform: 'none' }, { transform: 'scale(1.18)' }, { transform: 'none' }], 240); await gain(); await wait(this.ms(e.double ? 460 : 300));
   }
