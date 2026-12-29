@@ -38,7 +38,7 @@ export class Stage {
 
   constructor() {
     this.line.setAttribute('role', 'status');
-    const hedge = el('div', 'hedge'); for (const x of [0, 104, 208]) { const p = piece('p_fence', 112); p.style.left = x + 'px'; hedge.append(p); }
+    const hedge = el('div', 'hedge'); hedge.append(piece('p_hedge', 320));
     this.root.append(this.field, this.teller.canvas, hedge, el('div', 'air'), this.scene, this.line, this.bar, this.tipBox, el('div', 'gloom'), this.veil);
     const fit = () => { const k = Math.min(innerWidth / 1280, innerHeight / 720); this.root.style.transform = `translate(-50%,-50%) scale(${k})`; };
     addEventListener('resize', fit); fit();

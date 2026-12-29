@@ -30,7 +30,7 @@ export function diorama(kind: NodeKind, region: number): HTMLElement {
       d.append(el('div', 'firelight')); html(FIRE, 640, 530); put('p_rock0', 92, 520, 548); put('p_rock0', 80, 762, 552, '', true); put(tree, 180, 140, 410, 'tree away'); put(low, 130 * S, 1150, 420, 'away');
       for (let i = 0; i < 9; i++) { const s = el('i', 'spark'); s.style.left = 590 + ((i * 47) % 100) + 'px'; s.style.animationDelay = -i * 0.37 + 's'; d.append(s); } break;
     case 'feast': put(tree, 180, 150, 420, 'tree'); put(low, 130 * S, 1120, 440); put('p_hay', 120, 1090, 640); html(BENTO, 180, 640); break;
-    case 'shop': { const rug = el('div', 'rug'); rug.style.backgroundImage = `url(${BACKDROPS.shop})`; d.append(rug); put('q_ride', 268, 176, 672, 'courier'); break; }
+    case 'shop': { const rug = el('div', 'rug'); rug.style.backgroundImage = `url(${BACKDROPS.shop})`; d.append(rug); put('q_ride', 330, 186, 672, 'courier', true); break; }
     case 'gift': put(tree, 200, 1080, 420, 'tree'); put(tree, 160, 220, 400, 'tree', true); html(PACK, 640, 478); put(low, 110 * S, 850, 440); put('p_grass', 66, 470, 470); put(small, 46 * S + 8, 800, 480); break;
     default: put(low, 120 * S, 200, 420);
   }
