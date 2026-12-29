@@ -13,7 +13,8 @@ html,body{height:100%;background:#120a19;overflow:hidden;font-family:JungGyang,"
 /* 배차 담당 양은 들판 끝 울타리 너머에서 내다본다 */
 .teller{position:absolute;left:50%;top:0;width:300px;height:250px;transform:translateX(-50%);transform-origin:50% 100%;filter:brightness(.84) saturate(.92);clip-path:inset(0 0 14px 0);transition:opacity .3s}
 .hedge{position:absolute;left:480px;top:178px;width:320px;height:76px;filter:brightness(.72)}.hedge .piece{position:absolute;bottom:0}
-.gloom{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,#0000 52%,#12081caa 100%);z-index:30}
+/* 화면 톤 두 장. 그림과 값은 view/tone.ts */
+.tone{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}.tone.mul{mix-blend-mode:multiply}.tone.add{mix-blend-mode:screen}
 .veil{position:absolute;inset:0;background:#120a19;opacity:0;pointer-events:none;z-index:60}
 .scene{position:absolute;inset:0;z-index:10}
 /* 배차 담당 양은 오른쪽을 본다. 말풍선은 그 입 앞에 뜬다. */

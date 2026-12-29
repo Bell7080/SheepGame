@@ -8,6 +8,7 @@ import type { Sound } from '../audio/sound';
 import { icon } from '../art/icons';
 import { face, has, plump, portrait } from '../art/portraits';
 import { board } from '../art/scenes';
+import { grow } from './meadow';
 import { Fx, anim, button, clock, el, wait, tip } from './dom';
 import { handEl, peekEl, priceTag, refreshUnit, unitEl } from './card';
 import { DiceView } from './dice';
@@ -79,7 +80,8 @@ export class BattleView {
     }
     this.more.innerHTML = `<b>한 장 더</b>${priceTag(DRAW_PRICE)}`; this.more.dataset.tip = tip('한 장 더', `아무 간식 ${DRAW_PRICE.any}: 양 떼에서 한 장 더 뽑는다.`);
     this.arrow.setAttribute('class', 'arrow'); this.arrow.setAttribute('viewBox', '0 0 1280 720');
-    s.append(board(this.run.region), this.ground, this.heroes.e, this.heroes.p, this.rival.bones, this.rival.fan, this.pocket, this.heap, this.more, this.bell, this.gap, this.home, this.hand, this.arrow, this.ghost, this.tray.el, this.fx.el, this.intent, this.speech, this.banner);
+    const lawn = board(this.run.region); if (lawn.classList.contains('t-meadow')) grow(lawn);
+    s.append(lawn, this.ground, this.heroes.e, this.heroes.p, this.rival.bones, this.rival.fan, this.pocket, this.heap, this.more, this.bell, this.gap, this.home, this.hand, this.arrow, this.ghost, this.tray.el, this.fx.el, this.intent, this.speech, this.banner);
     this.listen(s); this.st.onItem = i => this.useItem(i); this.snacks([0, 0, 0]); this.rival.set(0, 0); this.pile();
     if (this.coach) { this.coach.onNext = () => this.glow(); s.append(button('튜토리얼 건너뛰기', 'small skip', () => this.leave())); }
     void anim(this.heroes.e, [{ transform: 'translate(-50%,-50%) scale(2.2)', opacity: 0 }, { transform: 'translate(-50%,-50%)', opacity: 1 }], 520);

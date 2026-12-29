@@ -76,6 +76,7 @@ const all = new Set<Live>(), byBox = new WeakMap<Element, Live>(), eye = { x: 0,
 let running = false, last = 0, turn = 0, cost = 0, held = false;
 /** 컷씬이 화면을 덮는 동안 멈춘다 */
 export const hold = (on: boolean): void => { held = on; };
+export const holding = (): boolean => held;
 
 /** 정지 그림이 그려진 캔버스를 살린다. id는 아틀라스 이름, spot은 조각이 놓인 자리 */
 export function wake(box: HTMLElement, cv: HTMLCanvasElement, id: string, spot: Spot, wash: Wash | null = null): void {

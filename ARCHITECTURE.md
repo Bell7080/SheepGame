@@ -82,6 +82,11 @@ node tools/autoplay.mjs 1 0.1  # 실제 화면을 눌러 보는 점검(puppeteer
 앞글자는 낙서 `c_`, 원화 `g_`, 리더 `l_`. 배경이 투명한 한 장짜리 그림은 `SOLO`에 적는다.
 새 하수인은 `cards.ts`에 id를 더하고 낙서와 원화를 한 칸씩 넣는다. 원화가 없으면 낙서를 크게 보여 준다.
 
+### 초원 전투판과 화면 톤
+첫 지역 전투판은 팀이 그린 일곱 장(`art-src/board/src`)이다(응태). `python3 tools/meadow.py`가 두꺼운 외곽선, 단색 명암, 그림자를 입혀 `art-src/board/meadow`에 담고, `view/meadow.ts`가 WebGL 한 장에 그리며 바람과 구름 그림자를 얹는다. WebGL이 없거나 '움직임 줄이기'면 정지 그림 `board-meadow.png`가 보인다(`tools/meadow-still.mjs`로 다시 찍고 `tools/atlas.py`).
+화면 톤(비네트, 색, 종이 결)은 `view/tone.ts`가 만든 두 장을 곱하기와 스크린으로 모든 화면 위에 덮는다. 장면마다 진하기는 CSS `.tone`의 `opacity`.
+풀과 꽃의 자리, 흔들림, 톤 값은 모두 `art-src/board/layout.json`에 있다. `unity/meadow`에는 같은 파일을 읽어 같은 계산을 하는 유니티 셰이더와 C#이 있다(유니티에서는 아직 확인 전). 셰이더 식을 고치면 양쪽을 함께 고친다.
+
 ### 관절 그림
 `portrait`, `artwork`, `face`, `bust`가 돌려주는 상자에는 먼저 아틀라스의 정지 그림이 그려지고, `rig/`의 관절 그림을 받으면 같은 자리에서 움직이기 시작한다. WebGL2가 없거나 못 받거나 '움직임 줄이기'를 켰으면 정지 그림 그대로다.
 파츠 그림은 `art-src/rig/<이름>.webp`, 파츠 자리와 뼈는 `art-src/rig/meta.json`의 `meta`, 아틀라스 조각과 겹치는 자리는 같은 파일의 `fit`이다. 아틀라스에서 캐릭터 조각의 크기나 자른 자리가 바뀌면 `python3 tools/rigfit.py`로 어긋남을 보고 `--write`로 고친다. **팀 그림 자체가 바뀌면 관절 그림도 다시 잘라야 한다.** 관절 그림이 없는 캐릭터(허수아비, 마담 메리, 문지기 늑대)는 `fit`에 적지 않으면 정지 그림으로 나온다.

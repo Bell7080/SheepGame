@@ -59,7 +59,7 @@
 .ware{position:relative;display:grid;justify-items:center;align-content:start;gap:5px;padding:0;border:0;background:none;font:inherit;cursor:pointer;transition:transform .13s;animation:deal .35s calc(var(--i)*45ms) backwards cubic-bezier(.3,1.4,.5,1)}.ware:hover:not(.gone){transform:translateY(-7px) scale(1.05)}
 .ware .card{zoom:1.42}.ware .disc{width:92px;height:88px}.ware .disc .ic{width:82px;height:82px}.ware>b{font-weight:400;font-size:19px;color:#fff;width:112px;line-height:1.15;word-break:keep-all;-webkit-text-stroke:6px #1c1418;paint-order:stroke fill;margin-top:6px}.send .ware>b{width:auto;font-size:23px;margin-top:0}
 .ware>em{display:flex;align-items:center;gap:3px;font-style:normal;font-size:30px;line-height:1;color:#ffe27a;-webkit-text-stroke:7px #1c1418;paint-order:stroke fill}.ware>em .ic{width:32px;height:32px;stroke:#1c1418;filter:drop-shadow(0 0 1px #1c1418)}.ware.poor>em{color:#ff8d80}.ware.poor{cursor:default}.ware.gone{visibility:hidden}
-.why{color:#ff9d92}.e-shop .go{position:absolute;left:1042px;bottom:96px;width:210px;font-size:28px;z-index:12}#stage[data-scene="event e-shop"] .gloom{display:none}
+.why{color:#ff9d92}.e-shop .go{position:absolute;left:1042px;bottom:96px;width:210px;font-size:28px;z-index:12}#stage[data-scene="event e-shop"] .tone{opacity:.5}
 /* 보상 창이 다섯 줄이 되어도 화면에 들어오게 */
 .spoil-list:has(>:nth-child(5)){gap:9px}.spoil-list:has(>:nth-child(5)) .spoil{padding:5px 16px}
 .wares .kind{position:absolute;left:0;right:0;top:-34px;text-align:center;font-size:22px;color:#ffe27a;-webkit-text-stroke:7px #1c1418;paint-order:stroke fill;pointer-events:none}

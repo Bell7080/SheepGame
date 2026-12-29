@@ -4,7 +4,8 @@
 .boardbg{position:absolute;inset:-10px;background:center/cover no-repeat #87a765}
 .t-forest{background-color:#6f8f80}.t-snow{background-color:#c3cbe2}
 .boardbg:not([style])::after{content:"";position:absolute;inset:150px 180px;border-radius:120px;background:#ffffff1c;border:6px dashed #ffffff44}
-.boardbg::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,#0000 45%,#1a0f2a66);transition:background .5s;z-index:1}
+.boardbg::before{content:"";position:absolute;inset:0;z-index:1}
+.meadow{position:absolute;inset:0;width:100%;height:100%;animation:letter .4s}
 .rage .boardbg::before{background:radial-gradient(ellipse at 50% 30%,#a0203022 20%,#5a0f2a99)}
 .ground2{position:absolute;inset:0;z-index:2;pointer-events:none}.ground2>.unit{pointer-events:auto}
 /* 리더 */
