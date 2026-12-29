@@ -23,7 +23,7 @@
 .node.past{opacity:.3}.node.been{opacity:.6}.node.here{opacity:1}.node.here>*{opacity:0}
 .node.open{--edge:#ffd23f;z-index:4;animation:hop .6s infinite alternate}.node.open .piece{scale:1.18}.node.open:hover{animation:none;transform:scale(1.2)}
 .walker{position:absolute;transform:translate(-50%,-100%);margin-top:22px;z-index:3;pointer-events:none}.walker .portrait{display:block;width:50px;height:43px}
-.walker.lead{z-index:5;filter:drop-shadow(0 0 9px #ffcf66)}
+.walker.lead{z-index:5;filter:drop-shadow(3px 0 0 #ffd42e) drop-shadow(-3px 0 0 #ffd42e) drop-shadow(0 3px 0 #ffd42e) drop-shadow(0 -3px 0 #ffd42e)}
 .walking>*{animation:trot .17s infinite alternate}.walker.walking:nth-of-type(even)>*{animation-delay:-.1s}@keyframes trot{to{transform:translateY(-6px) rotate(4deg)}}
 #stage[data-scene=map] .relics{width:900px}
 .bag{display:block;line-height:0}

@@ -10,24 +10,36 @@ PARTS = 'p_tree1 p_tree2 p_tree2_far p_bush p_rock0 p_rock1 p_flower p_grass p_s
 STYLE = '-rough'
 # 시트: 파일 → (열, 행, 앞글자, 담을 크기, 이름들). 그림은 칸 안에서 가장 많이 걸친 칸의 것으로 본다
 SHEETS = {
-  'minions-sheep.png': (4, 4, 'c_', (264, 228), 'lamb dazed sulky longneck flipped yam potato corn ram pot bomber cloud black nanny giant longleg'.split()),
-  'minions-beasts.png': (4, 3, 'c_', (264, 228), 'kit crow weasel hedgehog snake fox toad boar owl wolf bear cat'.split()),
   'minion-extra.png': (1, 1, 'c_', (264, 228), ['scarecrow']),
   'dice-tray.png': (1, 1, 'b_', (900, 620), ['tray']),
   'title-logo.png': (1, 1, 'q_', (1000, 420), ['logo']),
   'delivery.png': (2, 2, 'q_', (420, 400), 'ride open box head'.split()),
   'icons.png': (4, 2, 'i_', (150, 150), 'yam potato corn hay horn heart send mystery'.split()),
   'icons-map.png': (4, 2, 'n_', (190, 190), 'battle elite boss fire shop mystery send power'.split()),
-  f'art-sheep-1{STYLE}.png': (4, 2, 'g_', (300, 360), 'lamb dazed sulky longneck flipped yam potato corn'.split()),
-  f'art-sheep-2{STYLE}.png': (4, 2, 'g_', (300, 360), 'ram pot bomber cloud black nanny giant longleg'.split()),
   f'art-leaders-1{STYLE}.png': (3, 2, 'l_', (340, 340), 'boy crow weasel cat fox snake'.split()),
   f'art-leaders-2{STYLE}.png': (3, 2, 'l_', (340, 340), 'boar mary bear gate manager king'.split()),
 }
 # 이미 배경이 투명한 한 장짜리 그림: 파일 → (이름, 잘라 낼 네모, 담을 크기). 대사 상자에서 크게 쓰므로 시트보다 크게 담는다
 SOLO = {  # 팀원 그림. 가슴 위만. 시트에 같은 이름이 있으면 이 그림이 이긴다
-  'leader-rookie.png': ('l_rookie', (90, 0, 650, 640), (560, 560)), 'leader-crow.png': ('l_crow', (0, 0, 882, 640), (640, 560)), 'leader-weasel.png': ('l_weasel', (0, 0, 674, 690), (560, 560)),
+  'leader-rookie.png': ('l_rookie', (90, 0, 650, 640), (560, 560)), 'leader-weasel.png': ('l_weasel', (0, 0, 674, 690), (560, 560)),
   'leader-cat.png': ('l_cat', (0, 0, 677, 700), (560, 560)), 'leader-fox.png': ('l_fox', (0, 0, 552, 640), (560, 560)), 'leader-tiger.png': ('l_king', (0, 0, 656, 650), (560, 560)),
 }
+# 팀원이 그린 양, 적의 동물, 새 리더(art-src/team, 배경 투명).
+# 판 위의 하수인: 시트에서 한 마리가 한 덩어리다. 왼쪽 위부터 적은 이름의 가운데 좌표로 찾아 모두 같은 칸(MINI)에 꽉 차게, 발을 바닥에 맞춰 담는다
+MINI = (264, 228)
+TEAM_MINI = {
+  'mini-1.png': dict(dazed=(240, 220), longleg=(630, 230), bomber=(1018, 240), yam=(1490, 210), ram=(1990, 210), lamb=(168, 620), giant=(857, 626), flipped=(1376, 616), longneck=(1933, 540)),
+  'mini-2.png': dict(pot=(256, 190), potato=(733, 210), corn=(1177, 237), west=(1618, 218), ocean=(2077, 210), pacific=(242, 622), black=(666, 580), nanny=(1126, 625), sulky=(1624, 620)),
+  # 적의 동물. foe-0의 윗줄은 꼬마들
+  'foe-0.png': dict(chick=(160, 163), ferret=(482, 156), kitten=(828, 154), hoglet=(1220, 140), piglet=(1563, 145), pup=(1956, 153), kit=(155, 507), crow=(610, 518), weasel=(1019, 541), hedgehog=(1476, 533), snake=(1921, 558)),
+  'foe-1.png': dict(fox=(224, 193), toad=(666, 235), boar=(1100, 201), owl=(1626, 224), wolf=(287, 594), cat=(743, 608), bear=(1343, 554)),
+}
+# 원화: 모두 같은 칸(ART)으로 자른다. 숫자는 (가운데 x, 위 y, 자를 높이). 높이를 줄이면 얼굴이 커진다. 얼굴 크기가 서로 비슷하게 맞춰 두었다
+ART = (456, 380)
+TEAM_ART = {'dazed': (202, 0, 640), 'lamb': (291, -40, 690), 'bomber': (290, 0, 570), 'flipped': (346, 10, 690), 'ocean': (271, 0, 470), 'pacific': (306, 0, 570), 'sulky': (280, 0, 490), 'yam': (265, 0, 640), 'corn': (220, 0, 640), 'black': (239, 0, 490), 'west': (276, 0, 465), 'longleg': (276, 0, 500), 'potato': (317, 0, 545), 'ram': (339, 0, 570), 'nanny': (299, 0, 505), 'giant': (318, 0, 640), 'pot': (306, 0, 650), 'longneck': (338, 0, 567)}
+# 리더: 양 원화와 같은 방법. 까마귀처럼 옆으로 넓은 그림도 얼굴이 작아지지 않는다
+LEAD = (700, 560)
+TEAM_LEAD = {'team/l_boy.png': ('l_boy', 376, 0, 640), 'leader-crow.png': ('l_crow', 441, 0, 700), 'team/leader-boar.png': ('l_boar', 340, 0, 600), 'team/leader-snake.png': ('l_snake', 343, 0, 660), 'team/leader-bear.png': ('l_bear', 302, 0, 660), 'team/leader-hyena.png': ('l_manager', 303, 0, 660)}
 # 배경은 화면 크기로 줄여 src/art/backdrops.ts에 따로 넣는다
 BACKDROPS = {'meadow': 'bg-meadow.png', 'forest': 'bg-forest.png', 'snow': 'bg-snow.png', 'board-meadow': 'board-meadow.png', 'board-forest': 'board-forest.png', 'board-snow': 'board-snow.png', 'shop': 'shop-rug.png', 'title': 'title-bg.png'}
 def key(im):
@@ -63,6 +75,19 @@ for f, (cols, rows, pre, box, names) in SHEETS.items():
         k = min(1, box[0] / c.width, box[1] / c.height); out[pre + n] = c.resize((round(c.width * k), round(c.height * k)), Image.LANCZOS)
 for f, (n, area, box) in SOLO.items():
     c = Image.open(os.path.join(SRC, f)).convert('RGBA').crop(area); c = c.crop(c.getbbox()); k = min(1, box[0] / c.width, box[1] / c.height); out[n] = c.resize((round(c.width * k), round(c.height * k)), Image.LANCZOS)
+def window(f, cx, top, h, cell):
+    c = Image.open(os.path.join(SRC, f)).convert('RGBA'); w = h * cell[0] / cell[1]; return c.crop((round(cx - w / 2), top, round(cx + w / 2), top + h)).resize(cell, Image.LANCZOS)
+for f, who in TEAM_MINI.items():
+    a = np.asarray(Image.open(os.path.join(SRC, 'team', f)).convert('RGBA')); lab, _ = ndimage.label(a[..., 3] > 40, np.ones((3, 3))); boxes = ndimage.find_objects(lab)
+    for n, (cx, cy) in who.items():
+        i = min((i for i, s in enumerate(boxes, 1) if s[0].stop - s[0].start > 100), key=lambda i: abs((boxes[i - 1][1].start + boxes[i - 1][1].stop) / 2 - cx) + abs((boxes[i - 1][0].start + boxes[i - 1][0].stop) / 2 - cy))
+        s = boxes[i - 1]; c = a[s].copy(); c[..., 3] = np.where(ndimage.binary_dilation(lab[s] == i, iterations=2), c[..., 3], 0); c = Image.fromarray(c, 'RGBA')
+        if n == 'longneck':  # 그림 속 반투명 그림자는 뺀다. 게임이 그림자를 따로 깔고, 남겨 두면 테두리 색이 비친다
+            al = np.asarray(c)[..., 3]; sh = ndimage.binary_dilation(ndimage.binary_opening((al > 25) & (al < 160), iterations=4), iterations=6) & (al < 160); b = np.asarray(c).copy(); b[..., 3] = np.where(sh, 0, al); c = Image.fromarray(b, 'RGBA')
+        k = min(MINI[0] / c.width, MINI[1] / c.height); c = c.resize((round(c.width * k), round(c.height * k)), Image.LANCZOS)
+        out['c_' + n] = Image.new('RGBA', MINI); out['c_' + n].paste(c, ((MINI[0] - c.width) // 2, MINI[1] - c.height))
+for n, w in TEAM_ART.items(): out['g_' + n] = window(f'team/g_{n}.png', *w, ART)
+for f, (n, *w) in TEAM_LEAD.items(): out[n] = window(f, *w, LEAD)
 W, x, y, rowh, pos = 2000, 2, 2, 0, {}
 for n, im in sorted(out.items(), key=lambda t: -t[1].height):
     if x + im.width + 2 > W: x, y, rowh = 2, y + rowh + 3, 0

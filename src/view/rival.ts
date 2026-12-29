@@ -6,7 +6,7 @@ interface Pt { x: number; y: number }
 /** 패를 부채꼴로 쥔 자리의 한가운데 */
 const FAN: Pt = { x: 930, y: 14 };
 /** 리더마다 다른 앞발 색: [털, 발바닥] */
-const FUR: Record<string, readonly [string, string]> = { rookie: ['#9f918c', '#ffd9cf'], crow: ['#4a4250', '#8d8396'], weasel: ['#948b82', '#f0b9a8'], cat: ['#d3cbbf', '#eea9a4'], king: ['#ffdf9f', '#e8a08c'], snake: ['#fff', '#c9b3ee'], boar: ['#fff', '#e8a08c'], mary: ['#fff', '#f5b3c0'], gate: ['#fff', '#8fa3c9'], manager: ['#fff', '#b9a0b4'], bear: ['#fff', '#9fb2ee'], fox: ['#ffa45c', '#3a2a2a'] };
+const FUR: Record<string, readonly [string, string]> = { rookie: ['#9f918c', '#ffd9cf'], crow: ['#4a4250', '#8d8396'], weasel: ['#948b82', '#f0b9a8'], cat: ['#d3cbbf', '#eea9a4'], king: ['#ffdf9f', '#e8a08c'], snake: ['#fff', '#c9b3ee'], boar: ['#fff', '#e8a08c'], mary: ['#fff', '#f5b3c0'], gate: ['#fff', '#8fa3c9'], manager: ['#fff', '#b9a0b4'], bear: ['#b08fc0', '#e8d5ee'], fox: ['#ffa45c', '#3a2a2a'] };
 const paw = ([fur, pad]: readonly [string, string]): string => `<svg viewBox="0 0 90 300" stroke="#1c1418" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path fill="${fur}" d="M29 0c1 80-2 150 0 206-14 8-22 26-18 44 2 12 12 17 21 13 2 13 20 15 26 3 9 5 20 0 22-12 4-18-3-38-18-47-3-60 1-130-1-207"/><path fill="none" d="M32 263c-1-6 0-11 2-16M58 266c0-6-1-12-3-17"/><path fill="${pad}" stroke-width="3.500" d="M34 226c5-8 18-8 23 0 4 8-2 12-11 11-10 1-16-4-12-11z"/></svg>`;
 const back = (): HTMLElement => el('div', 'foe-card', '<i></i>');
 /** 사람처럼 들쭉날쭉한 틈 */

@@ -46,8 +46,8 @@ const PLAN: Record<string, Pick<Leader, 'open' | 'heavy' | 'plan' | 'rage' | 'la
     later: [{}, { open: rep('toad*2'), plan: [{ name: '신분 확인', units: rep('toad pup*2') }, { name: '줄 세우기', units: rep('pup*3') }, { name: '전면 통제', units: rep('bear') }] }] },
   manager: { open: rep('pup*2'), heavy: 'wolf', plan: [{ name: '업무 지시', cheer: [1, 0], units: rep('pup*2') }, { name: '야근 결재', units: rep('pup*2') }, { name: '성과 압박', cheer: [1, 1] }],
     later: [{}, { open: rep('pup*3'), plan: [{ name: '업무 지시', cheer: [1, 0], units: rep('wolf') }, { name: '야근 결재', units: rep('wolf pup') }, { name: '성과 압박', cheer: [2, 1] }] }] },
-  bear: { open: rep('hedgehog hoglet'), heavy: 'bear', plan: [{ name: '뒤척이기', heal: 2, units: rep('hoglet') }, { name: '이불 걷어차기', units: rep('boar') }, { name: '잠꼬대', cheer: [1, 0] }],
-    later: [{}, { open: rep('hedgehog*2'), plan: [{ name: '뒤척이기', heal: 2, units: rep('hedgehog') }, { name: '이불 걷어차기', units: rep('boar') }, { name: '곰 세 마리', units: rep('bear') }] }] },
+  bear: { open: rep('hedgehog hoglet'), heavy: 'bear', plan: [{ name: '꼭 껴안기', heal: 2, units: rep('hoglet') }, { name: '앞발 짝짜꿍', units: rep('boar') }, { name: '어흥 놀이', cheer: [1, 0] }],
+    later: [{}, { open: rep('hedgehog*2'), plan: [{ name: '꼭 껴안기', heal: 2, units: rep('hedgehog') }, { name: '앞발 짝짜꿍', units: rep('boar') }, { name: '곰 세 마리', units: rep('bear') }] }] },
   // 양치기를 바로 때리는 일은 하지 않는다(응태). 하수인의 수와 땅 구르기로 몰아붙인다
   king: { open: rep('pup*2 wolf'), heavy: 'wolf', plan: [{ name: '새벽 배송조', units: rep('pup*3') }, { name: '성과급', cheer: [1, 1], units: rep('wolf') }, { name: '당일 배송', units: rep('wolf piglet') }, { name: '단체 출근', units: rep('bear pup*2') }],
     rage: [{ name: '별점 테러', units: rep('boar wolf') }, { name: '전 직원 야근', units: rep('bear wolf') }, { name: '특별 상여금', cheer: [2, 1] }] },
@@ -62,9 +62,9 @@ const LIST: Leader[] = ([
   { id: 'snake', name: '뱀 점쟁이', bulk: -2, gang: rep('snake toad'), style: '약골이지만 독니에 닿으면 큰 양도 쓰러진다.', deck: rep('kit*2 snake*4 toad*3 hedgehog owl'), hello: '점괘가 나왔쓰. 너는 오늘 진다쓰.' },
   { id: 'boar', name: '멧돼지 두목', bulk: 2, gang: rep('boar weasel'), style: '꾀는 없고 힘만 세다.', deck: rep('kit*3 boar*4 weasel*3 hedgehog'), hello: '으하하! 비켜 가는 법은 안 배웠다!' },
   { id: 'mary', name: '마담 메리', bulk: 0, gang: rep('owl fox'), style: '차를 마시며 체력을 되찾고 웃으며 버틴다.', deck: rep('kit*2 owl*2 fox*3 crow*3 cat'), hello: '어머, 이렇게 귀여운 손님이. 양은 두고 가렴.' },
-  { id: 'bear', name: '잠 못 드는 곰', bulk: 0, gang: rep('bear boar'), style: '크고 느린 덩치들. 초반이 기회다.', deck: rep('kit*2 bear*3 boar*3 hedgehog*3 toad'), hello: '사흘째 못 잤어. 매애 소리 한 번만 더 내 봐.', trick: 'roar', trickLine: '시끄러워어어어!!' },
+  { id: 'bear', name: '껴안는 곰', bulk: 0, gang: rep('bear boar'), style: '크고 느린 덩치들. 초반이 기회다.', deck: rep('kit*2 bear*3 boar*3 hedgehog*3 toad'), hello: '와, 양이다! 안아 봐도 돼? 살살 할게. 아마도!', trick: 'roar', trickLine: '이제 진짜 꽉 안는다! 어흥!!' },
   { id: 'gate', name: '문지기 늑대', bulk: 2, gang: rep('toad wolf'), style: '막아서고 또 막아선다.', deck: rep('kit*2 toad*4 wolf*3 hedgehog*2 bear'), hello: '여기부터는 회원제입니다, 손님.' },
-  { id: 'manager', name: '늑대 과장님', bulk: -1, gang: rep('wolf weasel'), style: '부하를 계속 키운다. 오래 끌면 진다.', deck: rep('kit*3 wolf*4 weasel*3 fox owl'), hello: '퇴근은 이 양들만 정리하고 하겠네.' },
+  { id: 'manager', name: '하이에나 과장님', bulk: -1, gang: rep('wolf weasel'), style: '부하를 계속 키운다. 오래 끌면 진다.', deck: rep('kit*3 wolf*4 weasel*3 fox owl'), hello: '퇴근은 이 양들만 정리하고 하겠네.' },
   // 늑대들의 왕이라 늑대왕이다. 늑대라고 한 적은 없다. 최종 보스는 호랑이(응태)
   { id: 'king', name: '늑대왕 호랑이', bulk: 0, gang: rep('wolf bear'), style: '서로 힘을 올려 주는 늑대 무리를 부린다.', deck: rep('kit*2 wolf*5 bear*2 owl snake*2 fox'), hello: '내가 늑대왕이다. 늑대들의 왕.', trick: 'steal', trickLine: '팔짱은 여기까지. 제일 통통한 놈, 내가 데려가마.' },
 ] as Omit<Leader, 'open' | 'heavy' | 'plan' | 'rage' | 'later'>[]).map(l => ({ ...l, ...(PLAN[l.id] ?? crew(l.gang[0], l.gang[1])) }));
