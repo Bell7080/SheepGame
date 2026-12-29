@@ -235,7 +235,7 @@ export class Battle {
     // 짝이 맞으면 힘을 내는 유물들
     if (this.has('cracker') && (c.double || c.triple)) { this.ev.push({ t: 'relic', id: 'cracker' }); this.hitLeader('e', c.triple ? 3 : 1); }
     if (this.has('rope') && c.run) { this.ev.push({ t: 'relic', id: 'rope' }); this.draw('p'); }
-    if (this.has('stroller') && (c.double || c.triple)) { this.ev.push({ t: 'relic', id: 'stroller' }); for (let i = 0; i < (c.triple ? 2 : 1); i++) this.put('p', 'lamb', this.p.board.length); }
+    if (this.has('stroller') && (c.double || c.triple)) { this.ev.push({ t: 'relic', id: 'stroller' }); this.put('p', 'lamb', this.p.board.length); }
     if (list.some(d => d.id === LAMB && d.value)) { this.ev.push({ t: 'relic', id: 'woolly' }); this.put('p', 'lamb', this.p.board.length); }
     return list;
   }

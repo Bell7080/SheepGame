@@ -47,8 +47,8 @@ export class DiceView {
     // 구르는 동안 누르면 빨리 멈춘다
     this.el.addEventListener('pointerdown', () => { if (!this.open || this.cut) return; this.rush = true; for (const a of this.el.getAnimations({ subtree: true })) a.playbackRate = 4; for (const t of document.querySelectorAll('.morsel')) for (const a of t.getAnimations()) a.playbackRate = 4; });
   }
-  /** 주사위 밑에 붙은 '+2' 쪽지. 간식이 여기서 튀어나온다 */
-  tag(id: number): Element | null { return this.board.querySelector(`.die[data-kind="${id}"] small`); }
+  /** 간식이 튀어나올 주사위. 눈의 수만큼 작물이 나오므로 수를 따로 적지 않는다(응태) */
+  source(id: number): Element | null { return this.board.querySelector(`.die[data-kind="${id}"] .top`); }
 /** 굴러 나온 주사위들이 놓인 그대로, 하나를 골라 더 굴릴 기회를 준다. 넘기면 null */
   async choose(): Promise<SnackId | null> {
     if (!clock.speed) return null; await this.show(); this.label.textContent = '하나 골라 더 굴려요!'; this.el.classList.remove('jack'); this.el.classList.add('choose', 'dusk'); this.skip.hidden = false; this.snd.ui('up');
@@ -77,7 +77,6 @@ export class DiceView {
     const b = el('div', `die k${d.id}`, `<span class="shade"></span><svg class="ring"><path d="${DiceView.outline(d.face, spot)}"/></svg><span class="cube">${d.faces.map((v, i) => `<i class="f${i}${i === d.face ? ' top' : ''}">${dieFace(v, d.id * 6 + i + 1, d.id, d.id === LAMB && v ? icon('recruit') : '')}</i>`).join('')}</span>`);
     b.dataset.kind = String(d.id); b.setAttribute('role', 'button'); b.setAttribute('aria-label', `${NAMES[d.id]} 주사위 ${d.value}`);
     b.querySelector<HTMLElement>('.cube')!.style.transform = DiceView.pose(d.face, spot); b.querySelector<HTMLElement>('.shade')!.style.transform = `translate3d(${spot.x + 4}px,${spot.y + 6}px,1px) rotateZ(${spot.angle}deg)`;
-    const tag = el('small', '', d.id === LAMB ? (d.value ? '아기 양!' : '꽝') : `${d.id === RAINBOW ? '' : icon(`snack${d.id as SnackId}`)}+${d.value}`); tag.style.translate = `${spot.x}px ${spot.y + 46}px 72px`; b.append(tag);
     b.addEventListener('click', e => { if (this.pick && d.id < 3) { e.stopPropagation(); this.pick(d.id as SnackId); } }); return b;
   }
   private spot(i: number, count: number): Spot { const [x, y] = SPOTS[count][i], r = (n: number) => (Math.random() - 0.5) * n; return { x: x + r(34), y: y + r(44), angle: r(76) }; }
@@ -88,7 +87,7 @@ export class DiceView {
   private async show(): Promise<void> { if (this.open) return; this.open = true; delete this.el.dataset.tip; this.rush = false; this.el.classList.add('big'); await wait(180); }
   /** 게이지를 띄우고 꾹 눌렀다 뗄 때까지 기다린다. 누르는 동안 찼다 줄었다 한다. 나올 눈은 바뀌지 않고, 노란 칸에서 뗐으면 true */
   async aim(): Promise<boolean> {
-    this.force = 0.5; if (!clock.speed) return false; this.el.classList.add('aim', 'dusk'); for (const x of this.dice) x.e.querySelector('small')!.style.opacity = '0'; await this.show();
+    this.force = 0.5; if (!clock.speed) return false; this.el.classList.add('aim', 'dusk'); await this.show();
     const m = this.meter, say = this.label, idle = '꾹 눌렀다 떼면 던져요!'; let t0 = 0, notch = 0;
     const paint = (at: number) => this.el.style.setProperty('--at', at.toFixed(3)); paint(0); say.textContent = idle; m.querySelector('b')!.textContent = '꾹!'; m.setAttribute('aria-label', idle); m.hidden = false; m.disabled = false; m.className = 'meter';
     const at = await new Promise<number>(done => {
@@ -147,10 +146,10 @@ export class DiceView {
     else { this.lay(e.dice); list = this.dice; }
     // 한꺼번에 탁 튀어올라 하나씩 떨어진다: 틱, 틱, 틱
     if (clock.speed) {
-      this.snd.ui('pop'); for (const x of list) { x.e.querySelector('small')!.style.opacity = '0'; }
+      this.snd.ui('pop');
       await Promise.all(list.map(async (x, i) => {
-        const tag = x.e.querySelector('small')!, d = e.dice[i]; await this.leap(x.e, d.face, was.get(x.e.dataset.kind) ?? x.spot, x.spot, i);
-        this.snd.ui('ting', i); tag.style.opacity = ''; void anim(tag, [{ scale: '.4' }, { scale: '1.6', offset: 0.35 }, { scale: '1' }], 320); void anim(x.e, [{ translate: '0 0' }, { translate: '0 -13px 16px' }, { translate: '0 0' }], 230, { easing: 'ease-out' });
+        const d = e.dice[i]; await this.leap(x.e, d.face, was.get(x.e.dataset.kind) ?? x.spot, x.spot, i);
+        this.snd.ui('ting', i); void anim(x.e, [{ translate: '0 0' }, { translate: '0 -13px 16px' }, { translate: '0 0' }], 230, { easing: 'ease-out' });
       }));
       await wait(this.ms(420));
     }

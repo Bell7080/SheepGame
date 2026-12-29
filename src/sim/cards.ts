@@ -112,7 +112,7 @@ export const RELICS: Record<RelicId, { name: string; tier: Tier; text: string }>
   popgun: { name: '콩알 딱총', tier: 1, text: '[3] 이상 나온 주사위마다<br>적 리더에게<br>피해를 1 준다.' },
   rainbow: { name: '무지개 주사위', tier: 2, text: '가장 모자란 간식을 주는 주사위가 하나 늘어난다.' },
   woolly: { name: '양 주사위', tier: 1, text: '가끔 {아기 양}이 나오는 주사위가 하나 늘어난다.' },
-  stroller: { name: '쌍둥이 유모차', tier: 2, text: '같은 [=][=]이면<br>{아기 양} 1마리,<br>[=][=][=]이면 2마리를 소환한다.' },
+  stroller: { name: '쌍둥이 유모차', tier: 2, text: '같은 [=][=]이면<br>{아기 양} 1마리를<br>소환한다.' },
   rope: { name: '긴 줄넘기', tier: 1, text: '[1][2][3]처럼 이어지면 {양} 1마리를 더 뽑는다.' },
   cracker: { name: '생일 폭죽', tier: 1, text: '같은 [=][=]이면<br>적 리더에게 피해를 1,<br>[=][=][=]이면 피해를 3 준다.' },
   basket: { name: '큰 바구니', tier: 0, text: '전투를 시작할 때<br>{고구마} {감자} {옥수수}를<br>1개씩 받는다.' },
