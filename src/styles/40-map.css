@@ -3,7 +3,7 @@
 .mapsheet{position:relative;width:1280px}
 /* 왼쪽은 배차 담당 양의 자리. 지도 위에 어둠을 깔아 글자가 읽히게 한다 */
 .mapside{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#1d1226e6 0,#1d1226b8 250px,#0000 372px),linear-gradient(#1d1226cc,#0000 92px)}
-#stage[data-scene=map] .teller{left:172px;top:476px}#stage[data-scene=map] .hedge{left:12px;top:650px}
+#stage[data-scene=map] :is(.teller,.hedge){z-index:11;pointer-events:none}#stage[data-scene=map] .teller{left:172px;top:476px}#stage[data-scene=map] .hedge{left:12px;top:650px}
 #stage[data-scene=map] .line{left:28px;top:auto;bottom:252px;max-width:300px;transform-origin:50% 100%}
 #stage[data-scene=map] .line::before{left:140px;bottom:-21px;border-width:21px 9px 0 9px;border-color:var(--ink) #0000 #0000}#stage[data-scene=map] .line::after{left:143px;bottom:-12px;border-width:14px 6px 0 6px;border-color:#fff0db #0000 #0000}
 .legend{position:absolute;left:30px;top:122px;display:grid;gap:1px}
