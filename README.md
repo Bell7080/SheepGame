@@ -49,6 +49,7 @@ AI로 고칠 때도 같은 설정을 쓰면 시킨 사람 이름으로 남습니
 | 대사 | `src/view/lines.ts`, `src/view/foes.ts` |
 | 화면 배치와 색 | `src/styles/` |
 | 단추, 말풍선, 창의 그림 | `art-src/ui` (`tools/ui.py`, 유니티용은 `unity/ui/`) |
+| 덱의 문, 농장 팻말, 칼과 심장 아이콘 | `art-src/gate` (`tools/gate.py`, 이어서 `tools/atlas.py`) |
 | 모닥불의 자리, 흔들림, 빛 세기 | `art-src/campfire/campfire.json` (유니티용은 `unity/campfire/`) |
 | 초원 전투판의 풀 자리, 바람, 비네트와 톤 | `art-src/board/layout.json` (유니티용은 `unity/meadow/`) |
 | 시작 화면, 들판, 상점의 배경 | `art-src/bg/` (같은 이름의 PNG로 덮어쓰면 된다) |

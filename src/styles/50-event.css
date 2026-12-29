@@ -23,6 +23,8 @@ img.campfire{background:radial-gradient(400px 162px at 450px 442px,#ff9a4a4d,#ff
 /* 땅에 놓인 물건 */
 .btn.big:has(.disc){flex-direction:column;gap:0;width:224px;padding:0;border:0;background:none;box-shadow:none;color:var(--ink)}
 .disc{display:grid;place-items:center;width:112px;height:104px}.disc .ic{width:100px;height:100px}
+/* 나란히 놓인 물건: 설명판 높이를 모두 맞춰 그림이 한 줄에 서고, 그림 밑은 설명판에 닿는다(응태) */
+.box>.row:has(>.big>.disc){align-items:stretch}.btn.big:has(.disc){justify-content:flex-start}.big>.disc{height:100px;translate:0 calc(var(--drop,0)*100px - 7px)}.big>.disc+.sign{margin-top:0;flex:1;grid-template-rows:auto auto 1fr}.big>.disc+.sign .tier{position:relative;z-index:1}.big>.disc+.sign small{align-content:center}
 .sign{display:grid;gap:5px;margin-top:12px;padding:7px 0 0;border-radius:12px;background:#d9a57c;border:4px solid var(--ink);width:100%}.sign b{font-size:25px}.sign small{padding:7px 8px 9px;border-top:4px solid var(--ink);border-radius:0 0 8px 8px;background:#fff6e6;font-size:20px;line-height:1.28;word-break:keep-all}
 .big em{font-style:normal;font-size:22px;display:flex;align-items:center;gap:4px;margin-top:-6px;padding:2px 14px;border-radius:12px;background:var(--gold);border:4px solid var(--ink);z-index:1}.big em .ic{width:24px;height:24px}
 .big.fade{opacity:0;transition:opacity .3s}.big.sold>:not(em){opacity:.25}.big.sold{opacity:1}

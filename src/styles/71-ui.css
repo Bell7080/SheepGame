@@ -27,3 +27,5 @@
 .talk-next{width:36px;height:32px;border:0;background:url(ui/tri.png) center/contain no-repeat}
 .u-shadow{border-radius:0;background:url(ui/shadow.png) center/100% 100% no-repeat;opacity:.42}
 .ground{width:100%;height:100%}[data-region=forest] .ground{filter:hue-rotate(24deg) saturate(.8) brightness(.94)}[data-region=snow] .ground{filter:saturate(.25) brightness(1.08) hue-rotate(150deg)}
+/* 오른쪽 위 농장 울타리 팻말. 누르면 내 양을 모두 본다 */
+.farm{position:relative;width:164px;height:79px;margin:-10px 50px 0 0;padding:0;border:0;background:url(ui/farm.png) center/100% 100% no-repeat;font:inherit;color:#1c1418;cursor:pointer;transform-origin:50% 100%;transition:transform .12s}.farm b{position:absolute;left:17%;right:17%;top:66%;translate:0 -50%;font-weight:400;font-size:23px;line-height:1;text-align:center;white-space:nowrap}.farm:hover,.farm:focus-visible{transform:scale(1.07)}.farm:active{transform:scale(.97)}

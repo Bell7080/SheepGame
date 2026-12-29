@@ -25,13 +25,13 @@ SHEETS = {
   'hands/real-1.png': (4, 1, 'a_', (300, 620), 'rookie crow weasel cat'.split()),
   'hands/real-2.png': (4, 1, 'a_', (300, 620), 'fox snake boar gate'.split()),
   'hands/real-3.png': (5, 1, 'a_', (300, 620), 'bear manager king scarecrow mary'.split()),
-  'hands/cards.png': (2, 1, 'k_', (240, 320), 'back front'.split()),
 }
-BLUE = {'items.png', 'relics.png', 'icons-map.png', 'icons-basic.png', 'icons-marks.png', 'hands/real-1.png', 'hands/real-2.png', 'hands/real-3.png', 'hands/cards.png'}  # 초록 물건이 있어 배경이 파란 시트. 배낭(gift)은 장면에 크게 놓여 줄이지 않는다
+BLUE = {'items.png', 'relics.png', 'icons-map.png', 'icons-basic.png', 'icons-marks.png', 'hands/real-1.png', 'hands/real-2.png', 'hands/real-3.png'}  # 초록 물건이 있어 배경이 파란 시트. 배낭(gift)은 장면에 크게 놓여 줄이지 않는다
 # 이미 배경이 투명한 한 장짜리 그림: 파일 → (이름, 잘라 낼 네모, 담을 크기). 대사 상자에서 크게 쓰므로 시트보다 크게 담는다
 SOLO = {  # 팀원 그림. 가슴 위만. 시트에 같은 이름이 있으면 이 그림이 이긴다
   'leader-rookie.png': ('l_rookie', (90, 0, 650, 640), (560, 560)), 'leader-weasel.png': ('l_weasel', (0, 0, 674, 690), (560, 560)),
   'leader-cat.png': ('l_cat', (0, 0, 677, 700), (560, 560)), 'leader-fox.png': ('l_fox', (0, 0, 552, 640), (560, 560)), 'leader-tiger.png': ('l_king', (0, 0, 656, 650), (560, 560)),
+  'gate/power.png': ('o_power', (0, 0, 96, 127), (120, 160)), 'gate/hp.png': ('o_hp', (0, 0, 107, 89), (120, 120)),  # 힘은 칼, 체력은 심장(팀 그림, tools/gate.py)
   'team/guide.png': ('q_guide', (0, 0, 482, 441), (520, 520)),  # 안내 양(배차 담당)
   'team/courier.png': ('q_ride', (0, 0, 482, 441), (520, 520)), 'team/scarecrow.png': ('l_scarecrow', (0, 0, 482, 441), (520, 520)),  # 퀵 양, 튜토리얼 상대 허수아비
   'fence.png': ('p_fence', (0, 0, 452, 304), (452, 304)), 'hedge.png': ('p_hedge', (0, 0, 1280, 304), (1280, 304)),  # tools/ui.py
