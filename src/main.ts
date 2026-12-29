@@ -1,5 +1,6 @@
 // 진행: 시작 → 지도 → 칸 → 지도 … → 끝. 통합 스레드가 맡는다.
 import { loadAtlas } from './art/portraits';
+import { preloadUi } from './art/ui';
 import { Sound } from './audio/sound';
 import { Run } from './sim/run';
 import { BattleView } from './view/battle';
@@ -20,7 +21,7 @@ import { ending, title } from './view/title';
 
 async function main(): Promise<void> {
   await loadAtlas();
-  const st = new Stage(), snd = new Sound(); st.ready(); st.onSay = beat => snd.murmur('sheep', beat);
+  preloadUi(); const st = new Stage(), snd = new Sound(); st.ready(); st.onSay = beat => snd.murmur('sheep', beat);
   for (const e of ['pointerdown', 'pointerup', 'keydown']) addEventListener(e, () => snd.unlock());
   st.root.append(snd.panel());
   const dbg: Record<string, unknown> = { st, snd, clock, Run, BattleView, playEvent, rewards, showMap, still, talkBox, meadowStill, campfireStill, ending }; (window as unknown as Record<string, unknown>).__game = dbg;

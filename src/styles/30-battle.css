@@ -26,7 +26,7 @@
 .g-e{left:744px;top:38px}
 .herdpile{position:absolute;display:grid;justify-items:center;z-index:4;color:#fff;-webkit-text-stroke:5px #1c1418;paint-order:stroke fill}.herdpile b{font-weight:400;font-size:26px;line-height:1.05}.herdpile small{font-size:16px}
 .h-p{right:34px;bottom:18px}.h-p .stand{margin-bottom:-16px}.h-p .portrait{width:96px;height:82px}
-.endturn{position:absolute;right:28px;top:264px;width:150px;height:66px;padding:0;font-size:23px;z-index:4;border-radius:24px 20px 26px 18px}.endturn:not(:disabled){background:#e5444d;color:#fff;-webkit-text-stroke:6px #1c1418;paint-order:stroke fill}.endturn.charge b{font-size:31px}.endturn b{display:block;font-weight:400;line-height:1.1}.endturn small{display:block;font-size:15px;line-height:1.1}.endturn:disabled{opacity:1;background:#b9a7ae}.endturn.idle{background:#ff5550;animation:glowing .6s infinite alternate}
+.endturn{position:absolute;right:28px;top:264px;width:150px;height:66px;padding:0;font-size:23px;z-index:4;border-radius:24px 20px 26px 18px}.endturn.charge:not(:disabled){color:#fff;-webkit-text-stroke:6px #1c1418;paint-order:stroke fill}.endturn.charge b{font-size:31px}.endturn b{display:block;font-weight:400;line-height:1.1}.endturn small{display:block;font-size:15px;line-height:1.1}.endturn:disabled{opacity:1;background:#b9a7ae}.endturn.idle{background:#ff5550;animation:glowing .6s infinite alternate}
 
 .hand{position:absolute;inset:0;z-index:6;pointer-events:none}.hand>*{pointer-events:auto}
 .gap{position:absolute;width:104px;height:104px;transform:translate(-50%,-50%);border:5px dashed #fff;border-radius:50%;background:#ffffff33;opacity:0;pointer-events:none;z-index:2}.gap.on{opacity:1}
@@ -57,7 +57,7 @@
 .cube svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.cube svg.ic,.cube .ic{inset:11px;width:36px;height:36px}.paint{fill:var(--c)}.rub{fill:none;stroke:var(--r);stroke-width:6;stroke-linecap:round}.shine{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;opacity:.5}.pip{fill:none;stroke:var(--p,#fff6e6);stroke-linecap:round;stroke-linejoin:round}
 .cube .f0{transform:translateZ(29px)}.cube .f1{transform:rotateY(180deg) translateZ(29px)}.cube .f2{transform:rotateY(90deg) translateZ(29px)}.cube .f3{transform:rotateY(-90deg) translateZ(29px)}.cube .f4{transform:rotateX(90deg) translateZ(29px)}.cube .f5{transform:rotateX(-90deg) translateZ(29px)}
 .k0{--c:#d6428f;--r:#b52f76}.k1{--c:#d9a066;--r:#bd8145;--p:#3a2418}.k2{--c:#ffd23f;--r:#efae22;--p:#3a2418}.k3{--c:#9fdcf0;--r:#ff8fc0;--p:#3a2050}.k4{--c:#fffaf0;--r:#e6dccb}
-.choose .die:not(.k3):not(.k4){cursor:pointer;animation:dice-hop .45s infinite alternate}@keyframes dice-hop{to{translate:0 -10px 14px}}.choose .die:hover .paint{fill:#fff0a8}
+.choose .die:not(.k3):not(.k4){cursor:pointer;animation:dice-hop .45s infinite alternate}@keyframes dice-hop{to{translate:0 -10px 14px}}
 /* 하나 더 굴릴 주사위 고르기: 고를 수 있는 주사위에 금빛 테를 두르고 나머지는 어둡게 */
 .choose .die:not(.k3):not(.k4) .cube i{box-shadow:0 0 0 5px #ffd42e;border-radius:10px}.choose .die:not(.k3):not(.k4) .shade{background:#ffd42e;box-shadow:0 0 14px 12px #ffd42ecc}.choose :is(.k3,.k4) .cube i{filter:brightness(.45)}
 .dice-skip{position:absolute;left:50%;top:398px;translate:-50% 0;font-size:30px!important;padding:8px 30px!important;white-space:nowrap}.dice-skip[hidden]{display:none}

@@ -96,7 +96,7 @@ export const ITEMS: Record<ItemId, { name: string; tier: Tier; text: string }> =
 };
 /** 하수인을 골라서 쓰는 아이템: 적(foe) 또는 내 양(ally) */
 export const TARGET: Partial<Record<ItemId, 'foe' | 'ally'>> = { shears: 'foe', pepper: 'foe', parcel: 'foe', lunch: 'ally', lid: 'ally', coffee: 'ally' };
-/** 글 속의 [3]은 화면에서 점 셋이 찍힌 하얀 주사위로 그려진다(view/dom.ts의 rich). '눈'이라고 쓰지 않는다(응태) */
+/** 글 속의 [3]은 화면에서 점 셋이 찍힌 주사위로 그려진다. 앞에 고구마, 감자, 옥수수라고 쓰면 그 주사위 색, 아니면 하얀색(view/dom.ts의 rich). '눈'이라고 쓰지 않는다(응태) */
 export const RELICS: Record<RelicId, { name: string; tier: Tier; text: string }> = {
   spoon: { name: '큰 숟가락', tier: 0, text: '고구마 주사위가<br>1씩 커진다.<br>[1][2][3]→[2][3][4]' },
   sticks: { name: '나무젓가락', tier: 0, text: '감자 주사위가<br>1씩 커진다.<br>[1][2][3]→[2][3][4]' },

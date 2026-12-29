@@ -1,0 +1,29 @@
+/* 틀(70-skin.css) 말고 낱개 UI 그림을 쓰는 자리 */
+/* 말풍선 꼬리. 그림은 아래로 늘어진 꼬리이고, 위쪽 트인 데로 말풍선 테두리를 덮는다 */
+.line::before,.speech::before{border:0;width:34px;height:27px;background:url(ui/tail.png) center/100% 100% no-repeat}.line::after,.speech::after{display:none}
+.line::before{left:-27px;bottom:14px;rotate:90deg}.speech::before{background-image:url(ui/tail-white.png);right:-24px;top:12px;rotate:-90deg}
+#stage[data-scene=map] .line::before,#stage[data-scene="event e-shop"] .line::before{bottom:-23px;rotate:none}
+/* 단추 */
+.node{border-image:none}
+.btn{border-color:#0000}.btn:active:not(:disabled){transform:translateY(3px)}
+.endturn{border:0;border-image:none;background:url(ui/btn-turn.png) center/100% 100% no-repeat!important;width:164px;height:78px;top:256px;right:22px;padding-top:12px}.endturn:disabled{background-image:url(ui/btn-turn-off.png)!important}.endturn.idle:not(.charge){filter:hue-rotate(38deg) saturate(1.1)}.endturn.charge:not(:disabled){background-image:url(ui/btn-turn-red.png)!important}
+.stats span{padding:9px 24px}
+/* 자리와 표시 */
+.page{padding-left:30px}
+.gap{width:136px;height:78px;margin-top:22px;border:0;border-radius:0;background:url(ui/slot.png) center/100% 100% no-repeat}
+.homezone{border-color:#0000;color:#fff}.homezone.hot{background:none;filter:hue-rotate(-12deg) saturate(2.2)}
+.stat s{width:34px;height:15px}.treat::after{height:13px;bottom:0}
+.c-name{background-repeat:no-repeat!important;background-size:100% 100%!important}
+/* 노란 알림은 왼쪽 양털 위에 새 양이 앉는다 */
+.toast{padding:12px 30px 12px 20px}.toast .portrait{margin:-10px 0}
+.tier{border-color:#0000;padding:1px 11px}
+/* 불꽃 고리. 두 자세를 번갈아 보여 꼬물거린다 */
+.aura{height:0}.aura .ring{position:absolute;left:50%;bottom:-14px;width:calc(98% + var(--n,1)*3%);translate:-50% 0;transform-origin:50% 80%;animation:ring .56s steps(1) infinite}.aura .ring.in{width:calc(74% + var(--n,1)*3%);bottom:-6px;animation-delay:-.28s}@keyframes ring{50%{transform:scale(-1.02,1.07)}}
+.aura i{bottom:20px;width:22px;height:22px}.aura i img{display:block;width:100%;height:100%;object-fit:contain}
+.cube svg image{image-rendering:auto}.choose .die:not(.k3):not(.k4):hover .cube i svg{filter:brightness(1.18)}
+.meter .head image{transition:none}
+.unit.doomed::after,.s-e.unit.doomed::after{padding:9px 15px;border:0;border-radius:0;background:url(ui/tag.png) center/100% 100% no-repeat}
+.guide-ring{border-color:#0000}
+.talk-next{width:36px;height:32px;border:0;background:url(ui/tri.png) center/contain no-repeat}
+.u-shadow{border-radius:0;background:url(ui/shadow.png) center/100% 100% no-repeat;opacity:.42}
+.ground{width:100%;height:100%}[data-region=forest] .ground{filter:hue-rotate(24deg) saturate(.8) brightness(.94)}[data-region=snow] .ground{filter:saturate(.25) brightness(1.08) hue-rotate(150deg)}

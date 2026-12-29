@@ -64,7 +64,7 @@ export class DiceView {
   }
   /** 주사위 하나를 만든다 */
   private make(d: Rolled, spot: Spot): HTMLElement {
-    const b = el('div', `die k${d.id}`, `<span class="shade"></span><span class="cube">${d.faces.map((v, i) => `<i class="f${i}${i === d.face ? ' top' : ''}">${dieFace(v, d.id * 6 + i + 1, d.id === LAMB && v ? icon('recruit') : '')}</i>`).join('')}</span>`);
+    const b = el('div', `die k${d.id}`, `<span class="shade"></span><span class="cube">${d.faces.map((v, i) => `<i class="f${i}${i === d.face ? ' top' : ''}">${dieFace(v, d.id * 6 + i + 1, d.id, d.id === LAMB && v ? icon('recruit') : '')}</i>`).join('')}</span>`);
     b.dataset.kind = String(d.id); b.setAttribute('role', 'button'); b.setAttribute('aria-label', `${NAMES[d.id]} 주사위 ${d.value}`);
     b.querySelector<HTMLElement>('.cube')!.style.transform = DiceView.pose(d.face, spot); b.querySelector<HTMLElement>('.shade')!.style.transform = `translate3d(${spot.x + 4}px,${spot.y + 6}px,1px) rotateZ(${spot.angle}deg)`;
     const tag = el('small', '', d.id === LAMB ? (d.value ? '아기 양!' : '꽝') : `${d.id === RAINBOW ? '' : icon(`snack${d.id as SnackId}`)}+${d.value}`); tag.style.translate = `${spot.x}px ${spot.y + 46}px 72px`; b.append(tag);
