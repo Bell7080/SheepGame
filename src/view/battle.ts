@@ -70,7 +70,7 @@ export class BattleView {
   }
 
   async play(): Promise<void> {
-    const s = await this.st.swap('battle'), fin = new Promise<void>(r => (this.done = r)); this.st.hud(this.coach ? null : this.run);
+    const s = await this.st.swap('battle'), fin = new Promise<void>(r => (this.done = r)); this.st.hud(this.run, !!this.coach);
     for (const k of ['e', 'p'] as const) {
       const h = el('div', `leader s-${k}`), id = k === 'e' ? this.b.foe.id : 'boy';
       h.dataset.uid = String(LEADER[k]); h.append(face(id), el('div', 'l-hp', String(this.hp[k]))); h.style.left = HERO[k].x + 'px'; h.style.top = HERO[k].y + 'px';
@@ -189,7 +189,7 @@ export class BattleView {
     s.addEventListener('pointerover', e => { if (this.drag || e.pointerType === 'touch' && this.held) return; const x = of(e, '.unit,.hcard'); this.look(x ? Number(x.dataset.uid) : 0, x?.classList.contains('hcard')); });
     s.addEventListener('pointerleave', () => this.look(0));
   }
-  private drop(): void { this.mark(0); this.homeOff(); if (this.held?.k === 'unit') { this.els.get(this.held.uid)!.style.transition = ''; this.layout(); } this.held = null; this.drag = null; this.ghost.classList.remove('on'); this.glow(); }
+  private drop(): void { this.mark(0); this.homeOff(); if (this.held?.k === 'unit') { this.els.get(this.held.uid)!.style.transition = ''; this.layout(); } const item = this.held?.k === 'item'; this.held = null; this.drag = null; this.ghost.classList.remove('on'); this.glow(); if (item) this.coach?.back(); }
   /** 합쳐질 양을 표시한다 */
   private mark(uid: number): void { if (uid === this.onto) return; this.els.get(this.onto)?.classList.remove('join'); this.onto = uid; this.els.get(uid)?.classList.add('join'); if (uid) this.snd.ui('tick'); }
   /** 지금 가리키는 자리에 있는, id와 같은 내 양 */
@@ -254,11 +254,12 @@ export class BattleView {
   private useItem(slot: number): void {
     const id = this.run.items[slot]; if (this.busy || this.b.over || !id) return;
     if (this.held?.k === 'item' && this.held.slot === slot) return this.drop();
+    if (!this.may('item')) { this.snd.ui('no'); return; }
     const why = this.b.itemBlock(id); if (why) { this.drop(); this.snd.ui('no'); this.st.hint(why); return; }
-    if (TARGET[id]) { this.drop(); this.held = { k: 'item', id, slot }; this.snd.ui('tick'); this.glow(); this.st.hint(`<b>${ITEMS[id].name}</b> ${TARGET[id] === 'foe' ? '적 하수인을' : '내 양을'} 하나 고른다.`); return; }
+    if (TARGET[id]) { this.drop(); this.held = { k: 'item', id, slot }; this.snd.ui('tick'); this.glow(); this.st.hint(`<b>${ITEMS[id].name}</b> ${TARGET[id] === 'foe' ? '적 하수인을' : '내 양을'} 하나 고른다.`); this.coach?.did('item'); this.coach?.point(); return; }
     this.held = null; void this.spendItem(slot);
   }
-  private async spendItem(slot: number, target?: number): Promise<void> { const [id] = this.run.items.splice(slot, 1); this.st.hud(this.run); this.st.hint(''); await this.show(this.b.useItem(id, target)); }
+  private async spendItem(slot: number, target?: number): Promise<void> { const [id] = this.run.items.splice(slot, 1); this.coach?.did('target'); this.st.hud(this.run, !!this.coach); this.st.hint(''); await this.show(this.b.useItem(id, target)); }
   private async end(): Promise<void> { if (this.busy || !this.may('end')) return; this.coach?.did('end'); this.held = null; this.snd.ui('bell'); await this.show(this.b.end()); }
 
   // ───── 연출 ─────

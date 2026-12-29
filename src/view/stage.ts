@@ -65,8 +65,10 @@ export class Stage {
   /** 카드에 올리면 설명이 뜨게 한다. */
   explain(e: HTMLElement, c: Card | Unit): HTMLElement { e.dataset.tip = describe(c); return e; }
   region(i: number): void { if (this.root.dataset.region === REGIONS[i].tint) return; this.root.dataset.region = REGIONS[i].tint; this.field.style.backgroundImage = `url(${BACKDROPS[REGIONS[i].tint]})`; }
-  hud(run: Run | null): void {
+  /** lesson이면 튜토리얼이라 소모 아이템 칸만 보여 준다 */
+  hud(run: Run | null, lesson = false): void {
     this.bar.replaceChildren(); if (!run) { this.seen = { hay: 0, hp: 0, deck: 0 }; return; }
+    if (lesson) { const left = el('div', 'bar-l'); left.append(this.pack(run)); this.bar.append(left); return; }
     const life = el('span', 'life', `${icon('hp')}<b>${run.hp}</b><small>/${run.maxHp}</small>`); life.dataset.tip = tip('체력', '0이 되면 끝. 다음 전투까지 이어진다.'); life.classList.toggle('low', run.hp <= run.maxHp * 0.35);
     const dh = this.seen.deck ? run.hp - this.seen.hp : 0; if (dh) life.append(el('em', dh > 0 ? 'gain' : 'gain down', (dh > 0 ? '+' : '') + dh));
     const hay = el('span', 'hay', `${icon('hay')}<b>${run.hay}</b>`); hay.dataset.tip = tip('짚', '퀵 보따리상에게 쓰는 돈.');
