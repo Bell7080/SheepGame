@@ -4,7 +4,7 @@
 
 1. 이 폴더를 `Assets/UiArt`로 복사합니다. `Editor/UiSpriteImporter.cs`가 `ui.json`을 읽어 `Sprites`의 그림을 스프라이트로 바꾸고 9조각 테두리를 채웁니다. 테두리가 비어 있으면 `Sprites` 폴더를 Reimport 합니다.
 2. 늘리는 틀은 `Image Type`을 `Sliced`로, `Pixels Per Unit Multiplier`를 `1 / scale`로 둡니다(`scale`은 `ui.json`, Canvas 기준 1280×720).
-3. 글자는 그림에 없습니다. 위에 텍스트를 올립니다.
+3. 글자는 그림에 없습니다. 위에 텍스트를 올립니다. `btn-gold`와 `btn-cream`은 아래에 턱이 있으니 글자와 아이콘을 단추 전체가 아니라 **윗면의 가운데**에 둡니다: 위로 `scale × 18`px(예: 0.2면 3.6px). `btn-red`는 턱이 없어 가운데 그대로입니다.
 
 ## 늘려 쓰는 틀
 

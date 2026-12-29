@@ -6,7 +6,7 @@
 /* 단추 */
 .node{border-image:none}
 .btn{border-color:#0000}.btn:active:not(:disabled){transform:translateY(3px)}
-.endturn{border:0;border-image:none;background:url(ui/btn-turn.png) center/100% 100% no-repeat!important;width:164px;height:78px;top:256px;right:22px;padding-top:12px}.endturn:disabled{background-image:url(ui/btn-turn-off.png)!important}.endturn.idle:not(.charge){filter:hue-rotate(38deg) saturate(1.1)}.endturn.charge:not(:disabled){background-image:url(ui/btn-turn-red.png)!important}
+.endturn{border:0;border-image:none;background:url(ui/btn-turn.png) center/100% 100% no-repeat!important;width:164px;height:78px;top:256px;right:22px;padding-top:20px}.endturn:disabled{background-image:url(ui/btn-turn-off.png)!important}.endturn.idle:not(.charge){filter:hue-rotate(38deg) saturate(1.1)}.endturn.charge:not(:disabled){background-image:url(ui/btn-red.png)!important;padding-top:4px}
 .stats span{padding:9px 24px}
 /* 자리와 표시 */
 .page{padding-left:30px}
