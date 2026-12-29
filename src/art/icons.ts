@@ -109,7 +109,17 @@ const P: Record<string, string> = {
   hay: p('M4 22c0-7 2-9 5-11L5 3l4 2 3-3 3 3 4-2-4 8c3 2 5 4 5 11z', GOLD) + p('M8 11h8', 'none', 'stroke="#e8303a"') + p('M9 21l1-5M15 21l-1-5'),
   power: p('M3 21C2 10 8 3 21 2c-1 6-3 8-7 9 4 0 4 0 4 0-2 7-8 10-15 10z', EMBER),
   hp: p('M12 21C3 14 2 9 4 6c3-4 7-1 8 1 1-2 5-5 8-1 2 3 1 8-8 15z', RED),
+  /** 양 카드의 노란 별, 맞았을 때의 폭발 */
+  pow: p('M12 1.800c1.800 2.400 3 3 5.400 2.400 0 2.400 1.200 3.600 4.200 4.200-1.800 2.400-1.800 4.200 0 6.600-3 .6-4.200 1.800-4.200 4.800-2.400-.6-4.200 0-5.400 2.400-1.800-2.400-3.600-3-6-2.400 0-3-1.200-4.200-3.600-4.800 1.200-2.400 1.200-4.200-.6-6.600 3-.6 4.200-1.800 4.200-4.200 2.400.6 4.200 0 6-2.400z', '#ffc23d'),
+  dmg: p(spikes(8, 11.300, 6.200), RED) + p(spikes(6, 5, 2.600), '#fff', 'stroke="none"'),
   lantern: p('M8 8V5h8v3M12 1.500V5') + p('M7 8h10l2 13H5z', GOLD) + p('M12 11c2 2 2 3 2 4a2 2 0 0 1-4 0c0-1 0-2 2-4z', EMBER),
 };
-export type IconId = SigilId | NodeKind | ItemId | RelicId | 'snack' | `snack${0 | 1 | 2}` | 'food' | 'wool' | 'bell' | 'hay' | 'power' | 'hp' | 'lantern' | 'recruit';
+export type IconId = SigilId | NodeKind | ItemId | RelicId | 'snack' | `snack${0 | 1 | 2}` | 'food' | 'wool' | 'bell' | 'hay' | 'power' | 'hp' | 'pow' | 'dmg' | 'lantern' | 'recruit';
 export const icon = (id: IconId, cls = ''): string => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[id] ?? ''}</svg>`;
+
+/** 설명 글의 {pow+1}, {hp+2}, {dmg2}, {draw1}, {s0+1} 같은 표시를 아이콘과 수치로 바꾼다. 수치가 없으면 아이콘만 */
+const MARK: Record<string, { id: IconId; word: string; say?: (n: string) => string }> = {
+  pow: { id: 'pow', word: '힘' }, hp: { id: 'hp', word: '체력' }, dmg: { id: 'dmg', word: '피해', say: n => `피해 ${n}` }, draw: { id: 'recruit', word: '뽑기', say: n => `${n === '1' ? '한' : '두'} 마리 뽑기` },
+  s0: { id: 'snack0', word: '고구마' }, s1: { id: 'snack1', word: '감자' }, s2: { id: 'snack2', word: '옥수수' },
+};
+export const rich = (s: string): string => s.replace(/\{(pow|hp|dmg|draw|s\d)([+-]?\d*)\}/g, (_, k: string, n: string) => { const m = MARK[k]; return `<span class="k k-${k}"><span class="sr">${m.say ? '' : m.word}</span>${icon(m.id)}${n ? `<b>${m.say ? m.say(n) : n.replace('-', '−')}</b>` : ''}</span>`; });

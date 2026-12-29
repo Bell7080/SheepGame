@@ -6,7 +6,7 @@ import { CARDS } from '../sim/cards';
 import { UNLOCKS } from '../sim/unlock';
 import { button, el } from './dom';
 import { pick, review, DONE, LOSE, REDO } from './lines';
-import { notebook, openCount } from './notebook';
+import { dex } from './dex';
 import type { Stage } from './stage';
 
 /** trip: 몇 번째 배달인지. 한 번 꺾였다면 바로 다시 나설 수 있게 말을 바꾼다. 튜토리얼을 고르면 'lesson' */
@@ -14,7 +14,7 @@ export async function title(st: Stage, trip = 1, known: ReadonlySet<string> = ne
   const s = await st.swap('title'); st.region(0); st.mood('calm'); st.hud(null); st.say('');
   return new Promise(done => {
     const yard = el('div', 'yard'); yard.style.backgroundImage = `url(${BACKDROPS.title})`;
-    const row = el('div', 'menu'); row.append(button(trip > 1 ? `${trip}번째 배달 나가기` : '배달 나가기', 'start', () => done('go')), button('튜토리얼', '', () => done('lesson')), button(`양 수첩 ${openCount(known)}`, '', () => notebook(st, known)));
+    const row = el('div', 'menu'); row.append(button(trip > 1 ? `${trip}번째 배달 나가기` : '배달 나가기', 'start', () => done('go')), button('튜토리얼', '', () => done('lesson')), button('도감', '', () => dex(st, known)));
     const logo = el('div', 'logo', `<h1 class="sr">중꺾양</h1><p>${trip > 1 ? pick(REDO) : '중요한 건 꺾이지 않는 양 배달'}</p>`); logo.prepend(piece('q_logo', 640)); s.append(yard, logo, row);
   });
 }

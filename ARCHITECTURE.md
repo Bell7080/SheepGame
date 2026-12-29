@@ -64,6 +64,7 @@ node tools/autoplay.mjs 1 0.1  # 실제 화면을 눌러 보는 점검(puppeteer
 | `src/sim/run.ts` | 모험 한 판: 양 떼, 짚, 체력, 이벤트 규칙 |
 | `src/view/battle.ts` | 탑뷰 전투판. `Ev`를 차례로 연출하고 `sync()`로 규칙 상태와 맞춘다. 좌표는 파일 위쪽 `ROW`, `HERO` |
 | `src/view/card.ts` | `unitEl`(판 위 낙서), `handEl`(손패 원화), `cardEl`(영입·양 떼 보기), `peekEl`(크게 보기) |
+| `src/view/dex.ts` | 시작 화면의 도감: 양, 들짐승, 특기, 강화, 유물, 소모 아이템. 글은 모두 `cards.ts`의 `note`, `text`, `more`에서 온다. 설명 글의 `{pow+1}`, `{hp+2}`, `{dmg2}`, `{draw1}`, `{s0+1}`은 `art/icons.ts`의 `rich`가 아이콘과 수치로 바꾸고, 특기가 힘을 내는 때는 `SIGILS`의 `when`이 색 딱지로 나온다 |
 | `src/view/reward.ts` | 이긴 뒤 보상 창 |
 | `src/view/` 나머지 | `stage`(배차 담당 양, 표시줄), `map`, `events`, `scenes`, `title`, `guide`(튜토리얼의 아기 양. 지금 배우는 일만 할 수 있게 막는다. 전투 화면 클래스 이름에 기댄다), `lines`(대사) |
 | `src/art/` | `portrait(id)` 낙서, `artwork(id)` 원화, `face(id)` 리더, `piece(name, w)`, `icon(id)`, `board(region)` 전투판 배경 |

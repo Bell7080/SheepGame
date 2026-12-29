@@ -1,4 +1,5 @@
 // 화면 공용 도구.
+import { rich } from '../art/icons';
 export const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', html = ''): HTMLElementTagNameMap[K] => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
 /** 점검할 때 0으로 두면 연출을 건너뛴다. */
 export const clock = { speed: 1 };
@@ -71,4 +72,4 @@ export class Fx {
 }
 
 /** 설명 상자의 글: 큰 이름과 짧은 한 줄. tag는 이름 옆의 작은 표식 */
-export const tip = (name: string, text = '', tag = ''): string => `<b>${name}</b>${tag}${text ? `<p>${text}</p>` : ''}`;
+export const tip = (name: string, text = '', tag = ''): string => `<b>${name}</b>${tag}${text ? `<p>${rich(text)}</p>` : ''}`;
