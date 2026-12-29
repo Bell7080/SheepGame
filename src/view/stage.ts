@@ -7,7 +7,7 @@ import { BACKDROPS } from '../art/backdrops';
 import { icon } from '../art/icons';
 import { piece } from '../art/portraits';
 import { ANY, knowDice, anim, button, clock, el, tip, rich } from './dom';
-import { cardEl, describe, fitPeek, itemTag, peekEl, relicTag } from './card';
+import { cardEl, describe, fitPeek, itemTag, peekEl, relicTag, tierTag } from './card';
 import { typeOut, type Say, type Typing } from './talk';
 import { toneLayers } from './tone';
 import { scenery, type Sky } from './scenery';
@@ -141,13 +141,31 @@ region(i: number): void { const t = REGIONS[i].tint; this.root.dataset.region = 
     if (CARDS[id].kind !== 'sheep') e.querySelector('.c-cost')?.remove(); // 아이템으로만 나오는 하수인은 값이 없다
     o.append(e); o.addEventListener('click', close); addEventListener('keydown', key); this.root.append(o); fitPeek(e); void anim(e, [{ transform: 'scale(.9)' }, { transform: 'scale(1.7)' }, { transform: 'scale(1.6)' }], 240);
   }
-  /** 울타리 안에 모인 양 떼 */
+  /** 지금 장면의 배경을 창 뒤에 깐다. 어둡게 하는 것은 창의 스타일이 맡는다 */
+  backdrop(o: HTMLElement): void { if (this.now) o.prepend(scenery(this.now)); else o.style.backgroundImage = this.field.style.backgroundImage; }
+  /** 울타리 안에 모인 양 떼. 왼쪽 판에서 정렬하고 등급으로 거른다 */
   deckView(deck: readonly Card[], name = '내 양'): void {
-    const o = el('div', 'overlay pen'), g = herd(deck.length, 1140, 510, 1.1, [196, 214]), close = () => { o.remove(); removeEventListener('keydown', key); }, key = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
-    for (const c of deck) g.append(this.explain(cardEl(c), c));
-    if (this.now) o.append(scenery(this.now)); else o.style.backgroundImage = this.field.style.backgroundImage;
+    const o = el('div', 'overlay pen'), g = herd(deck.length, 990, 500, 0.92, [204, 226]), close = () => { o.remove(); removeEventListener('keydown', key); }, key = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
+    const all = deck.map((c, i) => ({ i, tier: CARDS[c.id].tier ?? 0, power: c.power, hp: c.hp, e: this.explain(cardEl(c), c) }));
     const rail = (cls: string) => { const r = el('div', 'rail ' + cls); for (let i = 0; i < 10; i++) r.append(piece('p_fence', 150)); return r; };
-    o.append(el('h2', '', `${name} ${deck.length}마리`), rail('back'), g, rail('front'), button('닫기', 'shut', close)); addEventListener('keydown', key); this.root.append(o);
+    const side = el('div', 'sift'); let by: 'i' | 'tier' | 'power' | 'hp' = 'i', back = false, only = -1;
+    /** 고른 정렬과 등급대로 다시 놓는다. 같은 값이면 얻은 순서 */
+    const lay = (): void => {
+      const list = all.filter(x => only < 0 || x.tier === only).sort((a, b) => (by === 'i' ? a.i - b.i : b[by] - a[by]) * (back ? -1 : 1) || a.i - b.i);
+      g.replaceChildren(...list.map(x => x.e));
+      side.querySelectorAll<HTMLElement>('button').forEach(b => { const on = b.dataset.by ? b.dataset.by === by : Number(b.dataset.only) === only; b.classList.toggle('on', on); b.classList.toggle('back', on && back); b.setAttribute('aria-pressed', String(on)); });
+    };
+    side.append(el('h3', '', '정렬'));
+    for (const [k, label] of [['i', '획득 순'], ['tier', '등급'], ['power', `${icon('power')}공격력`], ['hp', `${icon('hp')}체력`]] as const) {
+      // 고른 것을 또 누르면 거꾸로
+      const b = button(label, 'sift-b', () => { back = by === k && !back; by = k; lay(); }); b.dataset.by = k; side.append(b);
+    }
+    side.append(el('h3', '', '필터'));
+    for (const t of [-1, 0, 1, 2]) {
+      const n = all.filter(x => t < 0 || x.tier === t).length, b = button(`${t < 0 ? '전체' : tierTag(t as 0 | 1 | 2)}<b>${n}</b>`, 'sift-b', () => { only = only === t ? -1 : t; lay(); }); b.dataset.only = String(t); b.disabled = !n; side.append(b);
+    }
+    lay(); this.backdrop(o);
+    o.append(el('h2', '', `${name} ${deck.length}마리`), rail('back'), side, g, rail('front'), button('닫기', 'shut', close)); addEventListener('keydown', key); this.root.append(o);
   }
   /** 지역에 들어설 때 뜨는 장 제목. 누르면 바로 넘어간다. */
   async chapter(small: string, big: string): Promise<void> {

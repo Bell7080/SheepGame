@@ -1,5 +1,6 @@
 [
  [".btn", "btn-gold", 0.25, 2], [".btn.small,.btn.big", "btn-cream", 0.23, 2], [".guide .btn.small,.snd-p button", "btn-gold", 0.2, 2],
+ [".sift", "note", 0.28, 4], [".btn.sift-b", "btn-cream", 0.2, 1], [".btn.sift-b.on", "btn-gold", 0.2, 1],
  [".btn.shut", "btn-turn-red", 0.28, 2], [".snd-p [data-do=home]", "btn-turn-red", 0.2, 2],
  [".more", "btn-gold", 0.3, 3], [".g-p", "tray", 0.3, 3],
  [".line", "bubble", 0.24, 2], [".speech", "bubble-wool", 0.22, 6], [".guide", "bubble-wool", 0.24, 6], [".intent", "bubble", 0.2, 3],
