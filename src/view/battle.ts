@@ -25,7 +25,9 @@ import { hop, talkBox, typeOut, type Say, type Typing } from './talk';
 interface Pt { x: number; y: number }
 /** 무대(1280×720) 좌표. 줄은 하수인 한가운데 y */
 const ROW: Record<Side, number> = { e: 218, p: 372 }, HERO: Record<Side, Pt> = { e: { x: 640, y: 82 }, p: { x: 640, y: 498 } }, GAP = 150;
-const HAND_Y = 644, GATE: Pt = { x: 1184, y: 630 };
+const HAND_Y = 644, GATE: Pt = { x: 1214, y: 658 };
+/** 손패는 하단에 나란히 선다(응태). 카드 한 장의 너비(칼과 심장까지)와 사이, 주사위 판과 문 사이의 빈자리. 다 못 들어가면 겹치지 않고 함께 작아진다 */
+const HAND = { w: 130, gap: 12, left: 260, right: 1150 };
 /** 리더마다 한 글자를 말하는 시간. 적지 않으면 52 */
 const PACE: Record<string, number> = { rookie: 68, weasel: 66, cat: 108, king: 100, crow: 76, fox: 94, bear: 104, manager: 90, snake: 90 };
 /** 싸우는 중의 한마디 사이에 두는 시간, 내 차례에 이만큼 가만히 있으면 말을 건다 */
@@ -120,8 +122,8 @@ export class BattleView {
   // ───── 그리기 ─────
   private layout(): void {
     for (const s of ['p', 'e'] as const) this.rows[s].forEach((u, i) => { const e = this.els.get(u.uid); if (!e) return; e.style.left = this.xOf(s, i) + 'px'; e.style.top = ROW[s] + 'px'; refreshUnit(e, u, this.power(u)); });
-    const n = this.cards.length + this.coming, step = Math.min(108, 700 / Math.max(1, n));
-    this.cards.forEach((c, i) => { let e = this.faces.get(c.uid); if (!e) { e = handEl(c); this.faces.set(c.uid, e); this.hand.append(e); } const o = i - (n - 1) / 2; e.style.left = 640 + o * step + 'px'; e.style.top = HAND_Y + Math.abs(o) * 3 + 'px'; e.style.setProperty('--r', o * 1.6 + 'deg'); e.style.zIndex = String(i + 1); });
+    const n = this.cards.length + this.coming, all = n * (HAND.w + HAND.gap) - HAND.gap, k = Math.min(1, (HAND.right - HAND.left) / Math.max(1, all)), step = (HAND.w + HAND.gap) * k, mid = Math.max(640, HAND.left + (all * k) / 2);
+    this.cards.forEach((c, i) => { let e = this.faces.get(c.uid); if (!e) { e = handEl(c); this.faces.set(c.uid, e); this.hand.append(e); } e.style.left = mid + (i - (n - 1) / 2) * step + 'px'; e.style.top = HAND_Y + 'px'; e.style.setProperty('--k', k.toFixed(3)); e.style.zIndex = String(i + 1); });
   }
   private snacks(now: Snacks): void {
     this.pocket.innerHTML = now.map((n, i) => `<i class="${n ? '' : 'used'}">${icon(`snack${i as 0 | 1 | 2}`)}<b>${n}</b></i>`).join('');
@@ -350,9 +352,9 @@ export class BattleView {
   }
   /** 열린 문에서 양이 뛰어올라 to에 내려앉는다. 손패로 오는 양과 바로 소환되는 아기 양이 같은 길로 온다(응태) */
   private async vault(body: HTMLElement, to: Pt): Promise<void> {
-    const dx = GATE.x - to.x, dy = GATE.y + 14 - to.y, m = el('div', 'leaper'), at = (tx: number, ty: number, more: string): string => `translate(calc(-50% + ${tx}px),calc(-50% + ${ty}px)) ${more}`;
+    const dx = GATE.x - to.x, dy = GATE.y + 9 - to.y, m = el('div', 'leaper'), at = (tx: number, ty: number, more: string): string => `translate(calc(-50% + ${tx}px),calc(-50% + ${ty}px)) ${more}`;
     m.append(body); m.style.left = to.x + 'px'; m.style.top = to.y + 'px'; this.st.scene.append(m); this.gate.bump(); this.snd.ui('tick');
-    if (clock.speed) this.fx.puff(GATE.x - 10, GATE.y + 52, 7, '#fff3e2', { flat: 0.4, up: 14, r: 10 });
+    if (clock.speed) this.fx.puff(GATE.x - 6, GATE.y + 34, 7, '#fff3e2', { flat: 0.4, up: 14, r: 10 });
     await anim(m, [{ transform: at(dx, dy, 'scale(.4)'), easing: 'ease-out' }, { transform: at(dx - 14, dy + 12, 'scale(1.15,.82)'), offset: 0.24, easing: 'ease-out' }, { transform: at(dx * 0.5, Math.min(dy, 0) - 118, 'scale(.96,1.08) rotate(-13deg)'), offset: 0.62, easing: 'ease-in' }, { transform: at(0, 0, 'scale(1.05,.95) rotate(4deg)') }], 470, { easing: 'linear' });
     m.remove();
   }
@@ -390,7 +392,7 @@ export class BattleView {
         this.count.p++; this.cards.push(e.card); this.layout(); const land = this.leap(e.card), more = this.coming; this.coming = 0; await (more ? wait(330) : land.then(() => { void this.gate.close(); })); break;
       }
       case 'burn': if (e.side === 'p') { this.st.hint(`손패가 가득 차서 ${CARDS[e.card.id].name}이 돌아갔다.`); await wait(300); } break;
-      case 'recycle': if (e.side === 'p') { await this.gate.open(); this.gate.bump(); this.num({ x: GATE.x - 30, y: GATE.y - 96 }, '돌아왔다!', 'good'); await wait(260); } break;
+      case 'recycle': if (e.side === 'p') { await this.gate.open(); this.gate.bump(); this.num({ x: GATE.x - 30, y: GATE.y - 66 }, '돌아왔다!', 'good'); await wait(260); } break;
       case 'play': case 'summon': {
         const u: Unit = { ...e.unit, sigils: [...e.unit.sigils] }; let from: Pt = { x: this.pos(LEADER[e.side]).x, y: HERO[e.side].y };
         const foe = e.side === 'e' && (e.t === 'play' || this.waves > 0), low = CARDS[u.id].cost;
