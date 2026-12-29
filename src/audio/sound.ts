@@ -31,6 +31,10 @@ export class Sound {
   foe = 'fox';
   mix: Mix = { music: 0.6, sfx: 0.8, mute: false };
 
+  /** 컷씬 영상이 나오는 동안 게임 소리를 모두 재운다 */
+  private asleep = false;
+  away(on: boolean): void { this.asleep = on; this.level(on ? 0.08 : 0.4); }
+
   constructor() {
     try { const o = JSON.parse(localStorage.getItem(SAVE) ?? '{}') as Partial<Mix>; for (const k of ['music', 'sfx'] as const) if (typeof o[k] === 'number') this.mix[k] = Math.min(1, Math.max(0, o[k])); this.mix.mute = o.mute === true; } catch { /* 저장을 막은 브라우저 */ }
   }
@@ -51,7 +55,7 @@ export class Sound {
   private level(sec: number): void {
     const s = this.s; if (!s) return;
     const set = (g: GainNode, v: number) => { if (sec) g.gain.setTargetAtTime(v, s.now, sec); else g.gain.value = v; };
-    set(s.music, 1.5 * this.mix.music ** 1.6); set(s.sfx, 1.2 * this.mix.sfx ** 1.6); set(s.mute, this.mix.mute ? 0 : 1);
+    set(s.music, 1.5 * this.mix.music ** 1.6); set(s.sfx, 1.2 * this.mix.sfx ** 1.6); set(s.mute, this.mix.mute || this.asleep ? 0 : 1);
   }
 
   // ───── 배경음 ─────
