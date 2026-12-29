@@ -1,5 +1,6 @@
 // 화면 공용 도구.
 import { PAINTED, icon, type IconId } from '../art/icons';
+import { HIT_TIME, drawHit, hitBit, warmHit } from '../rig/hit.js';
 export const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', html = ''): HTMLElementTagNameMap[K] => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
 /** 점검할 때 0으로 두면 연출을 건너뛴다. */
 export const clock = { speed: 1 };
@@ -22,7 +23,7 @@ export class Fx {
   readonly el = el('canvas', 'fx');
   private readonly g: CanvasRenderingContext2D;
   private bits: Bit[] = []; private last = 0;
-  constructor() { this.el.width = 1280; this.el.height = 720; this.g = this.el.getContext('2d')!; }
+  constructor() { warmHit(); this.el.width = 1280; this.el.height = 720; this.g = this.el.getContext('2d')!; }
   private add(b: Partial<Bit> & Pick<Bit, 'k' | 'x' | 'y' | 'r' | 'max' | 'col'>): void {
     if (!clock.speed) return;
     if (!this.bits.length) { this.last = performance.now(); requestAnimationFrame(this.step); }
@@ -40,17 +41,12 @@ export class Fx {
     if (calm()) n = Math.min(n, 3);
     for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = speed * (0.4 + Math.random() * 0.8); this.add({ k: 'star', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 90, g: 620, r: 9 + Math.random() * 8, max: 0.5 + Math.random() * 0.35, a, va: 6 - Math.random() * 12, col }); }
   }
-  /** 맞는 순간의 뾰족한 폭발 */
-  boom(x: number, y: number, r: number, col = '#fff3e2'): void { this.add({ k: 'boom', x, y, r, max: 0.28, a: Math.random() * 6, col }); }
+  /** 맞는 순간의 폭발. r은 뾰족한 끝까지의 반지름 */
+  boom(x: number, y: number, r: number): void { this.add({ k: 'boom', x, y, r, max: HIT_TIME, a: Math.random() * 0.8 - 0.4, col: '' }); }
   /** 달린 자리에 남는 만화 속도선. from에서 to 쪽으로 */
   streak(from: { x: number; y: number }, to: { x: number; y: number }, n: number): void {
     if (calm()) return; const a = Math.atan2(to.y - from.y, to.x - from.x), d = Math.hypot(to.x - from.x, to.y - from.y);
     for (let i = 0; i < n; i++) { const s = (i - (n - 1) / 2) * 26, k = Math.random() * 0.22 - 0.06; this.add({ k: 'line', x: from.x + Math.cos(a) * d * k - Math.sin(a) * s, y: from.y + Math.sin(a) * d * k + Math.cos(a) * s, vx: Math.cos(a) * 160, vy: Math.sin(a) * 160, r: 26 + Math.random() * 26, max: 0.24 + Math.random() * 0.1, a, col: '#fff' }); }
-  }
-  /** 부딪힌 자리에서 사방으로 뻗는 짧은 선 */
-  clash(x: number, y: number, r: number, n: number): void {
-    if (calm()) return; const o = Math.random();
-    for (let i = 0; i < n; i++) { const a = ((i + o) / n) * 6.283; this.add({ k: 'line', x: x + Math.cos(a) * r, y: y + Math.sin(a) * r, vx: Math.cos(a) * 260, vy: Math.sin(a) * 260, r: 11 + (i % 2) * 8, max: 0.26, a, col: '#ffe45c' }); }
   }
   /** 들짐승의 발톱 자국 세 줄 */
   slash(x: number, y: number, r: number): void { this.add({ k: 'slash', x, y, r, max: 0.3, a: -0.5 + Math.random() * 0.3, col: '#fff3e2' }); }
@@ -58,14 +54,13 @@ export class Fx {
     const g = this.g, dt = Math.max(0, Math.min(0.05, (now - this.last) / 1000)) * (clock.speed || 1); this.last = now; g.clearRect(0, 0, 1280, 720);
     this.bits = this.bits.filter(b => (b.t += dt) < b.max);
     for (const b of this.bits) {
-      const k = b.t / b.max; b.vy += b.g * dt; b.vx *= 1 - 2.4 * dt; b.vy *= 1 - 1.2 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.a += b.va * dt;
+      const k = b.t / b.max; if (b.k === 'boom') { drawHit(g, b.x, b.y, b.r, k, b.a, b.a > 0); continue; }
+      if (b.k === 'star') { hitBit(g, 'star', b.x, b.y, b.r * 1.25 * (1 - k * k), Math.round(b.a * 5) / 5); continue; } b.vy += b.g * dt; b.vx *= 1 - 2.4 * dt; b.vy *= 1 - 1.2 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.a += b.va * dt;
       g.save(); g.translate(b.x, b.y); g.rotate(b.k === 'line' ? b.a : Math.round(b.a * 5) / 5); g.fillStyle = b.col; g.strokeStyle = INK; g.lineWidth = 3.5; g.lineJoin = 'round'; g.beginPath();
       if (b.k === 'puff') { const r = b.r * (k < 0.25 ? 0.6 + k * 1.6 : (1 - k) * 1.33); for (let i = 0; i < 5; i++) { const q = i * 1.2566; g.arc(Math.cos(q) * r * 0.62, Math.sin(q) * r * 0.62, r * 0.52, q - 1.05, q + 1.05); } g.closePath(); }
-      else if (b.k === 'star') { const r = b.r * (1 - k * k); for (let i = 0; i < 10; i++) { const q = i % 2 ? r * 0.48 : r; g.lineTo(Math.cos(i * 0.6283) * q, Math.sin(i * 0.6283) * q); } g.closePath(); }
       else if (b.k === 'line') { const l = b.r * (1 - k * 0.7), w = 5 * (1 - k); g.moveTo(-l, 0); g.quadraticCurveTo(0, -w, l, 0); g.quadraticCurveTo(0, w, -l, 0); }
-      else if (b.k === 'boom') { const r = b.r * (0.55 + 0.6 * Math.sqrt(k)); g.globalAlpha = k > 0.6 ? (1 - k) * 2.5 : 1; g.lineWidth = 5; for (let i = 0; i < 18; i++) { const q = i % 2 ? r * 0.58 : r * (i % 4 ? 0.84 : 1.1); g.lineTo(Math.cos(i * 0.349) * q, Math.sin(i * 0.349) * q); } g.closePath(); }
       else { const l = Math.min(1, k * 3.2), w = 11 * (1 - k); g.lineWidth = 4; for (const s of [-1, 0, 1]) { const x = s * b.r * 0.42, a = -b.r * (s ? 0.8 : 1), z = a + 2 * -a * l; g.moveTo(x, a); g.quadraticCurveTo(x + w + 7, (a + z) / 2, x, z); g.quadraticCurveTo(x + 7 - w, (a + z) / 2, x, a); } }
-      g.stroke(); g.fill(); if (b.k === 'boom') { g.scale(0.55, 0.55); g.fillStyle = '#fff'; g.fill(); } g.restore();
+      g.stroke(); g.fill(); g.restore();
     }
     if (this.bits.length && this.el.isConnected) requestAnimationFrame(this.step); else { this.bits = []; g.clearRect(0, 0, 1280, 720); }
   };

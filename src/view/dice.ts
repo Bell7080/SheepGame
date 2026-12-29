@@ -64,9 +64,17 @@ export class DiceView {
     const m = new DOMMatrix(turn), z = HALF * (Math.abs(m.m13) + Math.abs(m.m23) + Math.abs(m.m33));
     return `translate3d(${s.x.toFixed(1)}px,${s.y.toFixed(1)}px,${(z + lift).toFixed(1)}px) ${turn}`;
   }
+  /** 멈춘 주사위의 바깥 윤곽. 눈에서 여덟 꼭짓점을 지나는 선이 판에 닿는 자리를 이어, 어느 쪽으로 누웠든 같은 굵기의 테가 된다(응태). 눈의 자리는 .dice-scene의 perspective와 .board의 기울기에서 온다 */
+  private static outline(face: number, s: Spot): string {
+    const m = new DOMMatrix(DiceView.pose(face, s)), tilt = 20 * Math.PI / 180, ey = (0.38 - 0.5) * 377, ez = 1150, E = { x: 0, y: ey * Math.cos(tilt) + ez * Math.sin(tilt), z: ez * Math.cos(tilt) - ey * Math.sin(tilt) }, pts: [number, number][] = [];
+    for (const x of [-HALF, HALF]) for (const y of [-HALF, HALF]) for (const z of [-HALF, HALF]) { const p = m.transformPoint(new DOMPoint(x, y, z)), t = (1 - E.z) / (p.z - E.z); pts.push([E.x + t * (p.x - E.x), E.y + t * (p.y - E.y)]); }
+    pts.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const half = (list: [number, number][]): [number, number][] => { const h: [number, number][] = []; for (const p of list) { while (h.length > 1) { const [a, b] = h.slice(-2); if ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]) > 0) break; h.pop(); } h.push(p); } h.pop(); return h; };
+    return 'M' + [...half(pts), ...half([...pts].reverse())].map(p => p.map(n => n.toFixed(1)).join(' ')).join('L') + 'Z';
+  }
   /** 주사위 하나를 만든다 */
   private make(d: Rolled, spot: Spot): HTMLElement {
-    const b = el('div', `die k${d.id}`, `<span class="shade"></span><span class="cube">${d.faces.map((v, i) => `<i class="f${i}${i === d.face ? ' top' : ''}">${dieFace(v, d.id * 6 + i + 1, d.id, d.id === LAMB && v ? icon('recruit') : '')}</i>`).join('')}</span>`);
+    const b = el('div', `die k${d.id}`, `<span class="shade"></span><svg class="ring"><path d="${DiceView.outline(d.face, spot)}"/></svg><span class="cube">${d.faces.map((v, i) => `<i class="f${i}${i === d.face ? ' top' : ''}">${dieFace(v, d.id * 6 + i + 1, d.id, d.id === LAMB && v ? icon('recruit') : '')}</i>`).join('')}</span>`);
     b.dataset.kind = String(d.id); b.setAttribute('role', 'button'); b.setAttribute('aria-label', `${NAMES[d.id]} 주사위 ${d.value}`);
     b.querySelector<HTMLElement>('.cube')!.style.transform = DiceView.pose(d.face, spot); b.querySelector<HTMLElement>('.shade')!.style.transform = `translate3d(${spot.x + 4}px,${spot.y + 6}px,1px) rotateZ(${spot.angle}deg)`;
     const tag = el('small', '', d.id === LAMB ? (d.value ? '아기 양!' : '꽝') : `${d.id === RAINBOW ? '' : icon(`snack${d.id as SnackId}`)}+${d.value}`); tag.style.translate = `${spot.x}px ${spot.y + 46}px 72px`; b.append(tag);
