@@ -1,11 +1,12 @@
 // 살아 움직이는 그림. portraits.ts가 만든 정지 그림(아틀라스 조각) 위에, 준비되는 대로 관절 그림을 같은 자리에 겹쳐 그린다.
-// 관절 그림은 rig/ 폴더에서 필요할 때 받는다. 못 받거나 WebGL이 없으면 정지 그림이 그대로 남는다.
-// 그래픽 메모리를 아끼려고 그림은 줄여서 올리고(SHRINK), 초당 서른 번까지만 그린다. 그래픽이 끊기면 정지 그림으로 돌아갔다가 다시 시도한다.
+// 관절 그림은 rig/ 폴더에서 필요할 때 받는다. 못 받으면 정지 그림이 그대로 남는다.
+// 그래픽 메모리를 아끼려고 그림은 줄여서 올리고(SHRINK), 초당 서른 번까지만 그린다. 그래픽이 끊기거나 가속이 없으면 soft.ts가 가속 없이 그린다.
 // WebGL 캔버스 한 장에 모두 모아 그린 뒤 각 캔버스로 옮긴다(캔버스마다 WebGL을 두면 브라우저가 개수를 막는다).
 import { calm, clock } from '../view/dom';
 import { rigOf } from './defs.js';
 import { Rig, clamp, type Meta } from './engine.js';
 import { drawFx } from './fx.js';
+import { Soft } from './soft';
 
 interface Book { fit: Record<string, [key: string, s: number, x: number, y: number]>; meta: Record<string, Meta> }
 /** 아틀라스 조각이 캔버스에 놓인 자리: 배율과 왼쪽 위 */
@@ -25,7 +26,7 @@ const picture = (key: string): Promise<ImageBitmap | null> => {
 export interface Puppet { rig: Rig; img: ImageBitmap; meta: Meta; fit: Spot }
 /** 아틀라스 이름(c_, g_, l_)의 관절 그림을 새로 하나 세운다. 없으면 null */
 export async function puppet(id: string): Promise<Puppet | null> {
-  if (!pen()) return null; const b = await open(), f = b?.fit[id]; if (!b || !f) return null; const img = await picture(f[0]); if (!img) return null;
+  pen(); const b = await open(), f = b?.fit[id]; if (!b || !f) return null; const img = await picture(f[0]); if (!img) return null;
   const meta = b.meta[f[0]], def = rigOf(f[0], meta); let mold = molds.get(f[0]); if (!mold) { mold = new Rig(def, meta); molds.set(f[0], mold); }
   const rig = new Rig(def, meta, mold); rig.planted = id[0] !== 'c'; return { rig, img, meta, fit: { s: f[1], x: f[2], y: f[3] } };
 }
@@ -54,6 +55,7 @@ class Pen {
     g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR); g.texParameterf(g.TEXTURE_2D, g.TEXTURE_MAX_LOD, 1); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE);
     this.tex.set(img, { t, used: now }); return t;
   }
+  zoom(_w: number, _h: number): number { return 1; }
   /** 그리는 도중에 끊겼으면 빈 그림을 옮기지 않게 확인한다 */
   get lost(): boolean { return this.dead || this.g.isContextLost(); }
   clear(): void { const g = this.g; g.viewport(0, 0, SIDE, TALL); g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT); }
@@ -65,16 +67,17 @@ class Pen {
     g.bufferData(g.ARRAY_BUFFER, v, g.DYNAMIC_DRAW); g.bufferData(g.ELEMENT_ARRAY_BUFFER, ix, g.DYNAMIC_DRAW); g.drawElements(g.TRIANGLES, ni, g.UNSIGNED_SHORT, 0);
   }
 }
-let thePen: Pen | null | undefined, losses = 0, again = 0;
-function pen(): Pen | null {
-  // 끊기면 잠시 쉬었다가 다시 만든다. 세 번째부터는 정지 그림으로 둔다
-  if (thePen?.lost) { thePen = null; again = ++losses < 3 ? performance.now() + 2500 * losses : Infinity; pics.clear(); for (const l of all) { l.rig = l.img = null; l.asked = false; l.box.classList.remove('alive'); } }
-  if (thePen === null && again && performance.now() > again) { thePen = undefined; again = 0; } if (thePen !== undefined) return thePen;
-  const cv = document.createElement('canvas'); cv.width = SIDE; cv.height = TALL; const g = cv.getContext('webgl2', { premultipliedAlpha: true, antialias: false, alpha: true }); return (thePen = g ? new Pen(g, cv) : null);
+let thePen: Pen | Soft | null = null;
+/** 이 탭에서 그래픽이 끊긴 적이 있으면 새로고침해도 가속 없이 그린다. 다시 끊기는 것을 막는다 */
+const SOFT = 'sheep-night.soft', wasSoft = (): boolean => { try { return !!sessionStorage.getItem(SOFT); } catch { return false; } };
+function pen(): Pen | Soft {
+  if (thePen?.lost) { try { sessionStorage.setItem(SOFT, '1'); } catch { /* 저장을 막은 브라우저 */ } thePen = null; pics.clear(); for (const l of all) { l.rig = l.img = null; l.asked = false; l.box.classList.remove('alive'); } }
+  if (thePen) return thePen; let g: WebGL2RenderingContext | null = null; const cv = document.createElement('canvas');
+  if (!wasSoft()) { cv.width = SIDE; cv.height = TALL; g = cv.getContext('webgl2', { premultipliedAlpha: true, antialias: false, alpha: true }); } return (thePen = g ? new Pen(g, cv) : new Soft(SIDE, TALL));
 }
 /** 캐릭터 하나를 2D 캔버스에 바로 그린다. rig의 자리는 캔버스 픽셀 */
 export function paint(g: CanvasRenderingContext2D, rig: Rig, img: ImageBitmap, w: number, h: number): void {
-  const p = pen(); if (!p) return; p.clear(); p.draw(rig, img, 0, 0, w, h); if (!p.lost) g.drawImage(p.cv, 0, 0, w, h, 0, 0, w, h);
+  const p = pen(); p.clear(); p.draw(rig, img, 0, 0, w, h); const z = p.zoom(w, h); if (!p.lost) g.drawImage(p.cv, 0, 0, w * z, h * z, 0, 0, w, h);
 }
 
 // ───── 화면의 그림들 ─────
@@ -105,12 +108,12 @@ async function rise(l: Live): Promise<void> {
 function tick(now: number): void {
   requestAnimationFrame(tick); if (held || !clock.speed || document.hidden) { last = now; return; }
   // 모니터가 아무리 빨라도 초당 서른 번까지. 무거운 컴퓨터나 주사위가 화면을 덮은 동안은 더 드물게
-  if (now - last < (cost > 9 ? 46 : document.querySelector('.tray.big') ? 62 : 30)) return; const p = pen(); if (!p) return; const t0 = performance.now(), dt = Math.min(0.06, (now - last) / 1000) * clock.speed; last = now;
+  if (now - last < Math.max(document.querySelector('.tray.big') ? 62 : cost > 9 ? 46 : 30, cost * 2.2)) return; const p = pen(); const t0 = performance.now(), dt = Math.min(0.06, (now - last) / 1000) * clock.speed; last = now;
   let x = 0, y = 0, row = 0; let batch: [Live, number, number][] = [];
   const flush = (): void => {
     if (p.lost) { batch = []; return; }
     for (const [l, bx, by] of batch) {
-      const { g, cv, rig, wash } = l, { width: w, height: h } = cv; g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.clearRect(0, 0, w, h); g.drawImage(p.cv, bx, by, w, h, 0, 0, w, h);
+      const { g, cv, rig, wash } = l, { width: w, height: h } = cv; g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.clearRect(0, 0, w, h); const z = p.zoom(w, h); g.drawImage(p.cv, bx, by, w * z, h * z, 0, 0, w, h);
       if (wash) { g.globalCompositeOperation = 'source-atop'; g.globalAlpha = wash[1]; g.fillStyle = wash[0]; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
       const head = rig!.d.head; if (head) for (const f of rig!.fx) if (f.k === 'sweat' || f.k === 'vein' || f.k === 'steam' || f.k === 'laugh') drawFx(g, rig!, f, head);
       if (!l.box.classList.contains('alive')) l.box.classList.add('alive');
