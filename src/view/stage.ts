@@ -98,8 +98,8 @@ export class Stage {
     }
     clearTimeout(Number(e.dataset.timer)); if (!hold) this.letGo(r); return e;
   }
-  /** 지금부터 STAY 뒤에 치운다 */
-  letGo(r: RelicId): void { const e = this.procs.querySelector<HTMLElement>(`[data-proc=${r}]:not(.going)`); if (!e) return; clearTimeout(Number(e.dataset.timer)); e.dataset.timer = String(window.setTimeout(() => this.dismiss(e), STAY)); }
+  /** 지금부터 STAY 뒤에 치운다. now면 바로 치운다 */
+  letGo(r: RelicId, now = false): void { const e = this.procs.querySelector<HTMLElement>(`[data-proc=${r}]:not(.going)`); if (!e) return; if (now) return this.dismiss(e); clearTimeout(Number(e.dataset.timer)); e.dataset.timer = String(window.setTimeout(() => this.dismiss(e), STAY)); }
   private dismiss(e: HTMLElement): void { if (e.classList.contains('going')) return; clearTimeout(Number(e.dataset.timer)); e.classList.add('going'); void anim(e, [{ transform: 'none', opacity: 1 }, { transform: 'translateX(-60px)', opacity: 0 }], 380).then(() => this.shift(() => e.remove())); }
   /** 카드에 올리면 설명이 뜨게 한다. */
   explain(e: HTMLElement, c: Card | Unit): HTMLElement { e.dataset.tip = describe(c); return e; }
