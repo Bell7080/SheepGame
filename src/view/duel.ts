@@ -26,7 +26,7 @@ const KING: Spec = { id: 'l_king', flip: 1, rest: [1026, 402], lock: [864, 416],
   smash: { look: 0, keys: [{ t: 0, x: 'rage' }, { t: 0.13, e: 'in', x: 'rage', p: { 'chest.r': -11, 'head.r': -6, 'arms.y': -10, 'arms.sx': 1.1, 'arms.sy': 1.1, ax: -0.9 } }, { t: 0.5, p: { 'chest.r': -9, 'head.r': -6, 'arms.sx': 1.08, 'arms.sy': 1.08, ax: -0.8 } }], hold: true } } };
 
 /** 한 사람을 그리는 칸. 머리가 칸 가운데에 온다. 화면 전체를 옮기지 않아 가볍다 */
-const BOX = { w: 660, y: 190 };
+const BOX = { w: 860, y: 170 };
 const out = (k: number): number => 1 - (1 - clamp(k, 0, 1)) ** 3, io = (k: number): number => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
 const rnd = (i: number): number => { const v = Math.sin(i * 47.3 + 11.7) * 43758.5; return v - Math.floor(v); };
 /** 낙서처럼 초당 여덟 번 바뀌는 떨림 */
