@@ -6,5 +6,6 @@
  [".sheet", "window", 0.5, 4], [".spoil", "row", 0.34, 2], [".sign", "board", 0.26, 4], [".big em", "chip", 0.24, 2],
  [".note,.stats span", "chip-dark", 0.26, 2], [".review", "banner", 0.36, 6], [".page", "notebook", 0.4, 3], [".toast", "toast", 0.42, 4],
  [".guide-ring", "ring-box", 0.36, 10],
- [".snd-p", "settings", 0.36, 3], [".tier", "tier-0", 0.24, 1], [".tier.t1", "tier-1", 0.24, 1], [".tier.t2", "tier-2", 0.24, 1]
+ [".snd-p", "settings", 0.36, 3], [".tier", "tier-0", 0.24, 1], [".tier.t1", "tier-1", 0.24, 1], [".tier.t2", "tier-2", 0.24, 1],
+ [".c-name", "tier-0", 0.3, 1], [".t1>.c-name", "tier-1", 0.3, 1], [".t2>.c-name", "tier-2", 0.3, 1]
 ]

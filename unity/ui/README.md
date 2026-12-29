@@ -16,14 +16,14 @@
 | `talk` `name-tag` | 대사 상자와 이름표 |
 | `note` `card-window` `window` `settings` | 설명 상자, 카드 크게 보기, 보상 창, 소리·설정 창 |
 | `row` `board` `banner` `notebook` `toast` | 보상 한 줄, 나무 팻말, 고객 후기, 양 수첩, 새 양 알림 |
-| `chip` `chip-dark` `tier-0~2` | 값 딱지, 결과 숫자 칸, 등급 딱지(일반, 고급, 희귀) |
+| `chip` `chip-dark` `tier-0~2` | 값 딱지, 결과 숫자 칸, 등급 딱지와 양 이름표(일반, 고급, 희귀). 이름표는 배율 0.3 |
 | `ring-box` | 튜토리얼이 가리키는 테. 가운데가 비어 있어 Fill Center를 끈다 |
 
 ## 그대로 쓰는 그림
 
 - 차례 마치기 `btn-turn`, 상대 차례 `btn-turn-off`(164×78), 둥근 단추 `round` + `sound`/`gear`, 양털 단추 `btn-wool`
 - 말풍선 꼬리 `tail`, `tail-white`: 위쪽이 트여 있어 말풍선 테두리에 4px 겹친다
-- 이름표 `name-0~2`, 희귀 카드 뒤 `burst`, 카드 그림 칸 `pic-0~3`(일반, 고급, 희귀, 짐승)
+- 희귀 카드 뒤 `burst`, 카드 그림 칸 `pic-0~3`(일반, 고급, 희귀, 짐승)
 - 주사위 빈 면 `die-0~3`, `die-plain`과 눈 `dot-light`, `dot-dark`(고구마만 밝은 점)
 - 게이지 `arch`, `arch-fill`, `sweet`: `DiceGauge.cs`가 자리를 잡고 채운다. 누르는 양 `push-open/shut/grin` + 받침 `push-stand`
 - 양 놓을 자리 `slot`, 막아서기 `wall`, 두꺼운 털 `wool`, 그림자 `shadow`, 쓰러질 표시 `tag`, 다음 대사 `tri`

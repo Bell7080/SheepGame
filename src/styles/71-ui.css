@@ -13,7 +13,6 @@
 .gap{width:136px;height:78px;margin-top:22px;border:0;border-radius:0;background:url(ui/slot.png) center/100% 100% no-repeat}
 .homezone{border-color:#0000;color:#fff}.homezone.hot{background:none;filter:hue-rotate(-12deg) saturate(2.2)}
 .stat s{width:34px;height:15px}.treat::after{height:13px;bottom:0}
-.c-name{background-repeat:no-repeat!important;background-size:100% 100%!important}
 /* 노란 알림은 왼쪽 양털 위에 새 양이 앉는다 */
 .toast{padding:12px 30px 12px 20px}.toast .portrait{margin:-10px 0}
 .tier{border-color:#0000;padding:1px 11px}

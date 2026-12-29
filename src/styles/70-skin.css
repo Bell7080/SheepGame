@@ -26,3 +26,6 @@
 .tier{border-image:url(ui/tier-0.png) 45 58 45 58 fill/11px 14px 11px 14px/1px stretch;background:none!important;box-shadow:none!important;border-radius:0}
 .tier.t1{border-image:url(ui/tier-1.png) 45 58 45 58 fill/11px 14px 11px 14px/1px stretch;background:none!important;box-shadow:none!important;border-radius:0}
 .tier.t2{border-image:url(ui/tier-2.png) 45 58 45 58 fill/11px 14px 11px 14px/1px stretch;background:none!important;box-shadow:none!important;border-radius:0}
+.c-name{border-image:url(ui/tier-0.png) 45 58 45 58 fill/14px 17px 14px 17px/1px stretch;background:none!important;box-shadow:none!important;border-radius:0}
+.t1>.c-name{border-image:url(ui/tier-1.png) 45 58 45 58 fill/14px 17px 14px 17px/1px stretch;background:none!important;box-shadow:none!important;border-radius:0}
+.t2>.c-name{border-image:url(ui/tier-2.png) 45 58 45 58 fill/14px 17px 14px 17px/1px stretch;background:none!important;box-shadow:none!important;border-radius:0}
