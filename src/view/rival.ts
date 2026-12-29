@@ -7,7 +7,7 @@ interface Pt { x: number; y: number }
 /** 패를 부채꼴로 쥔 자리의 한가운데 */
 const FAN: Pt = { x: 930, y: 36 };
 /** 팔 그림의 높이. 판까지 내려와도 위가 끊겨 보이지 않는 길이 */
-const ARM = 330;
+const ARM = 265;
 const back = (): HTMLElement => el('div', 'foe-card');
 /** 사람처럼 들쭉날쭉한 틈 */
 const about = (ms: number): number => ms * (0.75 + Math.random() * 0.5);
