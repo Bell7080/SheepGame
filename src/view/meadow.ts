@@ -41,7 +41,7 @@ void main(){
 class Meadow {
   readonly cv = document.createElement('canvas');
   private readonly g: WebGL2RenderingContext; private readonly u: Record<string, WebGLUniformLocation | null> = {};
-  private readonly tex = new Map<string, { t: WebGLTexture; w: number; h: number }>(); private time = 0; private last = 0; private turn = 0; private lag = 16; dead = false;
+  private readonly tex = new Map<string, { t: WebGLTexture; w: number; h: number }>(); private time = 0; private last = 0; private drawn = 0; private lag = 16; dead = false;
   constructor() {
     const cv = this.cv, g = cv.getContext('webgl2', { alpha: false, antialias: false }); if (!g) throw new Error('WebGL2 없음'); this.g = g; cv.className = 'meadow'; cv.width = 1920; cv.height = 1080;
     const p = g.createProgram()!; for (const [k, s] of [[g.VERTEX_SHADER, VERT], [g.FRAGMENT_SHADER, FRAG]] as const) { const o = g.createShader(k)!; g.shaderSource(o, s); g.compileShader(o); if (!g.getShaderParameter(o, g.COMPILE_STATUS) && !g.isContextLost()) throw new Error(g.getShaderInfoLog(o) ?? ''); g.attachShader(p, o); }
@@ -69,17 +69,18 @@ class Meadow {
     }
     for (const side of ['left', 'right']) for (const n of [`frame-${side}-shadow`, `frame-${side}`]) { const { w, h } = this.tex.get(n)!, dw = w / 1.5; this.quad(n, 2, side === 'left' ? 0 : W - dw, 0, dw, h / 1.5, L.wind.frame); }
   }
-  /** 화면에 붙어 있는 동안만 두 번에 한 번(초당 서른 번쯤) 그린다. 버거운 컴퓨터에서는 작게 그려 늘린다 */
+  /** 화면에 붙어 있는 동안만, 모니터가 빨라도 초당 서른 번까지 그린다. 버거운 컴퓨터에서는 작게 그려 늘린다 */
   readonly tick = (now: number): void => {
     if (this.dead || !this.cv.isConnected) { this.last = 0; return; } requestAnimationFrame(this.tick);
-    const dt = this.last ? Math.min(0.1, (now - this.last) / 1000) : 0; this.last = now; if (document.hidden || holding() || !clock.speed) return; this.time += dt * L.wind.speed; if (dt && dt < 0.1) this.lag += (dt * 1000 - this.lag) * 0.02; if (this.lag > 30 && this.cv.width > W) { this.cv.width = W; this.cv.height = H; } if (this.turn++ % 2 === 0) this.draw(this.time);
+    const dt = this.last ? Math.min(0.1, (now - this.last) / 1000) : 0; this.last = now; if (document.hidden || holding() || !clock.speed) return; this.time += dt * L.wind.speed; if (dt && dt < 0.1) this.lag += (dt * 1000 - this.lag) * 0.02; if (this.lag > 30 && this.cv.width > W) { this.cv.width = W; this.cv.height = H; } if (now - this.drawn < (document.querySelector('.tray.big') ? 62 : 30)) return; this.drawn = now; this.draw(this.time);
   };
 }
 let one: Promise<Meadow | null> | null = null;
 const open = (): Promise<Meadow | null> => (one ??= (async () => { try { const m = new Meadow(); await m.load(); return m; } catch { return null; } })());
 /** 전투판에 움직이는 초원을 깐다. 준비될 때까지는 정지 그림이 보인다 */
 export function grow(board: HTMLElement): void {
-  if (calm()) return; void open().then(m => { if (!m) return; if (m.dead) { one = null; return; } m.draw(20); board.append(m.cv); requestAnimationFrame(m.tick); });
+  if (calm()) return; void open().then(m => { if (!m) return; if (m.dead) return; // 한 번 끊긴 컴퓨터에서는 이번 접속 동안 정지 그림으로 둔다
+    m.draw(20); board.append(m.cv); requestAnimationFrame(m.tick); });
 }
 /** 정지 그림 만들기(tools/meadow-still.mjs) */
 export const meadowStill = async (): Promise<string> => { const m = await open(); if (!m) return ''; m.draw(20); return m.cv.toDataURL('image/png'); };

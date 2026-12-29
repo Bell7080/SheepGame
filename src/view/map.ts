@@ -161,5 +161,5 @@ function ground(region: number): HTMLCanvasElement {
     g.beginPath(); g.moveTo(x - w * 0.34, y - h * 0.62); g.quadraticCurveTo(x - 8, y - h * 0.95, x, y - h); g.quadraticCurveTo(x + 12, y - h * 0.9, x + w * 0.36, y - h * 0.58); g.lineTo(x + w * 0.12, y - h * 0.7); g.lineTo(x, y - h * 0.54); g.lineTo(x - w * 0.14, y - h * 0.7); g.closePath(); g.fillStyle = '#fff'; g.fill();
   }
   g.strokeStyle = line; g.globalAlpha = 0.55; g.lineWidth = 3; for (let i = 0; i < 190; i++) { const x = r() * W, y = r() * H, w = 12 + r() * 20; g.beginPath(); g.moveTo(x - w, y); g.quadraticCurveTo(x, y - 9, x + w, y); g.stroke(); }
-  return c;
+  c.addEventListener('contextrestored', () => c.replaceWith(ground(region))); return c;
 }

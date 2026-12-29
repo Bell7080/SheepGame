@@ -1,5 +1,6 @@
 // 화면 전체의 톤: 가장자리를 보랏빛으로 누르는 비네트, 크림색 하이라이트, 살짝 들린 그림자, 종이 결.
 // 최종 색 = 1 - (1 - 화면 × 곱하기) × (1 - 더하기). 유니티의 unity/meadow/ScreenTone.shader와 같은 식이고, 값은 art-src/board/layout.json의 tone에 있다.
+import { keep } from '../art/keep';
 import L from '../../art-src/board/layout.json';
 
 const W = 1280, H = 720, T = L.tone;
@@ -14,7 +15,7 @@ function layer(name: string, a: number[], b: number[], grain: number): HTMLCanva
     // 곱하기 층에만 종이 결을 넣고, 두 층 모두 색 띠가 지지 않게 한 단계 안에서 흩뜨린다
     for (let i = 0; i < 3; i++) d[o + i] = mix(a[i], b[i], v) * (1 + n * grain) * 255 + n + .5; d[o + 3] = 255;
   }
-  g.putImageData(im, 0, 0); return c;
+  keep(c, () => g.putImageData(im, 0, 0)); return c;
 }
 /** 무대 위에 얹을 두 장: 곱하기, 더하기(스크린) */
 export const toneLayers = (): HTMLCanvasElement[] => [layer('mul', T.mulCenter, T.mulEdge, T.grain), layer('add', T.addCenter, T.addEdge, 0)];
