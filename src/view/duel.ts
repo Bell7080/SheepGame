@@ -14,6 +14,8 @@ export const RUSH = 0.42;
 const T = { lock: 1.5, part: 2.2 };
 /** 부딪히는 자리와, 화면을 가르는 금(위에서 아래로) */
 const HIT = { x: 648, y: 426 }, CRACK: readonly [number, number][] = [[792, -30], [716, 118], [752, 146], [672, 300], [712, 330], [618, 486], [654, 512], [566, 750]];
+/** 금이 사라지는 높이: 위 값보다 위는 안 보이고 아래 값부터 또렷하다 */
+const FADE = [350, 440] as const;
 /** 두 원화 모두 왼쪽을 보고 있어 양치기만 뒤집어 마주 세운다. 동작의 x와 각도는 원화 기준이라 음수가 앞(상대 쪽)이다 */
 interface Spec { id: string; flip: 1 | -1; /** 머리 가운데: 노려볼 때, 맞붙을 때 */ rest: [number, number]; lock: [number, number]; s: number; acts: Record<string, Act> }
 const BOY: Spec = { id: 'l_boy', flip: -1, rest: [246, 408], lock: [436, 424], s: 0.62, acts: {
@@ -96,7 +98,9 @@ export class Duel {
     const g = this.g; if (c0 < 0) return; const k = out(c0 / 0.22), mid = HIT.y, p = CRACK.map(([x, y], i) => [x + wob(t, i, 2), lerp(mid, y, k) + wob(t, i + 20, 2)]);
     if (!this.land.dataset.on || c0 < 0.4) { const w = (x: number): string => ((lerp(W + 20, x, k) / W) * 100).toFixed(2) + '%'; this.land.style.clipPath = `polygon(${CRACK.map(([x, y]) => `${w(x)} ${((y / H) * 100).toFixed(2)}%`).join()},101% 105%,101% -5%)`; if (c0 >= 0.22) this.land.dataset.on = '1'; }
     g.save(); g.lineJoin = 'miter'; g.miterLimit = 6; const beat = Math.max(0, 1 - c0 / 0.5); const path = (): void => { g.beginPath(); p.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); };
-    path(); g.strokeStyle = INK; g.lineWidth = 19 + beat * 16; g.stroke(); path(); g.strokeStyle = '#fff6e6'; g.lineWidth = 8 + beat * 12; g.stroke(); g.restore();
+    // 부딪힌 뒤에는 가늘어지고, 제목과 부제 뒤(위쪽)에서는 사라진다
+    const fade = (rgb: string): CanvasGradient => { const q = g.createLinearGradient(0, FADE[0], 0, FADE[1]); q.addColorStop(0, `rgba(${rgb},${beat.toFixed(3)})`); q.addColorStop(1, `rgba(${rgb},1)`); return q; };
+    path(); g.strokeStyle = fade('13,11,18'); g.lineWidth = 8 + beat * 27; g.stroke(); path(); g.strokeStyle = fade('255,246,230'); g.lineWidth = 3 + beat * 17; g.stroke(); g.restore();
   }
   private rays(t: number, r: number, n: number, a: number): void {
     const g = this.g; g.fillStyle = `rgba(255,255,255,${(0.92 * Math.min(1, a * 1.6)).toFixed(3)})`; g.beginPath();
