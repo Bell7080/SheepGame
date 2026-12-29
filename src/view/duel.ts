@@ -86,15 +86,16 @@ export class Duel {
     if (c >= 0 && c < T.lock + 0.1) this.clash(t, c, n);
     if (c >= 0 && c < 0.07) { g.fillStyle = `rgba(255,255,255,${0.85 * (1 - c / 0.07)})`; g.fillRect(0, 0, W, H); }
   }
+  /** 뼈대를 그 시각의 자리와 자세로 옮긴다. left는 눈 번개가 쓰는, 칸의 왼쪽 자리 */
   private move(p: Puppet, o: Spec, near: number, c: number, t: number, dt: number): [number, number] {
     const r = p.rig, H0 = r.d.head!, push = c > 0.3 && c < T.lock ? Math.sin(t * 46 + o.flip) * 1.6 + Math.sin(t * 5.2) * 7 : 0, x = lerp(o.rest[0], o.lock[0], near) + push, y = lerp(o.rest[1], o.lock[1], clamp(near, 0, 1)), s = o.s * (1 + 0.04 * clamp(near, 0, 1));
     r.scale = s * K; r.pos = [(BOX.w / 2 - H0.x * s * r.flip) * K, (y - BOX.y - H0.y * s) * K]; r.tint = c >= 0 && c < 0.06 ? 0.9 : 0;
     // 부딪힌 순간은 잠깐 멈춘다
-    r.update(c >= 0 && c < 0.09 ? 0.001 : dt); return [x, y];
+    r.update(c >= 0 && c < 0.09 ? 0.001 : dt); this.left.set(o, x - BOX.w / 2); return [x, y];
   }
   private person(f: { o: Spec; p: Puppet | null }, near: number, c: number, t: number, dt: number): void {
     const g = this.g, { o, p } = f; if (!p) { const h = 560, q = this.still(o.id), w = (h * q.width) / q.height, x = lerp(o.rest[0], o.lock[0], near); g.save(); g.translate(x, H + 20); g.scale(o.flip, 1); g.drawImage(q, -w / 2, -h, w, h); g.restore(); return; }
-    const at = this.move(p, o, near, c, t, dt); this.left.set(o, at[0] - BOX.w / 2); g.save(); g.setTransform(1, 0, 0, 1, Math.round((at[0] - BOX.w / 2) * K), BOX.y * K); paint(g, p.rig, p.img, BOX.w * K, (H - BOX.y) * K); this.marks(p.rig); g.restore();
+    const at = this.move(p, o, near, c, t, dt); g.save(); g.setTransform(1, 0, 0, 1, Math.round((at[0] - BOX.w / 2) * K), BOX.y * K); paint(g, p.rig, p.img, BOX.w * K, (H - BOX.y) * K); this.marks(p.rig); g.restore();
   }
   private readonly left = new Map<Spec, number>();
   private readonly stills = new Map<string, HTMLCanvasElement>();
