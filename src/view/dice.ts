@@ -45,15 +45,17 @@ export class DiceView {
     const scene = el('div', 'dice-scene'); this.board.append(piece('b_tray', W)); scene.append(this.board); this.meter.type = 'button'; this.meter.hidden = true; this.skip.hidden = true; this.el.append(scene, this.label, this.meter, this.skip);
     this.lay(dice.map(d => ({ ...d, face: 0, value: d.faces[0] }))); this.label.textContent = IDLE;
     // 구르는 동안 누르면 빨리 멈춘다
-    this.el.addEventListener('pointerdown', () => { if (!this.open || this.cut) return; this.rush = true; for (const a of this.el.getAnimations({ subtree: true })) a.playbackRate = 4; });
+    this.el.addEventListener('pointerdown', () => { if (!this.open || this.cut) return; this.rush = true; for (const a of this.el.getAnimations({ subtree: true })) a.playbackRate = 4; for (const t of document.querySelectorAll('.morsel')) for (const a of t.getAnimations()) a.playbackRate = 4; });
   }
+  /** 주사위 밑에 붙은 '+2' 쪽지. 간식이 여기서 튀어나온다 */
+  tag(id: number): Element | null { return this.board.querySelector(`.die[data-kind="${id}"] small`); }
 /** 굴러 나온 주사위들이 놓인 그대로, 하나를 골라 더 굴릴 기회를 준다. 넘기면 null */
   async choose(): Promise<SnackId | null> {
     if (!clock.speed) return null; await this.show(); this.label.textContent = '하나 골라 더 굴려요!'; this.el.classList.remove('jack'); this.el.classList.add('choose', 'dusk'); this.skip.hidden = false; this.snd.ui('up');
     const kind = await new Promise<SnackId | null>(done => { this.pick = done; this.cut = () => done(null); });
     this.pick = this.cut = null; this.skip.hidden = true; this.el.classList.remove('choose', 'dusk'); this.snd.ui('tick'); return kind;
   }
-  private ms(t: number): number { return this.rush ? t * 0.3 : t; }
+  ms(t: number): number { return this.rush ? t * 0.3 : t; }
 
   /** 멈춘 자리에 주사위를 놓는 변환. lift는 판에서 뜬 높이, spin은 아직 남은 회전 */
   private static pose(face: number, s: Spot, lift = 0, spin: readonly [number, number, number] = [0, 0, 0]): string {

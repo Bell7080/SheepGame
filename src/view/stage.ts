@@ -82,20 +82,25 @@ export class Stage {
   /** 힘을 낸 유물이 튀어 오른다 */
   flash(r: RelicId): void { const e = this.bar.querySelector(`[data-relic=${r}]`); if (e) void anim(e, [{ transform: 'none' }, { transform: 'scale(1.7) rotate(-8deg)' }, { transform: 'none' }], 460); }
   private readonly procs = el('div', 'procs');
-  /** 유물이 힘을 냈다. 왼쪽에 유물과 설명이 떠 있다가 STAY 뒤에 사라진다(응태). 누르면 바로 치운다. hold면 letGo를 부를 때까지 시간을 재지 않는다 */
-  proc(r: RelicId, hold = false): void {
-    this.flash(r); if (!clock.speed) return; const d = RELICS[r]; let e = this.procs.querySelector<HTMLElement>(`[data-proc=${r}]:not(.going)`);
-    if (e) void anim(e, [{ transform: 'none' }, { transform: 'scale(1.07) rotate(-2deg)' }, { transform: 'none' }], 320);
+  /** 알림은 세로 가운데를 기준으로 늘어선다(응태). 하나가 늘거나 줄면 나머지가 새 자리로 미끄러진다 */
+  private shift(change: () => void): void {
+    const y = (e: HTMLElement) => e.offsetTop, was = new Map(([...this.procs.children] as HTMLElement[]).map(e => [e, y(e)])); change();
+    for (const [e, from] of was) if (e.isConnected && Math.abs(from - y(e)) > 1) void anim(e, [{ transform: `translateY(${from - y(e)}px)` }, { transform: 'none' }], 260, { easing: 'ease-out', composite: 'add' });
+  }
+  /** 유물이 힘을 냈다. 왼쪽 가운데에 유물과 설명이 떠 있다가 STAY 뒤에 사라진다(응태). 누르면 바로 치운다. hold면 letGo를 부를 때까지 시간을 재지 않는다 */
+  proc(r: RelicId, hold = false): HTMLElement | null {
+    this.flash(r); if (!clock.speed) return null; const d = RELICS[r]; let e = this.procs.querySelector<HTMLElement>(`[data-proc=${r}]:not(.going)`);
+    if (e) void anim(e, [{ transform: 'none' }, { transform: 'scale(1.16) rotate(-2deg)' }, { transform: 'none' }], 320);
     else {
       const note = e = el('div', 'proc', `<i class="sticker t${d.tier}">${icon(r)}</i><b>${d.name}</b><p>${rich(d.text)}</p>`); e.dataset.proc = r; e.setAttribute('role', 'button'); e.addEventListener('click', () => this.dismiss(note));
-      this.procs.append(e); void anim(e, [{ transform: 'translateX(-120%)' }, { transform: 'translateX(10px)' }, { transform: 'none' }], 300);
+      this.shift(() => this.procs.append(note)); void anim(e, [{ transform: 'translateX(-120%)' }, { transform: 'none', offset: 0.45 }, { transform: 'scale(1.16) rotate(-2deg)', offset: 0.72 }, { transform: 'none' }], 480, { easing: 'ease-out' });
       const all = this.procs.querySelectorAll<HTMLElement>('.proc:not(.going)'); if (all.length > 4) this.dismiss(all[0]);
     }
-    clearTimeout(Number(e.dataset.timer)); if (!hold) this.letGo(r);
+    clearTimeout(Number(e.dataset.timer)); if (!hold) this.letGo(r); return e;
   }
   /** 지금부터 STAY 뒤에 치운다 */
   letGo(r: RelicId): void { const e = this.procs.querySelector<HTMLElement>(`[data-proc=${r}]:not(.going)`); if (!e) return; clearTimeout(Number(e.dataset.timer)); e.dataset.timer = String(window.setTimeout(() => this.dismiss(e), STAY)); }
-  private dismiss(e: HTMLElement): void { if (e.classList.contains('going')) return; clearTimeout(Number(e.dataset.timer)); e.classList.add('going'); void anim(e, [{ transform: 'none', opacity: 1 }, { transform: 'translateX(-60px)', opacity: 0 }], 380).then(() => e.remove()); }
+  private dismiss(e: HTMLElement): void { if (e.classList.contains('going')) return; clearTimeout(Number(e.dataset.timer)); e.classList.add('going'); void anim(e, [{ transform: 'none', opacity: 1 }, { transform: 'translateX(-60px)', opacity: 0 }], 380).then(() => this.shift(() => e.remove())); }
   /** 카드에 올리면 설명이 뜨게 한다. */
   explain(e: HTMLElement, c: Card | Unit): HTMLElement { e.dataset.tip = describe(c); return e; }
 region(i: number): void { const t = REGIONS[i].tint; this.root.dataset.region = t; if (t === 'meadow') this.sky('night'); else { this.now = null; this.field.replaceChildren(); this.field.style.backgroundImage = `url(${BACKDROPS[t]})`; } }
