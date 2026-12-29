@@ -1,0 +1,9 @@
+{
+ "night": { "layers": ["back", "moon", "ground", "front"], "sprites": [
+  {"art":"tuft-1","x":250,"y":520,"w":58}, {"art":"tuft-0","x":1010,"y":396,"w":46,"flip":true}, {"art":"tuft-2","x":1130,"y":600,"w":64}, {"art":"tuft-0","x":420,"y":660,"w":60}, {"art":"tuft-1","x":880,"y":676,"w":54,"flip":true}, {"art":"tuft-2","x":350,"y":372,"w":44} ] },
+ "dawn": { "layers": ["back", "ground", "front"], "sprites": [
+  {"art":"tuft-1","x":190,"y":470,"w":58}, {"art":"tuft-0","x":1080,"y":440,"w":50,"flip":true}, {"art":"tuft-2","x":1120,"y":640,"w":64}, {"art":"tuft-0","x":180,"y":650,"w":60} ] },
+ "title": { "layers": ["back", "moon", "ground", "front"], "sprites": [
+  {"art":"tuft-1","x":470,"y":500,"w":56}, {"art":"tuft-2","x":800,"y":520,"w":52,"flip":true}, {"art":"tuft-0","x":330,"y":690,"w":62}, {"art":"tuft-2","x":960,"y":694,"w":62} ] },
+ "shop": { "layers": ["back", "cloth"], "sprites": [] }
+}

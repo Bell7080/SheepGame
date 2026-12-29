@@ -22,8 +22,8 @@ const mark = (k: NodeKind, w: number): Element => piece(ICON[k], w);
 const W = 1280, STEP = 142, H = STEP * (ROWS - 1) + 480, VIEW = 720;
 /** 칸이 놓이는 가로 범위. 왼쪽은 배차 담당 양과 길잡이의 자리다 */
 const LEFT = 372, RIGHT = 1236;
-const DECO = [['p_tree1', 'p_flower', 'p_bush', 'p_grass', 'p_grass', 'p_flower'], ['p_tree2', 'p_tree2_far', 'p_shroom', 'p_tree2', 'p_bush', 'p_shroom'], ['p_rock0', 'p_tree2_far', 'p_rock1', 'p_tree2_far', 'p_rock0', 'p_grass']];
-const SIZE: Record<string, number> = { p_tree1: 62, p_tree2: 56, p_tree2_far: 50, p_bush: 48, p_flower: 24, p_grass: 26, p_shroom: 26, p_rock0: 42, p_rock1: 50 };
+const DECO = [['p_tree1', 'p_flower', 'p_bush', 'p_grass', 'p_tree2', 'p_rock1'], ['p_tree2', 'p_tree2_far', 'p_shroom', 'p_tree2', 'p_bush', 'p_shroom'], ['p_rock0', 'p_tree2_far', 'p_rock1', 'p_tree2_far', 'p_rock0', 'p_grass']];
+const SIZE: Record<string, number> = { p_tree1: 66, p_tree2: 50, p_tree2_far: 50, p_bush: 48, p_flower: 24, p_grass: 26, p_shroom: 26, p_rock0: 42, p_rock1: 50 };
 
 /** 한 판 동안 화면이 기억하는 것: 지나온 칸, 지난번 전투 수 */
 interface Memo { region: number; trail: number[]; fights: number }
@@ -144,22 +144,29 @@ function scatter(sheet: HTMLElement, run: Run, spots: Pt[], paths: SVGPathElemen
   for (const d of list.sort((a, b) => a.y - b.y)) { const e = piece(d.name, d.w, d.x % 2 < 1); e.classList.add('deco'); e.style.left = d.x + 'px'; e.style.top = d.y + 'px'; sheet.append(e); }
 }
 
-/** 종이 위에 그린 땅: 초원의 개울, 숲의 안개, 고개의 봉우리 */
+/** 종이 위에 낙서로 그린 땅: 얼룩진 풀밭, 개울, 언덕 */
 function ground(region: number): HTMLCanvasElement {
-  const c = el('canvas', 'ground'), g = c.getContext('2d')!, r = rand(region * 977 + 5); c.width = W; c.height = H;
-  const [base, blob, line] = [['#f3dfb8', '#dfe0a4', '#c4b47e'], ['#c9d3b8', '#a9bf9f', '#83987f'], ['#eceaf2', '#ffffff', '#b3b8d3']][region] ?? ['#f3dfb8', '#dfe0a4', '#c4b47e'];
-  g.fillStyle = base; g.fillRect(0, 0, W, H);
-  g.fillStyle = blob; g.globalAlpha = 0.6; for (let i = 0; i < 110; i++) { g.beginPath(); g.ellipse(r() * W, r() * H, 70 + r() * 110, 34 + r() * 46, 0, 0, 7); g.fill(); }
-  g.globalAlpha = 1; g.lineCap = g.lineJoin = 'round';
-  if (region < 2) {
-    const river = () => { g.beginPath(); for (const y of [H * 0.24, H * 0.5, H * 0.77]) { g.moveTo(-20, y); g.bezierCurveTo(W * 0.22, y - 110, W * 0.37, y + 100, W * 0.58, y); g.bezierCurveTo(W * 0.72, y - 80, W * 0.87, y + 70, W + 20, y - 40); } };
-    river(); g.strokeStyle = region ? '#7d9f9c' : '#8cbcc4'; g.lineWidth = 44; g.stroke(); river(); g.strokeStyle = region ? '#a3c2b9' : '#bfe3e0'; g.lineWidth = 32; g.stroke();
-    g.strokeStyle = '#ffffff99'; g.lineWidth = 3; g.setLineDash([16, 30]); river(); g.stroke(); g.setLineDash([]);
-  } else for (let i = 0; i < 14; i++) {
-    const x = (i % 2 ? W - 40 : 40) + r() * 50 - 25, y = 130 + i * (H - 150) / 13, h = 74 + r() * 34, w = h * 0.9;
-    g.beginPath(); g.moveTo(x - w, y); g.quadraticCurveTo(x - w * 0.3, y - h * 0.7, x, y - h); g.quadraticCurveTo(x + w * 0.35, y - h * 0.6, x + w, y); g.closePath(); g.fillStyle = '#c3c8e0'; g.fill();
-    g.beginPath(); g.moveTo(x - w * 0.34, y - h * 0.62); g.quadraticCurveTo(x - 8, y - h * 0.95, x, y - h); g.quadraticCurveTo(x + 12, y - h * 0.9, x + w * 0.36, y - h * 0.58); g.lineTo(x + w * 0.12, y - h * 0.7); g.lineTo(x, y - h * 0.54); g.lineTo(x - w * 0.14, y - h * 0.7); g.closePath(); g.fillStyle = '#fff'; g.fill();
+  const c = el('canvas', 'ground'), g = c.getContext('2d')!, r = rand(region * 977 + 5), ink = '#1c1418'; c.width = W; c.height = H;
+  const [base, patch, dark, water] = [['#efe3c6', '#d3d8a4', '#a9b684', '#a9cfd0'], ['#d5dcc4', '#b3c5a4', '#8ea688', '#9fc0ba'], ['#eceaf2', '#ffffff', '#c9cee2', '#bcd2e6']][region] ?? ['#efe3c6', '#d3d8a4', '#a9b684', '#a9cfd0'];
+  g.fillStyle = base; g.fillRect(0, 0, W, H); g.lineCap = g.lineJoin = 'round'; g.strokeStyle = ink;
+  // 손이 떨린 듯한 선. 점 사이를 조금씩 흔들어 잇는다
+  const wob = (pts: Pt[], amp: number): Pt[] => { let a = 0, b = 0; return pts.map(p => { a = a * 0.8 + (r() - 0.5) * amp; b = b * 0.8 + (r() - 0.5) * amp; return { x: p.x + a, y: p.y + b }; }); };
+  const trace = (pts: Pt[], close = false): void => { g.beginPath(); pts.forEach((p, i) => { const q = pts[i + 1] ?? (close ? pts[0] : p); if (!i) g.moveTo((p.x + q.x) / 2, (p.y + q.y) / 2); else g.quadraticCurveTo(p.x, p.y, (p.x + q.x) / 2, (p.y + q.y) / 2); }); if (close) g.closePath(); };
+  // 단색 풀밭 얼룩과 그 가장자리에 군데군데 그은 선
+  for (let i = 0; i < 26; i++) {
+    const x = r() * W, y = (i + r()) * H / 26, a = 90 + r() * 130, b = 44 + r() * 46, ring = wob(Array.from({ length: 26 }, (_, k) => ({ x: x + Math.cos(k / 26 * 6.283) * a * (1 + 0.1 * Math.sin(k * 1.9 + i)), y: y + Math.sin(k / 26 * 6.283) * b * (1 + 0.12 * Math.cos(k * 1.3 + i)) })), 7);
+    trace(ring, true); g.fillStyle = patch; g.fill(); const from = Math.floor(r() * 12) + 1; g.globalAlpha = 0.4; g.lineWidth = 2.6; trace(ring.slice(from, from + 9)); g.stroke(); g.globalAlpha = 1;
   }
-  g.strokeStyle = line; g.globalAlpha = 0.55; g.lineWidth = 3; for (let i = 0; i < 190; i++) { const x = r() * W, y = r() * H, w = 12 + r() * 20; g.beginPath(); g.moveTo(x - w, y); g.quadraticCurveTo(x, y - 9, x + w, y); g.stroke(); }
+  if (region < 2) for (const y0 of [H * 0.24, H * 0.5, H * 0.77]) {
+    const mid = (x: number) => y0 + Math.sin(x / 190 + y0) * 30 + Math.sin(x / 83 + y0 * 2) * 10, xs = Array.from({ length: 46 }, (_, k) => -30 + k * 30), up = wob(xs.map(x => ({ x, y: mid(x) - 21 })), 5), dn = wob(xs.map(x => ({ x, y: mid(x) + 21 })), 5);
+    trace([...up, ...dn.slice().reverse()], true); g.fillStyle = water; g.fill(); g.lineWidth = 5; trace(up); g.stroke(); trace(dn); g.stroke();
+    g.lineWidth = 2.6; g.globalAlpha = 0.6; for (let x = 40; x < W; x += 86 + r() * 60) { const y = mid(x) + (r() - 0.5) * 18; trace([-16, -8, 0, 8, 16].map((d, k) => ({ x: x + d, y: y + (k % 2 ? -5 : 2) }))); g.stroke(); } g.globalAlpha = 1;
+  }
+  // 낙서 언덕: 삐뚤한 둥근 선과 안쪽 빗금
+  for (let i = 0; i < 22; i++) {
+    const x = r() * W, y = (i + 0.3 + r() * 0.5) * H / 22, w = 36 + r() * 34, h = w * (0.5 + r() * 0.25); if (region < 2 && [0.24, 0.5, 0.77].some(k => Math.abs(y - H * k) < 95)) continue;
+    const top = wob(Array.from({ length: 13 }, (_, k) => ({ x: x - w + w * 2 * k / 12, y: y - Math.sin(k / 12 * 3.1416) * h })), 4); trace(top); g.fillStyle = dark; g.globalAlpha = 0.75; g.fill(); g.globalAlpha = 0.8; g.lineWidth = 4; g.stroke();
+    g.lineWidth = 2.4; g.globalAlpha = 0.5; for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(x + w * (0.2 + k * 0.17), y - h * (0.62 - k * 0.15)); g.lineTo(x + w * (0.08 + k * 0.17), y - h * (0.34 - k * 0.1)); g.stroke(); } g.globalAlpha = 1;
+  }
   c.addEventListener('contextrestored', () => c.replaceWith(ground(region))); return c;
 }

@@ -87,6 +87,9 @@ node tools/autoplay.mjs 1 0.1  # 실제 화면을 눌러 보는 점검(puppeteer
 화면 톤(비네트, 색, 종이 결)은 `view/tone.ts`가 만든 두 장을 곱하기와 스크린으로 모든 화면 위에 덮는다. 장면마다 진하기는 CSS `.tone`의 `opacity`.
 풀과 꽃의 자리, 흔들림, 톤 값은 모두 `art-src/board/layout.json`에 있다. `unity/meadow`에는 같은 파일을 읽어 같은 계산을 하는 유니티 셰이더와 C#이 있다(유니티에서는 아직 확인 전). 셰이더 식을 고치면 양쪽을 함께 고친다.
 
+### 화면 배경
+전투판 말고의 배경은 `art-src/bg/<장면>/<레이어>.png`를 `scenes.json` 순서로 겹친다(`view/scenery.ts`). 팀 그림으로 바꿀 때는 같은 이름으로 덮어쓴다. 빌드가 `dist/bg`로 복사한다. 자세한 것은 `art-src/bg/README.md`. 지도 바탕은 `view/map.ts`의 `ground`가 그리고, 시작 화면의 동물은 `view/title.ts`의 `CAST`다.
+
 ### 관절 그림
 `portrait`, `artwork`, `face`, `bust`가 돌려주는 상자에는 먼저 아틀라스의 정지 그림이 그려지고, `rig/`의 관절 그림을 받으면 같은 자리에서 움직이기 시작한다. WebGL2가 없거나 못 받거나 '움직임 줄이기'를 켰으면 정지 그림 그대로다.
 파츠 그림은 `art-src/rig/<이름>.webp`, 파츠 자리와 뼈는 `art-src/rig/meta.json`의 `meta`, 아틀라스 조각과 겹치는 자리는 같은 파일의 `fit`이다. 아틀라스에서 캐릭터 조각의 크기나 자른 자리가 바뀌면 `python3 tools/rigfit.py`로 어긋남을 보고 `--write`로 고친다. **팀 그림 자체가 바뀌면 관절 그림도 다시 잘라야 한다.** 관절 그림이 없는 캐릭터(허수아비, 마담 메리, 문지기 늑대)는 `fit`에 적지 않으면 정지 그림으로 나온다.
