@@ -18,7 +18,7 @@ export function diorama(kind: NodeKind, region: number): HTMLElement {
       d.append(campfire()); put(tree, 180, 140, 410, 'tree away'); put(low, 130 * S, 1150, 420, 'away'); break;
     case 'feast': put(tree, 180, 150, 420, 'tree'); put(low, 130 * S, 1120, 440); put('p_hay', 120, 1090, 640); d.append(at(drawn('bento', 190), 180, 648)); break;
     case 'shop': { const rug = el('div', 'rug'); rug.append(scenery('shop')); d.append(rug); const f = shadow('giant'); f.classList.add('under'); d.append(at(f, 186, 680)); put('q_ride', 330, 186, 672, 'courier', true); break; }
-    case 'gift': put(tree, 200, 1080, 420, 'tree'); put(tree, 160, 220, 400, 'tree', true); put('o_gift', 200, 640, 470); put(low, 110 * S, 850, 440); put('p_grass', 66, 470, 470); put(small, 46 * S + 8, 800, 480); break;
+    case 'gift': put(tree, 200, 1080, 420, 'tree'); put(tree, 160, 220, 400, 'tree', true); put(low, 110 * S, 900, 325); put('p_grass', 66, 470, 470); put(small, 46 * S + 8, 800, 480); break;
     default: put(low, 120 * S, 200, 420);
   }
   return d;
