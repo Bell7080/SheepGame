@@ -19,7 +19,7 @@ html,body{height:100%;background:#120a19;overflow:hidden;font-family:JungGyang,"
 .veil{position:absolute;inset:0;background:#120a19;opacity:0;pointer-events:none;z-index:60}
 .scene{position:absolute;inset:0;z-index:10}
 /* 배차 담당 양은 오른쪽을 본다. 말풍선은 그 입 앞에 뜬다. */
-.line{position:absolute;left:772px;top:58px;width:max-content;max-width:310px;text-align:center;z-index:20;padding:10px 18px;border-radius:20px;background:#fff0db;border:4px solid var(--ink);color:var(--ink);font-size:20px;line-height:1.32;word-break:keep-all;text-wrap:balance;pointer-events:none;transform-origin:0 70%}
+.line{position:absolute;left:772px;top:58px;width:max-content;max-width:310px;z-index:20;padding:10px 18px;border-radius:20px;background:#fff0db;border:4px solid var(--ink);color:var(--ink);font-size:20px;line-height:1.32;word-break:keep-all;text-wrap:balance;pointer-events:none;transform-origin:0 70%}
 .line:empty{display:none}.say{display:block;text-wrap:balance}.clause{display:inline-block;text-wrap:balance}.guide i{font-style:normal}:is(.line,.speech,.talk) i{font-style:normal;visibility:hidden}:is(.line,.speech,.talk) i.on{visibility:visible}:is(.line,.speech,.talk) em{font-style:normal;color:#d8432f;white-space:nowrap}@keyframes letter{from{opacity:0}}
 .line::before{content:"";position:absolute;left:-21px;bottom:16px;border:solid #0000;border-width:9px 21px 9px 0;border-right-color:var(--ink)}.line::after{content:"";position:absolute;left:-12px;bottom:19px;border:solid #0000;border-width:6px 14px 6px 0;border-right-color:#fff0db}
 #stage[data-scene=battle] .line{top:12px;font-size:18px;padding:7px 15px}
@@ -54,7 +54,7 @@ html,body{height:100%;background:#120a19;overflow:hidden;font-family:JungGyang,"
 .btn.sift-b{display:flex;align-items:center;justify-content:center;gap:6px;height:46px;padding:0 10px;font-size:19px;white-space:nowrap}.sift-b .ic{width:24px;height:24px}.sift-b b{font-weight:400}.sift-b .tier{margin:0}
 .sift-b.on[data-by]::after{content:"";width:12px;height:9px;background:url(ui/tri.png) center/100% 100% no-repeat}.sift-b.on.back::after{rotate:180deg}
 /* 닫기, 나가기, 건너뛰기, 취소는 모두 이 붉은 단추(응태). 그림은 70-skin.css */
-.btn.shut{min-width:136px;padding:16px 26px 9px;color:#fff;font-size:24px;line-height:1.2;white-space:nowrap;-webkit-text-stroke:6px #1c1418;paint-order:stroke fill}
+.btn.shut{min-width:136px;padding:12px 26px 11px;color:#fff;font-size:24px;line-height:1.2;white-space:nowrap;-webkit-text-stroke:6px #1c1418;paint-order:stroke fill}
 .overlay h2{font-weight:400;font-size:34px;color:var(--gold)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 

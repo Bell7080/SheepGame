@@ -5,7 +5,7 @@
 .mapside{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#1d1226e6 0,#1d1226b8 250px,#0000 372px),linear-gradient(#1d1226cc,#0000 92px)}
 #stage[data-scene=map] :is(.teller,.hedge){z-index:11;pointer-events:none}#stage[data-scene=map] .teller{left:172px;top:476px}#stage[data-scene=map] .hedge{left:12px;top:650px}
 #stage[data-scene=map] .line{left:28px;top:auto;bottom:252px;max-width:300px;transform-origin:50% 100%}
-#stage[data-scene=map] .line::before{left:140px;bottom:-21px;border-width:21px 9px 0 9px;border-color:var(--ink) #0000 #0000}#stage[data-scene=map] .line::after{left:143px;bottom:-12px;border-width:14px 6px 0 6px;border-color:#fff0db #0000 #0000}
+#stage[data-scene=map] .line::before{left:50%;bottom:-21px;border-width:21px 9px 0 9px;border-color:var(--ink) #0000 #0000}#stage[data-scene=map] .line::after{left:143px;bottom:-12px;border-width:14px 6px 0 6px;border-color:#fff0db #0000 #0000}
 .legend{position:absolute;left:30px;top:122px;display:grid;gap:1px}
 .key{display:flex;align-items:center;gap:12px;font-size:22px;color:#fff6e6;background:none!important;cursor:help;-webkit-text-stroke:5px #1c1418;paint-order:stroke fill}.key:hover{color:#ffe27a}
 .key i{width:48px;height:37px;display:grid;place-items:center}
