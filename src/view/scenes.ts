@@ -1,7 +1,7 @@
 // 이벤트마다 다른 소품. 들판에 바로 놓는 소품들이다. 아틀라스 조각과 굵은 외곽선 SVG로 만든다.
 import type { NodeKind } from '../sim/types';
 import { icon } from '../art/icons';
-import { piece, portrait } from '../art/portraits';
+import { piece, portrait, shadow } from '../art/portraits';
 import { campfire } from './campfire';
 import { el } from './dom';
 import { scenery } from './scenery';
@@ -23,7 +23,7 @@ export function diorama(kind: NodeKind, region: number): HTMLElement {
     case 'fire':
       d.append(campfire()); put(tree, 180, 140, 410, 'tree away'); put(low, 130 * S, 1150, 420, 'away'); break;
     case 'feast': put(tree, 180, 150, 420, 'tree'); put(low, 130 * S, 1120, 440); put('p_hay', 120, 1090, 640); html(BENTO, 180, 640); break;
-    case 'shop': { const rug = el('div', 'rug'); rug.append(scenery('shop')); d.append(rug); put('q_ride', 330, 186, 672, 'courier', true); break; }
+    case 'shop': { const rug = el('div', 'rug'); rug.append(scenery('shop')); d.append(rug); const f = shadow('giant'); f.classList.add('under'); d.append(at(f, 186, 680)); put('q_ride', 330, 186, 672, 'courier', true); break; }
     case 'gift': put(tree, 200, 1080, 420, 'tree'); put(tree, 160, 220, 400, 'tree', true); put('o_gift', 200, 640, 470); put(low, 110 * S, 850, 440); put('p_grass', 66, 470, 470); put(small, 46 * S + 8, 800, 480); break;
     default: put(low, 120 * S, 200, 420);
   }

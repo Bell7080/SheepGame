@@ -43,7 +43,7 @@
 .aura i{position:absolute;left:calc(4% + var(--i)*17%);bottom:42%;width:19px;height:19px;opacity:0;animation:floaty 2s calc(var(--i)*-.47s) infinite steps(9)}.aura i svg{display:block}@keyframes floaty{15%{opacity:1}80%{opacity:1}to{translate:0 -96px;rotate:24deg;opacity:0}}
 .hcard .aura,.card .aura{width:calc(126px + var(--n)*5px);bottom:26px}
 .fed{font-size:15px;margin-top:4px;color:#8a3b63}
-.u-shadow{position:absolute;left:14px;top:92px;width:98px;height:22px;border-radius:50%;background:#1f102a55}
+.unit>.floor{bottom:16px;width:calc(var(--sz,1)*116px)}
 .unit .c-pow{left:2px;top:88px}.unit .c-hp{right:2px;top:88px}
 .unit .c-sig{position:absolute;left:40px;right:40px;top:104px;z-index:2}.unit .c-sig .ic{width:24px;height:24px;stroke:#1c1418;filter:drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff)}.unit .c-sig.many .ic{width:18px;height:18px}
 .unit.mine{cursor:grab}.unit.mine .portrait{filter:drop-shadow(3px 0 0 #b9f25a) drop-shadow(-3px 0 0 #b9f25a) drop-shadow(0 3px 0 #b9f25a) drop-shadow(0 -3px 0 #b9f25a)}
