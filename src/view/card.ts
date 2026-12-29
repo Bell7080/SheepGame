@@ -2,7 +2,7 @@
 import { CARDS, MEALS, SIGILS, SNACKS, TIERS, priceOf, tierOf, total, type SnackId } from '../sim/cards';
 import type { Card, Price, Tier, Unit } from '../sim/types';
 import { icon } from '../art/icons';
-import { artwork, fatness, plump } from '../art/portraits';
+import { artwork, fatness, plump, shadow } from '../art/portraits';
 import { bit, flames } from '../art/aura';
 import { el, tip } from './dom';
 
@@ -43,7 +43,7 @@ export function handEl(c: Card): HTMLElement {
 }
 export function unitEl(u: Unit, power: number): HTMLElement {
   const e = el('div', 'unit s-' + u.side); e.dataset.uid = String(u.uid); e.dataset.id = u.id;
-  aura(e, u); e.append(el('div', 'u-wall'), el('div', 'u-shadow'));
+  aura(e, u); e.append(el('div', 'u-wall'), shadow(u.id, fatness(u.fed) * (u.n > 1 ? 1.15 : 1)));
   // 합친 양은 뒤에 한 마리씩 더 겹쳐 서고 덩치도 커진다
   if (u.n > 1) { e.classList.add('pack'); e.style.setProperty('--big', String(Math.min(1.3, 1 + (u.n - 1) * 0.1))); for (let i = Math.min(3, u.n) - 1; i > 0; i--) { const m = plump(u.id, u.fed); m.classList.add('mate', 'm' + i); e.append(m); } e.append(el('div', 'u-n', '×' + u.n)); }
   e.append(plump(u.id, u.fed), el('div', 'u-wool'), marks(u), ...badges(u, power)); refreshUnit(e, u, power); return e;

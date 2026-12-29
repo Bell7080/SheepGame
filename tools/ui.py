@@ -48,6 +48,9 @@ def land():
 def flat(im):
     """늘어나는 틀의 바탕색 얼룩을 고르게 편다. 안 그러면 조각 경계에 옅은 줄이 선다"""
     a = np.asarray(im).copy(); h, w = a.shape[:2]; c = np.median(a[int(h * .4):int(h * .6), int(w * .4):int(w * .6), :3].reshape(-1, 3), 0); near = (np.abs(a[..., :3] - c).max(-1) < 16) & (a[..., 3] > 250); a[near, :3] = c; return Image.fromarray(a)
+def red(im):
+    """돌격 단추(응태: 붉은색으로). 노란 칠만 붉게 바꾸고 양털과 선은 그대로 둔다"""
+    a = np.asarray(im).astype(float).copy(); hi, lo = a[..., :3].max(-1), a[..., :3].min(-1); k = np.clip((hi - lo) / np.maximum(hi, 1) * 1.6, 0, 1)[..., None]; a[..., :3] = a[..., :3] * (1 - k) + np.array([229, 68, 77]) * (hi / 253)[..., None] * k; return Image.fromarray(a.clip(0, 255).astype(np.uint8))
 def trim(im): return im.crop(im.getchannel('A').point(lambda v: 255 * (v > 8)).getbbox())
 if __name__ == '__main__':
     for d in (D + '/parts', U + '/Sprites'): os.makedirs(d, exist_ok=True)
@@ -60,6 +63,7 @@ if __name__ == '__main__':
             else: made[n] = im
     fences(made['fence']); made['arch'], made['arch-fill'] = arch(made['rail'], 'arch', 4), arch(trim(made['rail-fill']), 'arch-fill', -3)
     for n in ('tag', 'tri'): made[n] = biggest(made[n])
+    made['btn-turn-red'] = red(made['btn-turn'])
     for n in ('dot-light', 'dot-dark'): made[n] = thick(pad(made[n], 12))
     a = np.asarray(made['die-plain']).astype(float); a[..., :3] *= np.array([160, 220, 240]) / [255, 242, 224]; made['die-3'] = Image.fromarray(a.clip(0, 255).astype(np.uint8))
     for n, im in made.items():

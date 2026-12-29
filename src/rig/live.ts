@@ -20,13 +20,14 @@ const open = (): Promise<Book | null> => (book ??= fetch('rig/meta.json').then(r
 /** 모아 그리는 캔버스 크기. 막타 컷씬(1920×1080)이 들어가야 한다 */
 const SIDE = 2048, TALL = 1152, SHRINK = 0.6, KEEP = 16;
 const pics = new Map<string, Promise<ImageBitmap | null>>(), molds = new Map<string, Rig>();
-const picture = (key: string): Promise<ImageBitmap | null> => {
-  let p = pics.get(key); if (!p) { const i = new Image(); i.src = `rig/${key}.webp`; p = i.decode().then(() => createImageBitmap(i, { resizeWidth: Math.round(i.width * SHRINK), resizeHeight: Math.round(i.height * SHRINK), resizeQuality: 'high', premultiplyAlpha: 'premultiply' })).catch(() => null); pics.set(key, p); } return p;
-};
+const load = (key: string, z: number): Promise<ImageBitmap | null> => { const i = new Image(); i.src = `rig/${key}.webp`; return i.decode().then(() => createImageBitmap(i, { resizeWidth: Math.round(i.width * z), resizeHeight: Math.round(i.height * z), resizeQuality: 'high', premultiplyAlpha: 'premultiply' })).catch(() => null); };
+const picture = (key: string): Promise<ImageBitmap | null> => { let p = pics.get(key); if (!p) { p = load(key, SHRINK); pics.set(key, p); } return p; };
+/** 크게 보여 줄 때(시작 화면)의 배율. 이 그림은 화면을 떠날 때 drop으로 바로 내린다 */
+const FINE = 0.9;
 export interface Puppet { rig: Rig; img: ImageBitmap; meta: Meta; fit: Spot }
-/** 아틀라스 이름(c_, g_, l_)의 관절 그림을 새로 하나 세운다. 없으면 null */
-export async function puppet(id: string): Promise<Puppet | null> {
-  pen(); const b = await open(), f = b?.fit[id]; if (!b || !f) return null; const img = await picture(f[0]); if (!img) return null;
+/** 아틀라스 이름(c_, g_, l_)의 관절 그림을 새로 하나 세운다. 없으면 null. fine이면 또렷한 큰 그림을 따로 받는다(다 쓰면 drop) */
+export async function puppet(id: string, fine = false): Promise<Puppet | null> {
+  pen(); const b = await open(), f = b?.fit[id]; if (!b || !f) return null; const img = await (fine ? load(f[0], FINE) : picture(f[0])); if (!img) return null;
   const meta = b.meta[f[0]], def = rigOf(f[0], meta); let mold = molds.get(f[0]); if (!mold) { mold = new Rig(def, meta); molds.set(f[0], mold); }
   const rig = new Rig(def, meta, mold); rig.planted = id[0] !== 'c'; return { rig, img, meta, fit: { s: f[1], x: f[2], y: f[3] } };
 }
@@ -55,6 +56,7 @@ class Pen {
     g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR); g.texParameterf(g.TEXTURE_2D, g.TEXTURE_MAX_LOD, 1); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE);
     this.tex.set(img, { t, used: now }); return t;
   }
+  forget(img: ImageBitmap): void { const o = this.tex.get(img); if (o) { this.g.deleteTexture(o.t); this.tex.delete(img); } }
   zoom(_w: number, _h: number): number { return 1; }
   /** 그리는 도중에 끊겼으면 빈 그림을 옮기지 않게 확인한다 */
   get lost(): boolean { return this.dead || this.g.isContextLost(); }
@@ -79,6 +81,9 @@ function pen(): Pen | Soft {
 export function paint(g: CanvasRenderingContext2D, rig: Rig, img: ImageBitmap, w: number, h: number): void {
   const p = pen(); p.clear(); p.draw(rig, img, 0, 0, w, h); const z = p.zoom(w, h); if (!p.lost) g.drawImage(p.cv, 0, 0, w * z, h * z, 0, 0, w, h);
 }
+
+/** 크게 받은 그림을 메모리에서 내린다 */
+export const drop = (img: ImageBitmap): void => { if (thePen instanceof Pen) thePen.forget(img); img.close(); };
 
 // ───── 화면의 그림들 ─────
 const all = new Set<Live>(), byBox = new WeakMap<Element, Live>(), eye = { x: 0, y: 0, t: -1e9 };

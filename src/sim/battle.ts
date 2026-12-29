@@ -88,6 +88,8 @@ export class Battle {
   hook(kind: 0 | 1 | 2): Ev[] {
     return this.log(() => { if (!this.canHook()) throw new Error('더 굴릴 수 없다'); this.hooked = true; this.ev.push({ t: 'relic', id: 'crook' }); this.toss([this.dice[kind]], true); this.settle(); });
   }
+  /** 이번 차례에는 더 굴리지 않는다 */
+  passHook(): void { this.hooked = true; }
   play(c: Card, at: number): Ev[] {
     return this.log(() => {
       if (!this.canPlay(c)) throw new Error('낼 수 없다'); const s = this.side, m = this.camp(s), had = m.snacks;
@@ -234,7 +236,7 @@ export class Battle {
     if (this.has('cracker') && (c.double || c.triple)) { this.ev.push({ t: 'relic', id: 'cracker' }); this.hitLeader('e', c.triple ? 3 : 1); }
     if (this.has('rope') && c.run) { this.ev.push({ t: 'relic', id: 'rope' }); this.draw('p'); }
     if (this.has('stroller') && (c.double || c.triple)) { this.ev.push({ t: 'relic', id: 'stroller' }); for (let i = 0; i < (c.triple ? 2 : 1); i++) this.put('p', 'lamb', this.p.board.length); }
-    if (list.some(d => d.id === LAMB && d.value)) this.put('p', 'lamb', this.p.board.length);
+    if (list.some(d => d.id === LAMB && d.value)) { this.ev.push({ t: 'relic', id: 'woolly' }); this.put('p', 'lamb', this.p.board.length); }
     return list;
   }
   /** 차례가 오면 양치기는 주사위를 한 번 굴려 간식을 얻는다. 상대의 먹이는 하나 늘어 가득 찬다 */

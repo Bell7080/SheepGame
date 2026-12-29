@@ -5,7 +5,7 @@ import { REGIONS } from '../sim/leaders';
 import { BACKDROPS } from '../art/backdrops';
 import { icon } from '../art/icons';
 import { piece } from '../art/portraits';
-import { anim, button, clock, el, tip } from './dom';
+import { anim, button, clock, el, tip, rich } from './dom';
 import { cardEl, describe, itemTag, relicTag } from './card';
 import { typeOut, type Say, type Typing } from './talk';
 import { toneLayers } from './tone';
@@ -41,7 +41,7 @@ export class Stage {
   constructor() {
     this.line.setAttribute('role', 'status');
     const hedge = el('div', 'hedge'); hedge.append(piece('p_hedge', 320));
-    this.root.append(this.field, this.teller.canvas, hedge, el('div', 'air'), this.scene, this.line, this.bar, this.tipBox, ...toneLayers(), this.veil);
+    this.root.append(this.field, this.teller.canvas, hedge, el('div', 'air'), this.scene, this.line, this.bar, this.procs, this.tipBox, ...toneLayers(), this.veil);
     const fit = () => { const k = Math.min(innerWidth / 1280, innerHeight / 720); this.root.style.transform = `translate(-50%,-50%) scale(${k})`; };
     addEventListener('resize', fit); fit();
     this.root.addEventListener('pointerover', e => { const i = (e.target as HTMLElement).closest('[data-tip]') as HTMLElement | null; this.hint(i?.dataset.tip ?? '', i); });
@@ -64,6 +64,13 @@ export class Stage {
   }
   /** 힘을 낸 유물이 튀어 오른다 */
   flash(r: RelicId): void { const e = this.bar.querySelector(`[data-relic=${r}]`); if (e) void anim(e, [{ transform: 'none' }, { transform: 'scale(1.7) rotate(-8deg)' }, { transform: 'none' }], 460); }
+  private readonly procs = el('div', 'procs');
+  /** 유물이 힘을 냈다. 왼쪽에 유물과 설명을 띄웠다가 치운다 */
+  proc(r: RelicId): void {
+    this.flash(r); if (!clock.speed) return; const d = RELICS[r]; this.procs.querySelector(`[data-proc=${r}]`)?.remove();
+    const e = el('div', 'proc', `<i class="sticker t${d.tier}">${icon(r)}</i><b>${d.name}</b><p>${rich(d.text)}</p>`); e.dataset.proc = r; this.procs.append(e); while (this.procs.children.length > 3) this.procs.firstElementChild!.remove();
+    void anim(e, [{ transform: 'translateX(-110%)' }, { transform: 'translateX(10px)', offset: 0.08 }, { transform: 'none', offset: 0.12 }, { transform: 'none', opacity: 1, offset: 0.92 }, { transform: 'translateX(-30px)', opacity: 0 }], 3000, { easing: 'linear' }).then(() => e.remove());
+  }
   /** 카드에 올리면 설명이 뜨게 한다. */
   explain(e: HTMLElement, c: Card | Unit): HTMLElement { e.dataset.tip = describe(c); return e; }
 region(i: number): void { const t = REGIONS[i].tint; this.root.dataset.region = t; if (t === 'meadow') this.sky('night'); else { this.now = null; this.field.replaceChildren(); this.field.style.backgroundImage = `url(${BACKDROPS[t]})`; } }
