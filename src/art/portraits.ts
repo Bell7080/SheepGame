@@ -4,6 +4,7 @@ import type { Snacks } from '../sim/types';
 import { wake, type Spot } from '../rig/live';
 import { ATLAS, RECTS } from './atlas';
 import { PAINTED } from './icons';
+import { keep } from './keep';
 
 let sheet: HTMLImageElement | null = null;
 export async function loadAtlas(): Promise<void> { const i = new Image(); i.src = ATLAS; await i.decode(); sheet = i; paintIcons(); }
@@ -27,20 +28,19 @@ export function piece(name: string, w: number, flip = false): HTMLCanvasElement 
   const [, , pw, ph] = RECTS[name], c = document.createElement('canvas');
   c.width = w * 2; c.height = Math.round((w * 2 * ph) / pw); c.className = 'piece';
   c.style.width = w + 'px'; c.style.height = c.height / 2 + 'px';
-  stamp(c.getContext('2d')!, name, c.width / 2, c.height / 2, c.width, { flip });
+  keep(c, () => stamp(c.getContext('2d')!, name, c.width / 2, c.height / 2, c.width, { flip }));
   return c;
 }
 /** 몸집 차이. 적지 않으면 0.92 */
 const SIZE: Record<string, number> = { lamb: 0.7, giant: 1, bear: 1, wolf: 1, kit: 0.8, chick: 0.7, ferret: 0.7, kitten: 0.7, hoglet: 0.7, pup: 0.7, piglet: 0.7 };
-const cache = new Map<string, HTMLCanvasElement>();
 /** 그림 상자. 캔버스는 상자보다 양옆과 위로(낙서는 아래로도) 조금 넓어서 크게 움직여도 잘리지 않는다. side, top, foot은 상자 크기에 대한 비율. sink는 그림을 상자 아래로 내려 잘린 밑동을 숨기는 비율 */
 interface Frame { w: number; h: number; k: number; pad: number; side: number; top: number; foot: number; sink?: number }
 function draw(name: string, cls: string, f: Frame, fed?: Snacks): HTMLElement {
   const ox = Math.round(f.w * f.side), oy = Math.round(f.h * f.top), W = f.w + ox * 2, H = f.h + oy + Math.round(f.h * f.foot), spot = place(name, f, ox, oy);
-  let src = cache.get(cls + name); if (!src) { src = document.createElement('canvas'); src.width = W; src.height = H; if (spot) { const [, , pw, ph] = RECTS[name]; stamp(src.getContext('2d')!, name, spot.x + (pw * spot.s) / 2, spot.y + (ph * spot.s) / 2, pw * spot.s); } cache.set(cls + name, src); }
-  const box = document.createElement('span'), c = document.createElement('canvas'), g = c.getContext('2d')!; box.className = cls + ' live'; c.width = W; c.height = H; g.drawImage(src, 0, 0);
+  const box = document.createElement('span'), c = document.createElement('canvas'), g = c.getContext('2d')!; box.className = cls + ' live'; c.width = W; c.height = H; let wash: CanvasGradient | null = null;
+  keep(c, () => { g.clearRect(0, 0, W, H); if (spot) { const [, , pw, ph] = RECTS[name]; stamp(g, name, spot.x + (pw * spot.s) / 2, spot.y + (ph * spot.s) / 2, pw * spot.s); } wash = fed ? stain(g, W, H, fed) : null; });
   Object.assign(c.style, { left: (-ox / f.w) * 100 + '%', top: (-oy / f.h) * 100 + '%', width: (W / f.w) * 100 + '%', height: (H / f.h) * 100 + '%' }); box.append(c);
-  const wash = fed ? stain(g, W, H, fed) : null; if (spot) wake(box, c, name, spot, wash && [wash, washOf(fed!)]); return box;
+  if (spot) wake(box, c, name, spot, wash && [wash, washOf(fed!)]); return box;
 }
 /** 조각을 상자 안에 아래 가장자리에 맞춰 넣는 자리 */
 function place(name: string, f: Frame, ox: number, oy: number): Spot | null {

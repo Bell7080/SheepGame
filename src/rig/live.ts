@@ -1,5 +1,6 @@
 // 살아 움직이는 그림. portraits.ts가 만든 정지 그림(아틀라스 조각) 위에, 준비되는 대로 관절 그림을 같은 자리에 겹쳐 그린다.
 // 관절 그림은 rig/ 폴더에서 필요할 때 받는다. 못 받거나 WebGL이 없으면 정지 그림이 그대로 남는다.
+// 그래픽 메모리를 아끼려고 그림은 줄여서 올리고(SHRINK), 초당 서른 번까지만 그린다. 그래픽이 끊기면 정지 그림으로 돌아갔다가 다시 시도한다.
 // WebGL 캔버스 한 장에 모두 모아 그린 뒤 각 캔버스로 옮긴다(캔버스마다 WebGL을 두면 브라우저가 개수를 막는다).
 import { calm, clock } from '../view/dom';
 import { rigOf } from './defs.js';
@@ -11,16 +12,17 @@ interface Book { fit: Record<string, [key: string, s: number, x: number, y: numb
 export interface Spot { s: number; x: number; y: number }
 /** 몸에 밴 색과 진하기 */
 type Wash = [CanvasGradient, number];
-interface Live { cv: HTMLCanvasElement; g: CanvasRenderingContext2D; box: HTMLElement; id: string; spot: Spot; rig: Rig | null; img: HTMLImageElement | null; asked: boolean; wash: Wash | null; rate: number; seen: number; at: DOMRect | null; atT: number; todo: [act: string, ms: number] | null; /** 되풀이하는 동작을 그만둘 시각 */ until: number }
+interface Live { cv: HTMLCanvasElement; g: CanvasRenderingContext2D; box: HTMLElement; id: string; spot: Spot; rig: Rig | null; img: ImageBitmap | null; owe: number; asked: boolean; wash: Wash | null; rate: number; seen: number; at: DOMRect | null; atT: number; todo: [act: string, ms: number] | null; /** 되풀이하는 동작을 그만둘 시각 */ until: number }
 
 let book: Promise<Book | null> | null = null;
 const open = (): Promise<Book | null> => (book ??= fetch('rig/meta.json').then(r => (r.ok ? (r.json() as Promise<Book>) : null)).catch(() => null));
-const SIDE = 2048;
-const pics = new Map<string, Promise<HTMLImageElement | null>>(), molds = new Map<string, Rig>();
-const picture = (key: string): Promise<HTMLImageElement | null> => {
-  let p = pics.get(key); if (!p) { const i = new Image(); i.src = `rig/${key}.webp`; p = i.decode().then(() => i, () => null); pics.set(key, p); } return p;
+/** 모아 그리는 캔버스 크기. 막타 컷씬(1920×1080)이 들어가야 한다 */
+const SIDE = 2048, TALL = 1152, SHRINK = 0.6, KEEP = 16;
+const pics = new Map<string, Promise<ImageBitmap | null>>(), molds = new Map<string, Rig>();
+const picture = (key: string): Promise<ImageBitmap | null> => {
+  let p = pics.get(key); if (!p) { const i = new Image(); i.src = `rig/${key}.webp`; p = i.decode().then(() => createImageBitmap(i, { resizeWidth: Math.round(i.width * SHRINK), resizeHeight: Math.round(i.height * SHRINK), resizeQuality: 'high', premultiplyAlpha: 'premultiply' })).catch(() => null); pics.set(key, p); } return p;
 };
-export interface Puppet { rig: Rig; img: HTMLImageElement; meta: Meta; fit: Spot }
+export interface Puppet { rig: Rig; img: ImageBitmap; meta: Meta; fit: Spot }
 /** 아틀라스 이름(c_, g_, l_)의 관절 그림을 새로 하나 세운다. 없으면 null */
 export async function puppet(id: string): Promise<Puppet | null> {
   if (!pen()) return null; const b = await open(), f = b?.fit[id]; if (!b || !f) return null; const img = await picture(f[0]); if (!img) return null;
@@ -33,7 +35,7 @@ export const warm = (id: string): void => { if (!calm()) void open().then(b => {
 // ───── WebGL ─────
 /** 관절 그림을 그리는 붓. 여러 캐릭터를 한 캔버스의 다른 자리에 그린다 */
 class Pen {
-  private readonly tex = new Map<HTMLImageElement, { t: WebGLTexture; used: number }>();
+  private readonly tex = new Map<ImageBitmap, { t: WebGLTexture; used: number }>();
   private readonly res: WebGLUniformLocation; private readonly tint: WebGLUniformLocation; dead = false;
   constructor(private readonly g: WebGL2RenderingContext, readonly cv: HTMLCanvasElement) {
     const make = (t: number, s: string): WebGLShader => { const o = g.createShader(t)!; g.shaderSource(o, s); g.compileShader(o); return o; }, p = g.createProgram()!;
@@ -44,43 +46,47 @@ class Pen {
     g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); this.res = g.getUniformLocation(p, 'r')!; this.tint = g.getUniformLocation(p, 'f')!;
     cv.addEventListener('webglcontextlost', () => { this.dead = true; });
   }
-  private texture(img: HTMLImageElement): WebGLTexture {
+  private texture(img: ImageBitmap): WebGLTexture {
     const now = performance.now(), had = this.tex.get(img); if (had) { had.used = now; return had.t; } const g = this.g, t = g.createTexture()!;
     // 오래 안 쓴 그림은 비디오 메모리에서 내린다
-    if (this.tex.size >= 28) { const [i, o] = [...this.tex].reduce((a, b) => (a[1].used < b[1].used ? a : b)); if (now - o.used > 1000) { g.deleteTexture(o.t); this.tex.delete(i); } }
-    g.bindTexture(g.TEXTURE_2D, t); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, img); g.generateMipmap(g.TEXTURE_2D);
-    g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR); g.texParameterf(g.TEXTURE_2D, g.TEXTURE_MAX_LOD, 2); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE);
+    if (this.tex.size >= KEEP) { const [i, o] = [...this.tex].reduce((a, b) => (a[1].used < b[1].used ? a : b)); if (now - o.used > 1000) { g.deleteTexture(o.t); this.tex.delete(i); } }
+    g.bindTexture(g.TEXTURE_2D, t); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, img); g.generateMipmap(g.TEXTURE_2D);
+    g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR); g.texParameterf(g.TEXTURE_2D, g.TEXTURE_MAX_LOD, 1); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE);
     this.tex.set(img, { t, used: now }); return t;
   }
-  clear(): void { const g = this.g; g.viewport(0, 0, SIDE, SIDE); g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT); }
+  /** 그리는 도중에 끊겼으면 빈 그림을 옮기지 않게 확인한다 */
+  get lost(): boolean { return this.dead || this.g.isContextLost(); }
+  clear(): void { const g = this.g; g.viewport(0, 0, SIDE, TALL); g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT); }
   /** 캔버스의 (x, y)에서 w×h 칸에 그린다. 칸을 넘는 곳은 잘린다 */
-  draw(rig: Rig, img: HTMLImageElement, x: number, y: number, w: number, h: number): void {
+  draw(rig: Rig, img: ImageBitmap, x: number, y: number, w: number, h: number): void {
     const g = this.g, L = rig.list(); let nv = 0, ni = 0; for (const p of L) { nv += p.n; ni += p.ix.length; } const v = new Float32Array(nv * 4), ix = new Uint16Array(ni); let a = 0, b = 0;
     for (const p of L) { for (const i of p.ix) ix[b++] = i + a; for (let i = 0; i < p.n; i++) { const o = (a + i) * 4; v[o] = p.out[i * 2]; v[o + 1] = p.out[i * 2 + 1]; v[o + 2] = p.uv[i * 2]; v[o + 3] = p.uv[i * 2 + 1]; } a += p.n; }
-    g.viewport(x, SIDE - y - h, w, h); g.uniform2f(this.res, w, h); g.bindTexture(g.TEXTURE_2D, this.texture(img)); g.uniform1f(this.tint, rig.tint);
+    g.viewport(x, TALL - y - h, w, h); g.uniform2f(this.res, w, h); g.bindTexture(g.TEXTURE_2D, this.texture(img)); g.uniform1f(this.tint, rig.tint);
     g.bufferData(g.ARRAY_BUFFER, v, g.DYNAMIC_DRAW); g.bufferData(g.ELEMENT_ARRAY_BUFFER, ix, g.DYNAMIC_DRAW); g.drawElements(g.TRIANGLES, ni, g.UNSIGNED_SHORT, 0);
   }
 }
-let thePen: Pen | null | undefined;
+let thePen: Pen | null | undefined, losses = 0, again = 0;
 function pen(): Pen | null {
-  if (thePen?.dead) thePen = null; if (thePen !== undefined) return thePen;
-  const cv = document.createElement('canvas'); cv.width = cv.height = SIDE; const g = cv.getContext('webgl2', { premultipliedAlpha: true, antialias: true, alpha: true }); return (thePen = g ? new Pen(g, cv) : null);
+  // 끊기면 잠시 쉬었다가 다시 만든다. 세 번째부터는 정지 그림으로 둔다
+  if (thePen?.lost) { thePen = null; again = ++losses < 3 ? performance.now() + 2500 * losses : Infinity; pics.clear(); for (const l of all) { l.rig = l.img = null; l.asked = false; l.box.classList.remove('alive'); } }
+  if (thePen === null && again && performance.now() > again) { thePen = undefined; again = 0; } if (thePen !== undefined) return thePen;
+  const cv = document.createElement('canvas'); cv.width = SIDE; cv.height = TALL; const g = cv.getContext('webgl2', { premultipliedAlpha: true, antialias: false, alpha: true }); return (thePen = g ? new Pen(g, cv) : null);
 }
 /** 캐릭터 하나를 2D 캔버스에 바로 그린다. rig의 자리는 캔버스 픽셀 */
-export function paint(g: CanvasRenderingContext2D, rig: Rig, img: HTMLImageElement, w: number, h: number): void {
-  const p = pen(); if (!p) return; p.clear(); p.draw(rig, img, 0, 0, w, h); g.drawImage(p.cv, 0, 0, w, h, 0, 0, w, h);
+export function paint(g: CanvasRenderingContext2D, rig: Rig, img: ImageBitmap, w: number, h: number): void {
+  const p = pen(); if (!p) return; p.clear(); p.draw(rig, img, 0, 0, w, h); if (!p.lost) g.drawImage(p.cv, 0, 0, w, h, 0, 0, w, h);
 }
 
 // ───── 화면의 그림들 ─────
 const all = new Set<Live>(), byBox = new WeakMap<Element, Live>(), eye = { x: 0, y: 0, t: -1e9 };
-let running = false, last = 0, turn = 0, cost = 0, held = false;
+let running = false, last = 0, cost = 0, held = false;
 /** 컷씬이 화면을 덮는 동안 멈춘다 */
 export const hold = (on: boolean): void => { held = on; };
 export const holding = (): boolean => held;
 
 /** 정지 그림이 그려진 캔버스를 살린다. id는 아틀라스 이름, spot은 조각이 놓인 자리 */
 export function wake(box: HTMLElement, cv: HTMLCanvasElement, id: string, spot: Spot, wash: Wash | null = null): void {
-  if (calm()) return; const l: Live = { cv, g: cv.getContext('2d')!, box, id, spot, rig: null, img: null, asked: false, wash, rate: 1, seen: performance.now(), at: null, atT: 0, todo: null, until: 0 }; all.add(l); byBox.set(box, l);
+  if (calm()) return; const l: Live = { cv, g: cv.getContext('2d')!, box, id, spot, rig: null, img: null, owe: 0, asked: false, wash, rate: 1, seen: performance.now(), at: null, atT: 0, todo: null, until: 0 }; all.add(l); byBox.set(box, l);
   if (!running) { running = true; addEventListener('pointermove', e => { eye.x = e.clientX; eye.y = e.clientY; eye.t = performance.now(); }, { passive: true }); requestAnimationFrame(tick); }
 }
 const find = (e: Element | null | undefined): Live | undefined => (e ? byBox.get(e) ?? byBox.get(e.querySelector('.live:not(.mate)') ?? e) : undefined);
@@ -98,10 +104,11 @@ async function rise(l: Live): Promise<void> {
 }
 function tick(now: number): void {
   requestAnimationFrame(tick); if (held || !clock.speed || document.hidden) { last = now; return; }
-  // 무거운 컴퓨터에서는 덜 자주 그린다
-  if (++turn % (cost > 9 ? 3 : 2)) return; const p = pen(); if (!p) return; const t0 = performance.now(), dt = Math.min(0.06, (now - last) / 1000) * clock.speed; last = now;
+  // 모니터가 아무리 빨라도 초당 서른 번까지. 무거운 컴퓨터나 주사위가 화면을 덮은 동안은 더 드물게
+  if (now - last < (cost > 9 ? 46 : document.querySelector('.tray.big') ? 62 : 30)) return; const p = pen(); if (!p) return; const t0 = performance.now(), dt = Math.min(0.06, (now - last) / 1000) * clock.speed; last = now;
   let x = 0, y = 0, row = 0; let batch: [Live, number, number][] = [];
   const flush = (): void => {
+    if (p.lost) { batch = []; return; }
     for (const [l, bx, by] of batch) {
       const { g, cv, rig, wash } = l, { width: w, height: h } = cv; g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.clearRect(0, 0, w, h); g.drawImage(p.cv, bx, by, w, h, 0, 0, w, h);
       if (wash) { g.globalCompositeOperation = 'source-atop'; g.globalAlpha = wash[1]; g.fillStyle = wash[0]; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
@@ -114,6 +121,8 @@ function tick(now: number): void {
   for (const l of all) {
     if (!l.box.isConnected) { if (now - l.seen > 6000) all.delete(l); continue; } l.seen = now;
     if (!l.rig) { if (!l.asked) { l.asked = true; void rise(l); } continue; }
+    // 가만히 숨 쉬는 소환물과 손패는 두 번에 한 번
+    l.owe += dt; if (l.rig.act === 'idle' && l.owe < 0.055 && (l.id[0] === 'c' || l.box.classList.contains('artwork')) && l.box.classList.contains('alive')) continue; const step = l.owe; l.owe = 0;
     const r = l.rig, { width: w, height: h } = l.cv;
     // 원화는 마우스를 따라 고개를 돌린다
     if (l.id[0] !== 'c') {
@@ -121,7 +130,7 @@ function tick(now: number): void {
       r.lookT = now - eye.t < 4000 && b.width ? [clamp((eye.x - b.left - b.width / 2) / (b.width * 1.6), -1, 1) * 0.85, clamp((eye.y - b.top - b.height * 0.35) / (b.height * 1.6), -1, 1) * 0.85] : [0, 0];
     }
     if (l.until && now > l.until) { l.until = 0; r.play('idle', true); }
-    r.update(Math.min(0.05, dt * l.rate)); if (r.act === 'idle') l.rate = 1; if (x + w > SIDE) { x = 0; y += row; row = 0; } if (y + h > SIDE) { flush(); p.clear(); }
+    r.update(Math.min(0.05, step * l.rate)); if (step * l.rate > 0.05) r.update(Math.min(0.05, step * l.rate - 0.05)); if (r.act === 'idle') l.rate = 1; if (x + w > SIDE) { x = 0; y += row; row = 0; } if (y + h > TALL) { flush(); p.clear(); }
     p.draw(r, l.img!, x, y, w, h); batch.push([l, x, y]); x += w; row = Math.max(row, h);
   }
   flush(); cost += (performance.now() - t0 - cost) * 0.05;
