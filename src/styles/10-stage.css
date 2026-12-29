@@ -1,7 +1,7 @@
 /* 들판, 배차 담당 양, 표시줄, 단추 */
 :root{--ink:#4b1d33;--paper:#f7e3cf;--paper2:#e9c8b0;--night:#1d1226;--wood:#6b3f45;--gold:#ffcf66;--red:#d9525e;--moss:#8fae6b;--glow:#ffb867}
 *{box-sizing:border-box;margin:0}
-html,body{height:100%;background:#120a19;overflow:hidden;font-family:Jua,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--paper);-webkit-user-select:none;user-select:none;touch-action:manipulation}
+html,body{height:100%;background:#120a19;overflow:hidden;font-family:JungGyang,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--paper);-webkit-user-select:none;user-select:none;touch-action:manipulation}
 #stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;overflow:hidden;background:var(--night)}
 /* 들판: 지평선은 y 250 근처. 그림마다 다른 지평선을 크기와 위치로 맞춘다. */
 .field{position:absolute;inset:0;background-size:1280px 720px;background-position:50% 0;background-repeat:no-repeat;filter:brightness(.86)}
@@ -56,7 +56,7 @@ html,body{height:100%;background:#120a19;overflow:hidden;font-family:Jua,"Apple 
 .guide .portrait{position:absolute;left:4px;top:4px;width:78px;height:67px;animation:hop .5s infinite alternate}
 .guide .btn.small{margin-top:8px;font-size:18px;padding:4px 14px;background:var(--gold);box-shadow:0 3px 0 #2a1020}
 .guide [hidden],.guide[hidden],.guide-ring[hidden]{display:none}
-.guide-ring{position:absolute;z-index:43;border-radius:20px;border:5px solid var(--gold);box-shadow:0 0 0 4px var(--ink),0 0 30px #ffcf66;pointer-events:none;animation:glowing .5s infinite alternate}
+.guide-ring{position:absolute;z-index:43;border-radius:20px;border:5px solid var(--gold);box-shadow:0 0 0 4px var(--ink);pointer-events:none;animation:glowing .5s infinite alternate}
 /* 사용 아이템 칸과 유물 선반. 둘 다 테두리 없이 아이콘만 놓는다 */
 .pack-row{display:flex;gap:8px}.potion{display:grid;place-items:center;width:46px;height:46px;padding:0;border:0;background:none}.bar .potion .ic{width:42px;height:42px}.potion.empty .ic{filter:grayscale(1) brightness(.35);opacity:.4}.potion.item{cursor:help;transition:scale .12s}.potion.item:hover{scale:1.15}[data-scene=battle] .potion.item{cursor:pointer}.potion.picked{--edge:#ff5a50!important;scale:1.25}
 .relics{position:absolute;left:0;top:58px;display:flex;flex-wrap:wrap;gap:8px;width:400px;pointer-events:none}.relics i{pointer-events:auto;display:grid;place-items:center;width:42px;height:42px;transition:scale .12s}.relics i:hover{scale:1.18}.bar .relics .ic{width:38px;height:38px}

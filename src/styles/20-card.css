@@ -8,16 +8,16 @@
 .c-pow.up,.c-hp.up{color:#c5ff8f}.c-hp.down{color:#ffd76a}
 .c-cost{position:absolute;left:-9px;top:-7px;z-index:3;display:grid;gap:1px}
 /* 간식 하나하나: 그림 위에 개수 */
-[data-snack]{position:relative;display:grid;place-items:center;width:36px;height:34px;font-style:normal}[data-snack] .ic{position:absolute;inset:0;width:34px;height:34px;stroke:#1c1418;stroke-width:1.9;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff)}[data-snack] b{position:absolute;right:-1px;bottom:-5px;font-weight:400;font-size:22px;line-height:1;color:#fff;-webkit-text-stroke:5px #1c1418;paint-order:stroke fill}[data-snack].lack b{color:#ff8d80}
+[data-snack]{position:relative;display:grid;place-items:center;width:36px;height:34px;font-style:normal}[data-snack] .ic{position:absolute;inset:0;width:34px;height:34px;stroke:#1c1418;stroke-width:1.9;filter:drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff)}[data-snack] b{position:absolute;right:-1px;bottom:-5px;font-weight:400;font-size:22px;line-height:1;color:#fff;-webkit-text-stroke:5px #1c1418;paint-order:stroke fill}[data-snack].lack b{color:#ff8d80}
 .artwork{display:block}
 /* 영입, 모닥불, 양 떼 보기. 자리는 124×174 */
 .card{position:relative;width:124px;height:174px;flex:none;color:var(--ink)}
 .card .artwork{position:absolute;left:-26px;top:0;width:175px;height:146px;pointer-events:none;filter:drop-shadow(0 4px 0 #1f102a55)}
 .card .mini{position:absolute;right:-16px;top:84px;width:62px;height:53px;z-index:2;filter:drop-shadow(0 2px 0 #1f102a77)}
 .card .c-name{left:-2px;right:-2px;top:126px;font-size:17px;line-height:35px;height:35px;z-index:2}
-.card .c-sig{position:absolute;left:36px;right:36px;top:154px;z-index:2}.card .c-sig .ic{width:22px;height:22px;filter:drop-shadow(0 0 2px #fff)}.card .c-sig.many .ic{width:18px;height:18px}
+.card .c-sig{position:absolute;left:36px;right:36px;top:154px;z-index:2}.card .c-sig .ic{width:22px;height:22px;filter:drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff)}.card .c-sig.many .ic{width:18px;height:18px}
 .card .c-pow{left:-6px;top:140px}.card .c-hp{right:-6px;top:140px}
-.card.t2::before,.hcard.t2::before,.peek.t2::before{content:"";position:absolute;left:-14px;top:-6px;width:calc(100% + 28px);height:88%;background:radial-gradient(closest-side,#ffe9a0dd,#ffd76a66 55%,#ffd76a00);animation:halo 2.4s ease-in-out infinite alternate;pointer-events:none}@keyframes halo{from{opacity:.6}}
+.card.t2::before,.hcard.t2::before,.peek.t2::before{content:"";position:absolute;left:50%;top:44%;width:128%;aspect-ratio:1;translate:-50% -50%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cpath d='M164 100L188 120L159 128L171 157L140 150L141 184L115 167L100 198L85 166L60 182L59 152L28 157L42 128L12 120L36 100L3 78L39 71L23 39L58 47L60 18L86 37L100 4L115 34L143 11L143 47L170 44L160 71L194 79z' fill='%23ffe27a' stroke='%23fff6e6' stroke-width='5' stroke-linejoin='round'/%3E%3C/svg%3E") 50%/contain no-repeat;opacity:.9;animation:halo 1.6s steps(2) infinite;pointer-events:none}@keyframes halo{50%{rotate:7deg}to{rotate:0deg}}
 /* 손에 든 양: 원화 */
 .hcard{position:absolute;width:112px;height:148px;transform:translate(-50%,-50%) rotate(var(--r,0deg));transition:left .2s,top .2s,transform .14s,filter .2s;cursor:pointer;touch-action:none;filter:brightness(.62) saturate(.7)}
 /* 옆으로 넓은 원화가 옆 양의 값과 숫자를 가리지 않게 손에서는 양 끝을 지운다. 전체는 크게 보기에서 */
@@ -26,24 +26,27 @@
 .hcard .c-pow{left:0;top:114px;width:36px;height:36px;font-size:24px;line-height:37px}.hcard .c-hp{right:0;top:114px;width:36px;height:36px;font-size:24px;line-height:37px}
 /* 해양은 얼굴이 그림 왼쪽 끝에 있어 값에 가려지므로 오른쪽으로 민다 */
 .hcard[data-id=ocean] .artwork{left:14px}.card[data-id=ocean] .artwork{left:4px}
-.hcard.can{filter:none}.hcard.can .artwork{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 9px #ffe27a)}
+.hcard.can{filter:none}.hcard.can .artwork{filter:drop-shadow(3px 0 0 #ffe27a) drop-shadow(-3px 0 0 #ffe27a) drop-shadow(0 3px 0 #ffe27a) drop-shadow(0 -3px 0 #ffe27a)}
 .hcard:hover,.hcard.picked{transform:translate(-50%,-64%) scale(1.1);z-index:30!important}
 .placing .hcard.picked{opacity:.55}
 /* 판 위의 낙서 하수인. 흰 몸에 검은 선, 포인트 색 하나 */
 .unit{position:absolute;width:126px;height:132px;transform:translate(-50%,-50%);transition:left .22s cubic-bezier(.3,1.3,.5,1),top .4s;touch-action:none}
+.unit.s-e{z-index:1}
 .unit .portrait{position:absolute;left:2px;top:2px;width:122px;height:105px;transform-origin:50% 100%;animation:wob 1.7s steps(2) infinite}.unit:nth-child(even) .portrait{animation-delay:-.8s}@keyframes wob{50%{transform:rotate(1.6deg) scale(1.02,.98)}}
 .unit .portrait,.card .mini,.ghost .portrait{scale:var(--fat,1);transform-origin:50% 100%}
 /* 먹인 특식 색의 오라 */
-.aura{position:absolute;left:50%;top:44%;width:calc(150px + var(--n)*16px);height:calc(140px + var(--n)*14px);translate:-50% -50%;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,var(--a) 45%,color-mix(in srgb,var(--b) 80%,#0000) 72%,#0000);opacity:calc(.3 + var(--n)*.06);animation:aura 1.5s ease-in-out infinite alternate}@keyframes aura{to{scale:1.12 1.06;filter:brightness(1.15)}}
-.aura i{position:absolute;left:calc(12% + var(--i)*15%);bottom:16%;width:9px;height:9px;border-radius:50%;border:2.500px solid #1c1418;opacity:0;animation:rise 1.9s calc(var(--i)*-.43s) infinite linear}@keyframes rise{15%{opacity:1}to{translate:0 -96px;scale:.4;opacity:0}}
-.hcard .aura,.card .aura{width:calc(132px + var(--n)*12px);height:calc(150px + var(--n)*10px)}
+.aura{position:absolute;left:50%;bottom:12px;width:calc(122px*var(--fat,1) + 20px);translate:-50% 0;pointer-events:none}.aura .boil{display:block;width:100%;overflow:visible}
+/* 세 장을 번갈아 보여 선이 꼬물거린다 */
+.boil g{visibility:hidden;animation:boil .54s steps(1) infinite}.boil g:nth-child(2){animation-delay:-.18s}.boil g:nth-child(3){animation-delay:-.36s}@keyframes boil{0%{visibility:visible}33.3%{visibility:hidden}}
+.aura i{position:absolute;left:calc(4% + var(--i)*17%);bottom:42%;width:19px;height:19px;opacity:0;animation:floaty 2s calc(var(--i)*-.47s) infinite steps(9)}.aura i svg{display:block}@keyframes floaty{15%{opacity:1}80%{opacity:1}to{translate:0 -96px;rotate:24deg;opacity:0}}
+.hcard .aura,.card .aura{width:calc(126px + var(--n)*5px);bottom:26px}
 .fed{font-size:15px;margin-top:4px;color:#8a3b63}
 .u-shadow{position:absolute;left:14px;top:92px;width:98px;height:22px;border-radius:50%;background:#1f102a55}
 .unit .c-pow{left:2px;top:88px}.unit .c-hp{right:2px;top:88px}
-.unit .c-sig{position:absolute;left:40px;right:40px;top:104px;z-index:2}.unit .c-sig .ic{width:24px;height:24px;stroke:#1c1418;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 1px #fff)}.unit .c-sig.many .ic{width:18px;height:18px}
-.unit.mine{cursor:grab}.unit.mine .portrait{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 calc(9px + var(--n,0)*1px) var(--a,#b6ff6a))}
-.unit.picked .portrait{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 14px #ffe27a)}.unit.picked{z-index:9}
-.unit.target,.leader.target{cursor:crosshair}.unit.target .portrait,.leader.target .face{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 11px #ff5a50)}.unit.target:hover{scale:1.08}
+.unit .c-sig{position:absolute;left:40px;right:40px;top:104px;z-index:2}.unit .c-sig .ic{width:24px;height:24px;stroke:#1c1418;filter:drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff)}.unit .c-sig.many .ic{width:18px;height:18px}
+.unit.mine{cursor:grab}.unit.mine .portrait{filter:drop-shadow(3px 0 0 #b9f25a) drop-shadow(-3px 0 0 #b9f25a) drop-shadow(0 3px 0 #b9f25a) drop-shadow(0 -3px 0 #b9f25a)}
+.unit.picked .portrait{filter:drop-shadow(4px 0 0 #ffd42e) drop-shadow(-4px 0 0 #ffd42e) drop-shadow(0 4px 0 #ffd42e) drop-shadow(0 -4px 0 #ffd42e)}.unit.picked{z-index:9}
+.unit.target,.leader.target{cursor:crosshair}.unit.target .portrait,.leader.target .face{filter:drop-shadow(4px 0 0 #ff5a50) drop-shadow(-4px 0 0 #ff5a50) drop-shadow(0 4px 0 #ff5a50) drop-shadow(0 -4px 0 #ff5a50)}.unit.target:hover{scale:1.08}
 .ouch canvas{filter:brightness(1.4) sepia(1) saturate(6) hue-rotate(-40deg)!important}
 /* 돌격 순서와, 종을 치면 쓰러질 하수인 */
 .unit[data-no]::before{content:attr(data-no);position:absolute;left:50%;top:-20px;translate:-50% 0;z-index:4;color:#ffe27a;font-size:30px;line-height:30px;-webkit-text-stroke:7px #1c1418;paint-order:stroke fill}
@@ -51,7 +54,7 @@
 /* 막아서기: 발밑의 낙서 울타리 */
 .u-wall{display:none;position:absolute;left:-3px;top:46px;width:132px;height:74px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 132 74'%3E%3Cg fill='%23fff' stroke='%231c1418' stroke-width='4' stroke-linejoin='round'%3E%3Cpath d='M3 29l126-5 1 11-126 4zM4 51l125-3v11L4 62z'/%3E%3Cpath d='M8 70L6 15l7-11 8 9 1 56zM33 71l-1-57 8-9 7 10 1 55zM58 70l1-57 7-10 8 9-1 58zM85 71l-2-58 9-9 7 10v56zM111 70l-1-57 8-10 8 10-1 56z'/%3E%3C/g%3E%3C/svg%3E") center/100% 100% no-repeat}
 .wall .u-wall{display:block}
-.u-wool{display:none;position:absolute;left:-2px;top:-8px;width:130px;height:122px;border-radius:50%;border:4px dashed #fff;background:#ffffff38;box-shadow:0 0 0 3px #1c1418aa;pointer-events:none;animation:spin 14s linear infinite}.shielded .u-wool{display:block}@keyframes spin{to{transform:rotate(1turn)}}
+.u-wool{display:none;position:absolute;left:-7px;top:-12px;width:140px;height:133px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-8 -8 156 148'%3E%3Cpath d='M130 66A17 15 0 0 1 123 92A17 17 0 0 1 104 112A17 19 0 0 1 77 122A17 15 0 0 1 49 118A17 17 0 0 1 25 103A17 19 0 0 1 12 79A17 15 0 0 1 12 53A17 17 0 0 1 25 29A17 19 0 0 1 49 14A17 15 0 0 1 77 10A17 17 0 0 1 104 20A17 19 0 0 1 123 40A17 15 0 0 1 130 66z' fill='%23fff' fill-opacity='.35' stroke='%23141014' stroke-width='9'/%3E%3Cpath d='M130 66A17 15 0 0 1 123 92A17 17 0 0 1 104 112A17 19 0 0 1 77 122A17 15 0 0 1 49 118A17 17 0 0 1 25 103A17 19 0 0 1 12 79A17 15 0 0 1 12 53A17 17 0 0 1 25 29A17 19 0 0 1 49 14A17 15 0 0 1 77 10A17 17 0 0 1 104 20A17 19 0 0 1 123 40A17 15 0 0 1 130 66z' fill='none' stroke='%23fff' stroke-width='4.500'/%3E%3C/svg%3E") 50%/contain no-repeat;pointer-events:none;animation:spin 1.8s steps(3) infinite}.shielded .u-wool{display:block}@keyframes spin{to{transform:rotate(9deg)}}
 /* 크게 보기 */
 .peek{position:absolute;width:250px;z-index:42;pointer-events:none;padding:0 14px 12px;border-radius:22px 26px 20px 28px;background:#fff6e6;border:5px solid var(--ink);color:var(--ink);box-shadow:0 8px 0 #2a102088;animation:glad .22s ease-out;margin-top:46px}
 .peek.slow{animation:glad .22s .55s ease-out backwards,letter .1s .55s backwards}

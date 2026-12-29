@@ -15,8 +15,8 @@ export function tween(e: Element, frames: Keyframe[], ms: number, o: KeyframeAni
 export const calm = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 interface Bit { k: 'puff' | 'star' | 'boom' | 'slash'; x: number; y: number; vx: number; vy: number; g: number; r: number; t: number; max: number; a: number; va: number; col: string }
-const INK = '#4b1d33';
-/** 무대 위 파티클. 카드 그림처럼 굵은 외곽선으로 그리고, 조각이 없으면 멈춘다. */
+const INK = '#141014';
+/** 무대 위 파티클. 팀 그림처럼 새까만 굵은 선과 단색으로 그리고, 각도를 뚝뚝 끊어 손으로 넘긴 낙서처럼 보이며, 조각이 없으면 멈춘다. */
 export class Fx {
   readonly el = el('canvas', 'fx');
   private readonly g: CanvasRenderingContext2D;
@@ -40,7 +40,7 @@ export class Fx {
     for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = speed * (0.4 + Math.random() * 0.8); this.add({ k: 'star', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 90, g: 620, r: 9 + Math.random() * 8, max: 0.5 + Math.random() * 0.35, a, va: 6 - Math.random() * 12, col }); }
   }
   /** 맞는 순간의 뾰족한 폭발 */
-  boom(x: number, y: number, r: number, col = '#fff3e2'): void { this.add({ k: 'boom', x, y, r, max: 0.2, a: Math.random() * 6, col }); }
+  boom(x: number, y: number, r: number, col = '#fff3e2'): void { this.add({ k: 'boom', x, y, r, max: 0.28, a: Math.random() * 6, col }); }
   /** 들짐승의 발톱 자국 세 줄 */
   slash(x: number, y: number, r: number): void { this.add({ k: 'slash', x, y, r, max: 0.3, a: -0.5 + Math.random() * 0.3, col: '#fff3e2' }); }
   private readonly step = (now: number): void => {
@@ -48,12 +48,12 @@ export class Fx {
     this.bits = this.bits.filter(b => (b.t += dt) < b.max);
     for (const b of this.bits) {
       const k = b.t / b.max; b.vy += b.g * dt; b.vx *= 1 - 2.4 * dt; b.vy *= 1 - 1.2 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.a += b.va * dt;
-      g.save(); g.translate(b.x, b.y); g.rotate(b.a); g.fillStyle = b.col; g.strokeStyle = INK; g.lineWidth = 3.5; g.lineJoin = 'round'; g.beginPath();
-      if (b.k === 'puff') g.arc(0, 0, b.r * (k < 0.25 ? 0.6 + k * 1.6 : (1 - k) * 1.33), 0, 6.283);
+      g.save(); g.translate(b.x, b.y); g.rotate(Math.round(b.a * 5) / 5); g.fillStyle = b.col; g.strokeStyle = INK; g.lineWidth = 3.5; g.lineJoin = 'round'; g.beginPath();
+      if (b.k === 'puff') { const r = b.r * (k < 0.25 ? 0.6 + k * 1.6 : (1 - k) * 1.33); for (let i = 0; i < 5; i++) { const q = i * 1.2566; g.arc(Math.cos(q) * r * 0.62, Math.sin(q) * r * 0.62, r * 0.52, q - 1.05, q + 1.05); } g.closePath(); }
       else if (b.k === 'star') { const r = b.r * (1 - k * k); for (let i = 0; i < 10; i++) { const q = i % 2 ? r * 0.48 : r; g.lineTo(Math.cos(i * 0.6283) * q, Math.sin(i * 0.6283) * q); } g.closePath(); }
       else if (b.k === 'boom') { const r = b.r * (0.55 + 0.6 * Math.sqrt(k)); g.globalAlpha = k > 0.6 ? (1 - k) * 2.5 : 1; g.lineWidth = 5; for (let i = 0; i < 18; i++) { const q = i % 2 ? r * 0.58 : r * (i % 4 ? 0.84 : 1.1); g.lineTo(Math.cos(i * 0.349) * q, Math.sin(i * 0.349) * q); } g.closePath(); }
       else { const l = Math.min(1, k * 3.2), w = 11 * (1 - k); g.lineWidth = 4; for (const s of [-1, 0, 1]) { const x = s * b.r * 0.42, a = -b.r * (s ? 0.8 : 1), z = a + 2 * -a * l; g.moveTo(x, a); g.quadraticCurveTo(x + w + 7, (a + z) / 2, x, z); g.quadraticCurveTo(x + 7 - w, (a + z) / 2, x, a); } }
-      g.stroke(); g.fill(); g.restore();
+      g.stroke(); g.fill(); if (b.k === 'boom') { g.scale(0.55, 0.55); g.fillStyle = '#fff'; g.fill(); } g.restore();
     }
     if (this.bits.length && this.el.isConnected) requestAnimationFrame(this.step); else { this.bits = []; g.clearRect(0, 0, 1280, 720); }
   };

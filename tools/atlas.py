@@ -82,6 +82,8 @@ for f, who in TEAM_MINI.items():
     for n, (cx, cy) in who.items():
         i = min((i for i, s in enumerate(boxes, 1) if s[0].stop - s[0].start > 100), key=lambda i: abs((boxes[i - 1][1].start + boxes[i - 1][1].stop) / 2 - cx) + abs((boxes[i - 1][0].start + boxes[i - 1][0].stop) / 2 - cy))
         s = boxes[i - 1]; c = a[s].copy(); c[..., 3] = np.where(ndimage.binary_dilation(lab[s] == i, iterations=2), c[..., 3], 0); c = Image.fromarray(c, 'RGBA')
+        if n == 'longneck':  # 그림 속 반투명 그림자는 뺀다. 게임이 그림자를 따로 깔고, 남겨 두면 테두리 색이 비친다
+            al = np.asarray(c)[..., 3]; sh = ndimage.binary_dilation(ndimage.binary_opening((al > 25) & (al < 160), iterations=4), iterations=6) & (al < 160); b = np.asarray(c).copy(); b[..., 3] = np.where(sh, 0, al); c = Image.fromarray(b, 'RGBA')
         k = min(MINI[0] / c.width, MINI[1] / c.height); c = c.resize((round(c.width * k), round(c.height * k)), Image.LANCZOS)
         out['c_' + n] = Image.new('RGBA', MINI); out['c_' + n].paste(c, ((MINI[0] - c.width) // 2, MINI[1] - c.height))
 for n, w in TEAM_ART.items(): out['g_' + n] = window(f'team/g_{n}.png', *w, ART)

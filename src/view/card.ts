@@ -2,7 +2,8 @@
 import { CARDS, MEALS, SIGILS, SNACKS, TIERS, priceOf, tierOf, total, type SnackId } from '../sim/cards';
 import type { Card, Price, Tier, Unit } from '../sim/types';
 import { icon } from '../art/icons';
-import { MEAL_COLOR, artwork, plump } from '../art/portraits';
+import { MEAL_COLOR, artwork, fatness, plump } from '../art/portraits';
+import { bit, flames } from '../art/aura';
 import { el, tip } from './dom';
 
 const badges = (c: Card | Unit, power = c.power): HTMLElement[] => { const d = CARDS[c.id], p = el('div', 'c-pow', String(power)), h = el('div', 'c-hp', String(Math.max(0, c.hp))); p.classList.toggle('up', power > d.power); h.classList.toggle('up', c.hp > d.hp); return [p, h]; };
@@ -16,11 +17,15 @@ const cost = (c: Card): HTMLElement => el('div', 'c-cost', priceTag(priceOf(c)))
 /** 등급 딱지 */
 export const tierTag = (t: Tier): string => `<u class="tier t${t}">${TIERS[t]}</u>`;
 
-/** 먹인 특식 색의 오라. 많이 먹을수록 크고 진하다 */
+/** 불꽃은 특식 색을 파스텔로 옅게 해서 양이 묻히지 않게 한다 */
+const AURA_COLOR = ['#ffdc6e', '#ff9da6', '#ffae66'] as const;
+/** 먹인 특식 색의 불꽃 낙서. 많이 먹을수록 혀가 길고 낙서가 많이 떠오른다 */
 function aura(e: HTMLElement, c: Card | Unit): void {
   const n = total(c.fed); if (!n) return;
-  const a = el('div', 'aura'), colors = c.fed.flatMap((k, i) => (k ? [MEAL_COLOR[i]] : [])); e.style.setProperty('--a', colors[0]); e.style.setProperty('--b', colors[1] ?? colors[0]);
-  e.style.setProperty('--n', String(Math.min(5, n))); for (let i = 0; i < Math.min(6, n + 1); i++) { const s = el('i'); s.style.setProperty('--i', String(i)); s.style.background = colors[i % colors.length]; a.append(s); } e.append(a);
+  const a = el('div', 'aura'), ate = c.fed.flatMap((k, i) => (k ? [i] : [])), m = Math.min(5, n);
+  a.innerHTML = flames(m, AURA_COLOR[ate[0]], ate[1] === undefined ? '#fff6dc' : AURA_COLOR[ate[1]]);
+  a.style.setProperty('--n', String(m)); a.style.setProperty('--fat', String(fatness(c.fed)));
+  for (let i = 0; i <= m; i++) { const k = ate[i % ate.length], s = el('i', '', bit(k, MEAL_COLOR[k])); s.style.setProperty('--i', String(i)); a.append(s); } e.append(a);
 }
 const fedText = (c: Card | Unit): string => { const n = total(c.fed); return n ? `먹인 특식 ${n}번: ${c.fed.flatMap((k, i) => (k ? [`${MEALS[i]} ${k}`] : [])).join(', ')}` : ''; };
 

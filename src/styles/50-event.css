@@ -17,7 +17,7 @@
 .flock{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:calc(10px*var(--z)) calc(40px*var(--z))}
 .flock>.card{zoom:var(--z)}.flock>.card:nth-child(odd){translate:0 -7px}.box:has(.flock){left:270px;right:30px}.box .flock{margin:auto 0}
 .deal>*{animation:deal .4s calc(var(--i)*90ms) backwards cubic-bezier(.3,1.4,.5,1)}@keyframes deal{from{transform:translateX(-120px) rotate(-5deg);opacity:0}}
-.choice{cursor:pointer}.box .choice:hover,.choice:focus-visible{transform:translateY(-9px)}.choice:hover .artwork,.pair:hover .artwork{filter:drop-shadow(0 0 10px #ffe08a)}
+.choice{cursor:pointer}.box .choice:hover,.choice:focus-visible{transform:translateY(-9px)}.choice:hover .artwork,.pair:hover .artwork{filter:drop-shadow(3px 0 0 #ffe27a) drop-shadow(-3px 0 0 #ffe27a) drop-shadow(0 3px 0 #ffe27a) drop-shadow(0 -3px 0 #ffe27a)}
 .note{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);white-space:nowrap;padding:3px 12px;border-radius:12px;background:var(--ink);color:#ffe9d2;font-size:17px}
 .btn.big{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--paper);font-size:22px}.big b{font-weight:400}
 /* 땅에 놓인 물건 */
