@@ -51,13 +51,14 @@ export function refreshUnit(e: HTMLElement, u: Unit, power: number): void {
   e.querySelector('.c-pow')!.replaceWith(p); e.querySelector('.c-hp')!.replaceWith(h); e.querySelector('.c-sig')!.replaceWith(marks(u));
   e.classList.toggle('wall', u.sigils.includes('watch')); e.classList.toggle('shielded', u.shield);
 }
-/** 크게 보기: 매력 넘치는 원화와 판 위의 실물 */
+/** 크게 보기: 등급 색 그림 칸의 원화, 판 위의 실물, 양털 이름표, 특기, 한마디 */
 export function peekEl(c: Card | Unit, power = c.power): HTMLElement {
-  const d = CARDS[c.id], e = el('div', `peek t${tierOf(c.id)}`), pic = el('div', 'peek-pic'); pic.append(artwork(c.id));
-  if (d.kind === 'sheep') { const m = plump(c.id, c.fed); m.classList.add('mini'); pic.append(m, el('small', '', '실물')); }
-  const lines = c.sigils.map(s => `<li>${icon(s)}<span><b>${SIGILS[s].name}</b> ${SIGILS[s].text}</span></li>`).join('');
+  const d = CARDS[c.id], e = el('div', `peek k-${d.kind} t${tierOf(c.id)}`), pic = el('div', 'peek-pic'); pic.append(artwork(c.id));
+  if (d.kind === 'sheep') { const m = plump(c.id, c.fed); m.classList.add('mini'); pic.append(m); pic.insertAdjacentHTML('beforeend', tierTag(tierOf(c.id))); }
   pic.append(...badges(c, power)); if (!('side' in c)) pic.append(cost(c));
-  e.append(pic, el('h3', '', d.name + ('n' in c && c.n > 1 ? ` ×${c.n}` : '') + (d.kind === 'sheep' ? tierTag(tierOf(c.id)) : '')), el('ul', '', lines)); if (total(c.fed)) e.append(el('div', 'fed', fedText(c))); if (d.quip) e.append(el('p', '', `“${d.quip}”`)); return e;
+  const title = d.name + ('n' in c && c.n > 1 ? ` ×${c.n}` : ''), name = el('div', 'c-name', title); name.classList.toggle('long', title.length > 6); e.append(pic, name);
+  if (c.sigils.length) e.append(el('ul', '', c.sigils.map(s => `<li>${icon(s)}<span><b>${SIGILS[s].name}</b> ${SIGILS[s].text}</span></li>`).join('')));
+  if (total(c.fed)) e.append(el('div', 'fed', fedText(c))); if (d.quip) e.append(el('p', '', `“${d.quip}”`)); return e;
 }
 /** 설명 문장. 화면 아래 설명칸에 쓴다. */
 export function describe(c: Card | Unit): string {

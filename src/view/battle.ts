@@ -19,7 +19,7 @@ import { hop, talkBox, typeOut, type Say, type Typing } from './talk';
 
 interface Pt { x: number; y: number }
 /** 무대(1280×720) 좌표. 줄은 하수인 한가운데 y */
-const ROW: Record<Side, number> = { e: 226, p: 368 }, HERO: Record<Side, Pt> = { e: { x: 640, y: 82 }, p: { x: 640, y: 498 } }, GAP = 132;
+const ROW: Record<Side, number> = { e: 218, p: 372 }, HERO: Record<Side, Pt> = { e: { x: 640, y: 82 }, p: { x: 640, y: 498 } }, GAP = 150;
 const HAND_Y = 644, DECK: Record<Side, Pt> = { p: { x: 1196, y: 640 }, e: { x: 1196, y: 60 } };
 /** 리더마다 한 글자를 말하는 시간. 적지 않으면 52 */
 const PACE: Record<string, number> = { rookie: 44, weasel: 44, cat: 74, king: 64, crow: 50, fox: 66 };
@@ -212,8 +212,8 @@ export class BattleView {
     if (uid === this.peekFor || this.coach || inHand && this.busy) return; // 튜토리얼의 말과 구르는 주사위를 가리지 않는다
     this.peekFor = uid; this.peek?.remove(); this.peek = null; if (!uid) return;
     const c = inHand ? this.cards.find(x => x.uid === uid) : this.unit(uid); if (!c) return; const e = peekEl(c, inHand ? c.power : this.power(c as Unit)); e.style.visibility = 'hidden'; this.st.scene.append(e); this.peek = e;
-    const x = inHand ? parseFloat(this.faces.get(uid)!.style.left) : this.pos(uid).x, w = 250;
-    if (inHand) { e.style.left = Math.max(10, Math.min(1270 - w, x - w / 2)) + 'px'; e.style.bottom = '150px'; } else { e.style.left = (x > 700 ? x - w - 72 : x + 72) + 'px'; e.style.top = Math.max(12, Math.min(708 - e.offsetHeight, this.pos(uid).y - e.offsetHeight / 2)) + 'px'; e.classList.add('slow'); }
+    const x = inHand ? parseFloat(this.faces.get(uid)!.style.left) : this.pos(uid).x, w = 272;
+    if (inHand) { e.style.left = Math.max(10, Math.min(1270 - w, x - w / 2)) + 'px'; e.style.bottom = '150px'; } else { e.style.left = (x > 700 ? x - w - 84 : x + 84) + 'px'; e.style.top = Math.max(12, Math.min(708 - e.offsetHeight, this.pos(uid).y - e.offsetHeight / 2)) + 'px'; e.classList.add('slow'); }
     e.style.visibility = '';
   }
 

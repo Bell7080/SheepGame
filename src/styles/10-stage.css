@@ -1,5 +1,5 @@
 /* 들판, 배차 담당 양, 표시줄, 단추 */
-:root{--ink:#4b1d33;--paper:#f7e3cf;--paper2:#e9c8b0;--night:#1d1226;--wood:#6b3f45;--gold:#ffcf66;--red:#d9525e;--moss:#8fae6b;--glow:#ffb867}
+:root{--ink:#141014;--paper:#f7e3cf;--paper2:#e9c8b0;--night:#1d1226;--wood:#6b3f45;--gold:#ffcf66;--red:#d9525e;--moss:#8fae6b;--glow:#ffb867}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;background:#120a19;overflow:hidden;font-family:JungGyang,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--paper);-webkit-user-select:none;user-select:none;touch-action:manipulation}
 #stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;overflow:hidden;background:var(--night)}

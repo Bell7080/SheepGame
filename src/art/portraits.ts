@@ -45,8 +45,8 @@ export function plump(id: string, fed: Snacks): HTMLCanvasElement {
 }
 /** 특식의 색: 매운맛(힘)은 별의 노랑, 든든한 맛(체력)은 심장의 빨강, 불맛은 주황 */
 export const MEAL_COLOR = ['#ffc23d', '#ff5a66', '#ff7a1c'] as const;
-/** 커지는 배율. 가로세로가 함께 는다(응태). 한 번 먹을 때마다 늘고 1.4에서 멈춘다 */
-export const fatness = (fed: Snacks): number => Math.min(1.4, 1 + total(fed) * 0.08);
+/** 커지는 배율. 가로세로가 함께 는다(응태). 옆 칸을 가리지 않게 1.24에서 멈춘다 */
+export const fatness = (fed: Snacks): number => Math.min(1.24, 1 + total(fed) * 0.06);
 /** 원화. 456×380으로 모두 같은 칸. 원화가 없는 하수인(들짐승, 허수아비)은 낙서를 그대로 쓴다. */
 export const artwork = (id: string): HTMLCanvasElement => has('g_' + id) ? draw('g_' + id, 'artwork', 456, 380, g => fit(g, 'g_' + id, 456, 380, 1, 0)) : draw('a_' + id, 'artwork plain', 456, 380, g => fit(g, 'c_' + id, 456, 348, 1));
 /** 대사 상자에 크게 서는 리더 */

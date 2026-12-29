@@ -65,7 +65,7 @@
 /* 같은 양 합치기. 들고 있는 양의 짝은 흔들리고, 놓으면 합쳐질 양은 커진다 */
 .unit.twin .portrait{filter:drop-shadow(4px 0 0 #ffd42e) drop-shadow(-4px 0 0 #ffd42e) drop-shadow(0 4px 0 #ffd42e) drop-shadow(0 -4px 0 #ffd42e)}.unit.twin{animation:twin .34s infinite alternate}@keyframes twin{to{translate:0 -7px}}
 .unit.join{scale:1.18;z-index:8}.unit.join::after{content:"합치기";position:absolute;left:50%;top:-26px;translate:-50% 0;z-index:12;padding:0 12px;border:4px solid #1c1418;border-radius:14px;background:#ffe27a;color:#1c1418;font-size:20px;line-height:27px;white-space:nowrap;right:auto;rotate:none}.unit.join::before{content:none}
-.unit.pack>.portrait{--k:min(1.55,var(--fat,1)*var(--big,1));scale:var(--k)}
+.unit.pack>.portrait{--k:min(1.28,var(--fat,1)*var(--big,1));scale:var(--k)}
 .unit .mate.m1{translate:24px -22px;filter:brightness(.86)}.unit .mate.m2{translate:-24px -24px;filter:brightness(.78)}
 .u-n{position:absolute;left:10px;top:56px;z-index:5;color:#fff;font-size:27px;line-height:28px;-webkit-text-stroke:7px #1c1418;paint-order:stroke fill;pointer-events:none}
 
