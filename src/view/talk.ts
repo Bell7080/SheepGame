@@ -10,10 +10,26 @@ const rest = (ch: string): number => (/[.!?…]/.test(ch) ? 260 : ch === ',' ? 1
 export type Say = (beat: Beat) => void;
 export interface Typing { done: Promise<void>; skip(): void; stop(): void }
 
+/** 글을 문단으로 나눠 놓는다(응태: 줄이 어중간하게 바뀌지 않게). 문장마다 새 줄이고, 길어서 접힐 때는 쉼표에서 먼저 접힌다. 문장이 max보다 많으면 짧은 이웃끼리 한 줄에 둔다. 글자마다 i 하나 */
+export function lay(box: HTMLElement, text: string, max = 3): HTMLElement[] {
+  box.replaceChildren(); const all: HTMLElement[] = []; let strong = false; const lines = text.split(/(?<=[.!?]\*?) /);
+  while (lines.length > max) { let at = 0; for (let i = 1; i < lines.length - 1; i++) if (lines[i].length + lines[i + 1].length < lines[at].length + lines[at + 1].length) at = i; lines.splice(at, 2, lines[at] + ' ' + lines[at + 1]); }
+  for (const line of lines) {
+    const row = el('span', 'say'); box.append(row);
+    line.split(/(?<=,) /).forEach((part, k) => {
+      if (k) { const gap = el('i', '', ' '); row.append(gap); all.push(gap); }
+      const clause = el('span', 'clause'); row.append(clause); let into: HTMLElement = clause; const mark = () => { into = strong ? el('em') : clause; if (strong) clause.append(into); }; mark();
+      for (const ch of part) { if (ch === '*') { strong = !strong; mark(); continue; } const s = el('i'); s.textContent = ch; into.append(s); all.push(s); }
+    });
+    // 읽는 법(read)은 문장 사이의 빈칸도 센다
+    const end = el('i', '', ' '); row.append(end); all.push(end);
+  }
+  all.pop()!.remove(); return all;
+}
+
 /** 글자를 하나씩 찍는다. 자리는 처음부터 잡아 두어 줄이 밀리지 않는다. *별표* 사이는 힘준 말 */
-export function typeOut(box: HTMLElement, text: string, ms: number, say: Say): Typing {
-  box.replaceChildren(); const all: HTMLElement[] = [];
-  text.split('*').forEach((part, k) => { const into = k % 2 ? el('em') : box; if (k % 2) box.append(into); for (const ch of part) { const s = el('i'); s.textContent = ch; into.append(s); all.push(s); } });
+export function typeOut(box: HTMLElement, text: string, ms: number, say: Say, max?: number): Typing {
+  const all = lay(box, text, max);
   const beats = read(text);
   let i = 0, timer = 0, end!: () => void; const done = new Promise<void>(r => (end = r));
   const finish = () => { clearTimeout(timer); for (; i < all.length; i++) all[i].classList.add('on'); end(); };
@@ -46,7 +62,7 @@ export async function talkBox(scene: HTMLElement, who: Speaker, lines: readonly 
   tween(box, [{ transform: 'translateY(60px)', opacity: 0 }, { transform: 'none', opacity: 1 }], 200);
   for (const line of lines) {
     veil.classList.remove('wait'); hop(face, true); act(face, mood, 9e6); let n = 0;
-    const t = typeOut(text, line, who.pace, beat => { who.voice(beat); if (n++ % 2 === 0) hop(face); });
+    const t = typeOut(text, line, who.pace, beat => { who.voice(beat); if (n++ % 2 === 0) hop(face); }, 2);
     press = t.skip; await t.done; veil.classList.add('wait'); await new Promise<void>(r => (press = r));
   }
   removeEventListener('keydown', key); veil.remove();

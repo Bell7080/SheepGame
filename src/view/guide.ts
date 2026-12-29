@@ -3,6 +3,7 @@
 import { portrait, stand } from '../art/portraits';
 import { DRAW_PRICE, priceOf } from '../sim/cards';
 import { button, el } from './dom';
+import { lay } from './talk';
 
 const KEY = 'sheep-night.tutorial';
 let done = false;
@@ -26,7 +27,7 @@ const STEPS: readonly Step[] = [
   { side: 'up', at: '.hcard.can', want: 'play', card: 'lamb', text: `저는 아무 간식 ${priceOf({ id: 'lamb' }).any}개면 돼요. 저도 내보내 주세요!` },
   { side: 'down', at: '.potion.item', want: 'item', text: '두꺼비가 막아서네요? 이럴 땐 소모 아이템! 큰 가위를 눌러 주세요.' },
   { side: 'right', at: '.unit.s-e', want: 'target', text: '두꺼비를 싹둑! 소모 아이템은 한 번 쓰면 사라져요.' },
-  { side: 'left', at: '.endturn', want: 'end', text: '앞이 비었어요! 리더 하트를 0으로 만들면 이겨요. 돌격!' },
+  { side: 'left', at: '.endturn', want: 'end', text: '앞이 비었어요! 리더 하트가 0이면 이겨요. 돌격!' },
 ];
 
 export class Coach {
@@ -49,7 +50,7 @@ export class Coach {
   /** 지금 할 일을 짚는다. 카드가 자리를 잡는 동안 따라 움직인다 */
   point(): void {
     this.hide(); const s = STEPS[this.i], root = document.getElementById('stage')!, scene = root.querySelector('.scene'); if (!s || !scene) return;
-    scene.append(this.box); this.text.textContent = s.text; this.next.hidden = !!s.want;
+    scene.append(this.box); lay(this.text, s.text); this.next.hidden = !!s.want;
     // 양을 내보낼 때는 설 자리에 그 양의 모습을 비춰 준다
     if (s.want === 'play' && s.card) { const { x, y } = this.slot(); this.spot = stand(s.card); this.spot.classList.add('guide-spot'); this.spot.style.left = x + 'px'; this.spot.style.top = y + 'px'; scene.append(this.spot); }
     const tick = () => {
