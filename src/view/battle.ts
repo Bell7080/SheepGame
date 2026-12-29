@@ -120,7 +120,7 @@ export class BattleView {
   }
   private snacks(now: Snacks): void {
     this.pocket.innerHTML = now.map((n, i) => `<i class="${n ? '' : 'used'}">${icon(`snack${i as 0 | 1 | 2}`)}<b>${n}</b></i>`).join('');
-    this.pocket.dataset.tip = tip(`간식 ${total(now)}/${this.b.snackMax}`, '양을 소환할 때 쓴다. 남은 간식은 다음 턴에도 쓴다.');
+    this.pocket.dataset.tip = tip(`간식 ${total(now)}개`, '양을 소환할 때 쓴다. 남은 간식은 다음 턴에도 쓴다.');
   }
   private pile(): void {
     const n = this.b.p.deck.length; this.gate.set(n); this.gate.el.dataset.tip = tip(`남은 양 ${n}마리`, `턴마다 {양}을 ${this.b.has('twins') ? 2 : 1}마리씩 뽑는다.`);

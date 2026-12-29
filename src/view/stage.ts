@@ -1,11 +1,12 @@
 // 밤 들판. 모든 장면의 바탕이고, 울타리 너머 배차 담당 양과 말풍선, 상단 표시줄을 맡는다.
 import { MAX_ITEMS, type Run } from '../sim/run';
 import { CARDS, ITEMS, RELICS, makeCard } from '../sim/cards';
+import { LAMB, diceOf } from '../sim/dice';
 import { REGIONS } from '../sim/leaders';
 import { BACKDROPS } from '../art/backdrops';
 import { icon } from '../art/icons';
 import { piece } from '../art/portraits';
-import { ANY, anim, button, clock, el, tip, rich } from './dom';
+import { ANY, knowDice, anim, button, clock, el, tip, rich } from './dom';
 import { cardEl, describe, fitPeek, itemTag, peekEl, relicTag } from './card';
 import { typeOut, type Say, type Typing } from './talk';
 import { toneLayers } from './tone';
@@ -99,6 +100,7 @@ region(i: number): void { const t = REGIONS[i].tint; this.root.dataset.region = 
   hud(run: Run | null, lesson = false): void {
     this.bar.replaceChildren(); if (!run) { this.seen = { hay: 0, hp: 0, deck: 0 }; return; }
     if (this.root.dataset.scene !== 'battle') this.drawable = () => run.deck;
+    knowDice(diceOf(r => run.relics.includes(r), run.extra).filter(d => d.id !== LAMB).map(d => d.faces));
     if (lesson) { const left = el('div', 'bar-l'); left.append(this.pack(run)); this.bar.append(left); return; }
     const life = el('span', 'life', `${icon('hp')}<b>${run.hp}</b><small>/${run.maxHp}</small>`); life.dataset.tip = tip('체력', '0이 되면 패배한다. 전투가 끝나도 회복되지 않는다.'); life.classList.toggle('low', run.hp <= run.maxHp * 0.35);
     const dh = this.seen.deck ? run.hp - this.seen.hp : 0; if (dh) life.append(el('em', dh > 0 ? 'gain' : 'gain down', (dh > 0 ? '+' : '') + dh));

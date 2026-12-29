@@ -74,7 +74,13 @@ export class Fx {
 /** 설명 상자의 글: 큰 이름과 짧은 한 줄. tag는 이름 옆의 작은 표식 */
 /** 점이 찍힌 하얀 주사위 그림 */
 const PIPS: readonly (readonly [number, number][])[] = [[], [[12, 12]], [[8, 16], [16, 8]], [[7.2, 16.8], [12, 12], [16.8, 7.2]], [[8, 8], [16, 8], [8, 16], [16, 16]], [[7.4, 7.4], [16.6, 7.4], [12, 12], [7.4, 16.6], [16.6, 16.6]], [[8, 7], [16, 7], [8, 12], [16, 12], [8, 17], [16, 17]]];
-const pipDie = (n: number, kind: string): string => `<svg class="pd${kind}" viewBox="0 0 24 24" role="img" aria-label="${n}"><rect x="2" y="2" width="20" height="20" rx="5.5"/>${PIPS[n].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${n === 1 ? 3.2 : n > 4 ? 2.1 : 2.5}"/>`).join('')}</svg>`;
+const dots = (n: number): string => PIPS[n].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${n === 1 ? 3.2 : n > 4 ? 2.1 : 2.5}"/>`).join('');
+const pipDie = (n: number, kind: string, same = 0): string => `<svg class="pd${kind}" viewBox="0 0 24 24" role="img" aria-label="${same ? '같은 눈' : n}"${same ? ` data-same="${same}"` : ''}><rect x="2" y="2" width="20" height="20" rx="5.5"/><g>${dots(n)}</g></svg>`;
+/** '같은 눈' 그림이 차례로 보여 줄 면. 2와 3은 짝이 되는 주사위 수. 가진 주사위로 실제로 맞출 수 있는 면만 든다 */
+const pairs: Record<number, readonly number[]> = { 2: [1, 2, 3], 3: [1, 2, 3] };
+export function knowDice(dice: readonly (readonly number[])[]): void { for (const k of [2, 3]) { const can = [1, 2, 3, 4, 5, 6].filter(n => dice.filter(f => f.includes(n)).length >= k); pairs[k] = can.length ? can : [1, 2, 3]; } }
+let beat = 0; const sameNow = (k: number): number => pairs[k][beat % pairs[k].length];
+setInterval(() => { beat++; document.querySelectorAll<SVGElement>('.pd[data-same]').forEach(e => { e.querySelector('g')!.innerHTML = dots(sameNow(+e.dataset.same!)); }); }, 900);
 const DYE: Record<string, string> = { 고구마: ' d0', 감자: ' d1', 옥수수: ' d2' };
 /** 글 속에서 아이콘으로 바뀌는 말 */
 const SIGN: Record<string, IconId> = { 공격력: 'power', 체력: 'hp', 고구마: 'snack0', 감자: 'snack1', 옥수수: 'snack2' };
@@ -84,10 +90,10 @@ const WHO: Record<string, { id: string; face: string }> = { 양: { id: ANY, face
 const who = (name: string): string => { const w = WHO[name]; return `<span class="who" data-show="${w.id}" role="button"><img src="${PAINTED.get('u_' + w.face) ?? ''}" alt="" draggable="false">${name}</span>`; };
 /** 글 속의 [3]을 주사위 그림으로 바꾼다. 같은 문단에서 앞서 어느 간식 주사위인지 말했으면 그 주사위 색으로, 아니면 하얗게. 붙어 있는 주사위와 조사는 줄이 갈리지 않게 묶는다 */
 export function rich(text: string): string {
-  let kind = ''; return text.replace(/\{([^}]+)\}((?: ?[+-]?\d+)?[^\s<{]*)|(피해를 \d+(?: 더)? 준다\.?)|(\d+)(?=마리|개|번|장|배|씩|,<br>)|<\/p>|\[[1-6]\][^\s<]*/g, (w, name?: string, rest?: string, hit?: string, n?: string) => {
+  let kind = ''; return text.replace(/\{([^}]+)\}((?: ?[+-]?\d+)?[^\s<{]*)|(피해를 \d+(?: 더)? 준다\.?)|(\d+)(?=마리|개|번|장|배|씩|,<br>)|<\/p>|\[[1-6=]\][^\s<]*/g, (w, name?: string, rest?: string, hit?: string, n?: string) => {
     if (hit) return `<span class="wi">${hit.replace(/\d+/, x => `<span class="n">${x}</span>`)}</span>`; if (n) return `<span class="n">${n}</span>`; if (w === '</p>') { kind = ''; return w; }
     if (name) { kind = DYE[name] ?? kind; const tail = rest!.replace(/[+-]?\d+/, x => `<span class="n">${x}</span>`); return `<span class="wi">${WHO[name] ? who(name) : `<i class="sg" role="img" aria-label="${name}">${icon(SIGN[name])}</i>`}${tail}</span>`; }
-    return `<span class="pds">${w.replace(/\[([1-6])\]/g, (_, n) => pipDie(+n, kind))}</span>`;
+    return `<span class="pds">${w.replace(/\[([1-6=])\]/g, (_, n) => { const k = n === '=' ? w.split('[=]').length - 1 : 0; return pipDie(k ? sameNow(k) : +n, kind, k); })}</span>`;
   });
 }
 /** 그림을 넣을 수 없는 자리에 쓰는 글 */
