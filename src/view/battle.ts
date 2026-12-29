@@ -30,6 +30,8 @@ const PACE: Record<string, number> = { rookie: 68, weasel: 66, cat: 108, king: 1
 /** 싸우는 중의 한마디 사이에 두는 시간, 내 차례에 이만큼 가만히 있으면 말을 건다 */
 const MOOD: Partial<Record<Cue, string>> = { fuse: 'joy', greed: 'joy', idle: 'joy', fat: 'fear', low: 'rage' };
 const FAST = 3, QUIET = 5000, IDLE = 25000;
+/** 손의 양을 이 시간(ms) 안에 다시 누르면 두 번 누른 것으로 친다 */
+const TWICE = 450;
 /** 끌던 양을 이보다 아래에 놓으면 손으로 되돌린다 */
 const HOME_Y = 570;
 /** 차례 처음의 주사위가 다 끝났음을 알리는 일들 */
@@ -62,7 +64,7 @@ export class BattleView {
   private readonly arrow = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   private readonly bell: HTMLButtonElement; private readonly fx = new Fx();
   private hooking = false;
-  private readonly tray: DiceView; private held: Held = null; private drag: { x: number; y: number; moved: boolean } | null = null; private at = 0;
+  private readonly tray: DiceView; private held: Held = null; private drag: { x: number; y: number; moved: boolean; twice?: boolean } | null = null; private tap = { uid: 0, at: 0 }; private at = 0;
   private peek: HTMLElement | null = null; private peekFor = 0; 
   private typing: Typing | null = null; private spokeAt = 0; private readonly told: Partial<Record<Cue, number>> = {}; private boring = 0;
   private quiet: () => void = () => {};
@@ -169,7 +171,8 @@ export class BattleView {
     const of = (e: Event, q: string) => (e.target as HTMLElement).closest<HTMLElement>(q);
     s.addEventListener('pointerdown', e => {
       if (this.busy || e.button) return; const p = this.stagePt(e), c = of(e, '.hcard'), u = of(e, '.unit,.leader');
-      if (c) { const card = this.cards.find(x => x.uid === Number(c.dataset.uid))!; this.look(0); if (this.held?.k === 'card' && this.held.card === card) return this.drop();
+      if (c) { const card = this.cards.find(x => x.uid === Number(c.dataset.uid))!; this.look(0); const twice = this.tap.uid === card.uid && e.timeStamp - this.tap.at < TWICE; this.tap = { uid: card.uid, at: e.timeStamp };
+        if (this.held?.k === 'card' && this.held.card === card) { if (!twice) return this.drop(); this.drag = { ...p, moved: false, twice }; return; }
         if (!this.b.canPlay(card) && !this.b.canStack(card)) { this.snd.ui('no'); void anim(c, [{ translate: '0 0' }, { translate: '-7px 0' }, { translate: '7px 0' }, { translate: '0 0' }], 200); this.st.hint(canPay(this.b.p.snacks, priceOf(card)) ? '판이 가득 찼다. 같은 양끼리 합치면 자리가 난다.' : '좋아하는 간식이 모자란다.'); return this.drop(); }
         if (!this.mayUse(card)) { this.snd.ui('no'); return this.drop(); }
         this.held = { k: 'card', card }; this.drag = { ...p, moved: false }; this.snd.ui('pick'); this.glow(); return; }
@@ -183,7 +186,7 @@ export class BattleView {
       if (this.held?.k === 'card') { this.spot(p); if (this.drag?.moved) this.carry(p); } else if (this.held?.k === 'unit') { if (this.drag?.moved) { this.line(this.held.uid, p); this.homeward(this.held.uid, p); } } else if (this.held) this.aim(p);
     });
     const up = (e: PointerEvent): void => {
-      const d = this.drag; this.drag = null; this.ghost.classList.remove('on'); if (this.held?.k === 'unit' && !d?.moved) return this.drop(); if (!d?.moved || this.busy) return; const p = this.stagePt(e);
+      const d = this.drag; this.drag = null; this.ghost.classList.remove('on'); if (d?.twice && !d.moved && !this.busy && this.held?.k === 'card') return void this.send(this.held.card); if (this.held?.k === 'unit' && !d?.moved) return this.drop(); if (!d?.moved || this.busy) return; const p = this.stagePt(e);
       if (this.held?.k === 'card') { if (p.y > 150 && p.y < 570) void this.place(this.held.card); else this.drop(); }
       else if (this.held?.k === 'unit') { const uid = this.held.uid; if (p.y > HOME_Y) return void this.takeBack(uid); this.home.classList.remove('on'); const onto = this.onto; this.held = null; this.mark(0); this.els.get(uid)!.style.transition = ''; void this.show(onto ? this.b.merge(uid, onto) : this.b.move(uid, this.at)); }
     };
@@ -244,6 +247,11 @@ export class BattleView {
   }
 
   // ───── 행동 ─────
+  /** 손의 양을 두 번 누르면 맨 오른쪽에 나선다. 새로 설 수 없으면 같은 양 가운데 맨 왼쪽에 합친다 */
+  private send(c: Card): void {
+    this.gap.classList.remove('on'); const twin = this.b.canPlay(c) && this.may('play', c.id) ? 0 : this.rows.p.find(u => u.id === c.id)?.uid ?? 0;
+    this.mark(twin && this.b.canStack(c) ? twin : 0); this.tap = { uid: 0, at: 0 }; void this.place(c);
+  }
   private async place(c: Card): Promise<void> {
     const onto = this.onto; this.mark(0); if (onto && this.may('stack', c.id)) { this.held = null; this.gap.classList.remove('on'); this.coach?.did('stack'); return this.show(this.b.stack(c, onto)); }
     if (!this.b.canPlay(c) || !this.may('play', c.id)) { this.snd.ui('no'); this.st.hint('빛나는 같은 양 위에 놓으면 합쳐진다.'); return this.drop(); }
