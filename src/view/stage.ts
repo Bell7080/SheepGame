@@ -1,12 +1,12 @@
 // 밤 들판. 모든 장면의 바탕이고, 울타리 너머 배차 담당 양과 말풍선, 상단 표시줄을 맡는다.
 import { MAX_ITEMS, type Run } from '../sim/run';
-import { ITEMS, RELICS } from '../sim/cards';
+import { CARDS, ITEMS, RELICS, makeCard } from '../sim/cards';
 import { REGIONS } from '../sim/leaders';
 import { BACKDROPS } from '../art/backdrops';
 import { icon } from '../art/icons';
 import { piece } from '../art/portraits';
-import { anim, button, clock, el, tip, rich } from './dom';
-import { cardEl, describe, itemTag, relicTag } from './card';
+import { ANY, anim, button, clock, el, tip, rich } from './dom';
+import { cardEl, describe, fitPeek, itemTag, peekEl, relicTag } from './card';
 import { typeOut, type Say, type Typing } from './talk';
 import { toneLayers } from './tone';
 import { scenery, type Sky } from './scenery';
@@ -35,6 +35,9 @@ export class Stage {
   private readonly teller = new Teller();
   private readonly veil = el('div', 'veil');
   private seen = { hay: 0, hp: 0, deck: 0 };
+  private lag = 0;
+  /** 지금 뽑힐 수 있는 양. 전투 화면이 남은 덱으로 바꿔 둔다 */
+  drawable: () => readonly Card[] = () => [];
   onSay: Say = () => {};
   private typing: Typing | null = null;
   /** 위쪽 줄의 소모 아이템을 눌렀을 때. 전투 화면이 맡는다 */
@@ -46,7 +49,13 @@ export class Stage {
     this.root.append(this.field, this.teller.canvas, hedge, el('div', 'air'), this.scene, this.line, this.bar, this.procs, this.tipBox, ...toneLayers(), this.veil);
     const fit = () => { const k = Math.min(innerWidth / 1280, innerHeight / 720); this.root.style.transform = `translate(-50%,-50%) scale(${k})`; };
     addEventListener('resize', fit); fit();
-    this.root.addEventListener('pointerover', e => { const i = (e.target as HTMLElement).closest('[data-tip]') as HTMLElement | null; this.hint(i?.dataset.tip ?? '', i); });
+    this.root.addEventListener('pointerover', e => {
+      const t = e.target as HTMLElement, i = t.closest('[data-tip]') as HTMLElement | null; clearTimeout(this.lag); if (this.tipBox.contains(t)) return;
+      // 누를 이름이 든 설명 상자는 손이 건너올 틈을 준다
+      if (!i && this.tipBox.matches('.on:has(.who)')) this.lag = window.setTimeout(() => this.hint(''), 260); else this.hint(i?.dataset.tip ?? '', i);
+    });
+    // 설명문 속 이름을 누르면 카드가 뜬다. 고르는 단추 안에 있어도 단추는 눌리지 않는다
+    this.root.addEventListener('click', e => { const w = (e.target as HTMLElement).closest<HTMLElement>('[data-show]'); if (!w) return; e.stopPropagation(); e.preventDefault(); this.hint(''); if (w.dataset.show === ANY) this.deckView(this.drawable(), '뽑을 수 있는 양'); else this.show(w.dataset.show!); }, true);
   }
   ready(): void { this.region(0); this.mood('calm'); }
   /** 배차 담당 양의 자세. 다음에 바꿀 때까지 이어진다. */
@@ -82,10 +91,11 @@ region(i: number): void { const t = REGIONS[i].tint; this.root.dataset.region = 
   /** lesson이면 튜토리얼이라 소모 아이템 칸만 보여 준다 */
   hud(run: Run | null, lesson = false): void {
     this.bar.replaceChildren(); if (!run) { this.seen = { hay: 0, hp: 0, deck: 0 }; return; }
+    if (this.root.dataset.scene !== 'battle') this.drawable = () => run.deck;
     if (lesson) { const left = el('div', 'bar-l'); left.append(this.pack(run)); this.bar.append(left); return; }
-    const life = el('span', 'life', `${icon('hp')}<b>${run.hp}</b><small>/${run.maxHp}</small>`); life.dataset.tip = tip('체력', '0이 되면 끝. 다음 전투까지 이어진다.'); life.classList.toggle('low', run.hp <= run.maxHp * 0.35);
+    const life = el('span', 'life', `${icon('hp')}<b>${run.hp}</b><small>/${run.maxHp}</small>`); life.dataset.tip = tip('체력', '0이 되면 패배한다. 전투가 끝나도 회복되지 않는다.'); life.classList.toggle('low', run.hp <= run.maxHp * 0.35);
     const dh = this.seen.deck ? run.hp - this.seen.hp : 0; if (dh) life.append(el('em', dh > 0 ? 'gain' : 'gain down', (dh > 0 ? '+' : '') + dh));
-    const hay = el('span', 'hay', `${icon('hay')}<b>${run.hay}</b>`); hay.dataset.tip = tip('짚', '퀵 보따리상에게 쓰는 돈.');
+    const hay = el('span', 'hay', `${icon('hay')}<b>${run.hay}</b>`); hay.dataset.tip = tip('짚', '상점에서 쓰는 재화.');
     const deck = farmSign(run.deck.length, () => this.deckView(run.deck)), left = el('div', 'bar-l');
     // 전투에서는 양치기 옆 하트가 체력을 보여 주므로 위쪽에는 적지 않는다
     if (this.root.dataset.scene !== 'battle') left.append(life);
@@ -99,7 +109,7 @@ region(i: number): void { const t = REGIONS[i].tint; this.root.dataset.region = 
   private pack(run: Run): HTMLElement {
     const p = el('div', 'pack-row');
     for (let i = 0; i < MAX_ITEMS; i++) {
-      const id = run.items[i]; if (!id) { const e = el('i', 'potion empty', icon('gift')); e.dataset.tip = tip('빈 칸', `소모 아이템은 ${MAX_ITEMS}개까지.`); p.append(e); continue; }
+      const id = run.items[i]; if (!id) { const e = el('i', 'potion empty', icon('gift')); e.dataset.tip = tip('빈 칸', `소모 아이템은 ${MAX_ITEMS}개까지 가진다.`); p.append(e); continue; }
       const b = el('button', `potion item sticker t${ITEMS[id].tier}`, icon(id)); b.type = 'button'; b.dataset.slot = String(i); b.setAttribute('aria-label', ITEMS[id].name);
       b.dataset.tip = tip(ITEMS[id].name, ITEMS[id].text, itemTag(ITEMS[id].tier));
       b.addEventListener('click', () => this.onItem?.(i)); p.append(b);
@@ -110,13 +120,19 @@ region(i: number): void { const t = REGIONS[i].tint; this.root.dataset.region = 
   slotAt(i: number): { x: number; y: number } { const e = this.bar.querySelector(`[data-slot="${i}"]`), r = this.root.getBoundingClientRect(), k = r.width / 1280; if (!e) return { x: 150, y: 40 }; const b = e.getBoundingClientRect(); return { x: (b.left + b.width / 2 - r.left) / k, y: (b.bottom - r.top) / k }; }
   /** 고르는 중인 아이템 칸에 표시한다. 없으면 -1 */
   pickSlot(i: number): void { this.bar.querySelectorAll<HTMLElement>('.potion').forEach((e, n) => e.classList.toggle('picked', n === i)); }
+  /** 하수인 카드 한 장을 크게 띄운다. 아무 데나 누르면 닫힌다 */
+  private show(id: string): void {
+    const o = el('div', 'overlay solo'), e = peekEl(makeCard(id)), close = () => { o.remove(); removeEventListener('keydown', key); }, key = (k: KeyboardEvent) => { if (k.key === 'Escape') close(); };
+    if (CARDS[id].kind !== 'sheep') e.querySelector('.c-cost')?.remove(); // 아이템으로만 나오는 하수인은 값이 없다
+    o.append(e); o.addEventListener('click', close); addEventListener('keydown', key); this.root.append(o); fitPeek(e); void anim(e, [{ transform: 'scale(.9)' }, { transform: 'scale(1.7)' }, { transform: 'scale(1.6)' }], 240);
+  }
   /** 울타리 안에 모인 양 떼 */
-  deckView(deck: readonly Card[]): void {
+  deckView(deck: readonly Card[], name = '내 양'): void {
     const o = el('div', 'overlay pen'), g = herd(deck.length, 1180, 392), close = () => { o.remove(); removeEventListener('keydown', key); }, key = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
     for (const c of deck) g.append(this.explain(cardEl(c), c));
     if (this.now) o.append(scenery(this.now)); else o.style.backgroundImage = this.field.style.backgroundImage;
     const rail = (cls: string) => { const r = el('div', 'rail ' + cls); for (let i = 0; i < 9; i++) r.append(piece('p_fence', 150)); return r; };
-    o.append(el('h2', '', `내 양 ${deck.length}마리`), rail('back'), g, rail('front'), button('닫기', '', close)); addEventListener('keydown', key); this.root.append(o);
+    o.append(el('h2', '', `${name} ${deck.length}마리`), rail('back'), g, rail('front'), button('닫기', '', close)); addEventListener('keydown', key); this.root.append(o);
   }
   /** 지역에 들어설 때 뜨는 장 제목. 누르면 바로 넘어간다. */
   async chapter(small: string, big: string): Promise<void> {

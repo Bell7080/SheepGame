@@ -14,10 +14,10 @@ export const openCount = (s: ReadonlySet<string>): string => `${UNLOCKS.filter(u
 export function notebook(st: Stage, known: ReadonlySet<string>): void {
   const o = el('div', 'overlay notebook', '<h2>양 수첩</h2>'), g = el('div', 'pages');
   for (const u of UNLOCKS) { const on = known.has(u.id), e = el('div', on ? 'page on' : 'page'); e.append(portrait(u.id), el('b', '', on ? CARDS[u.id].name : '???'), el('span', '', on ? CARDS[u.id].quip ?? '' : u.text)); g.append(e); }
-  o.append(g, el('p', 'aside', '조건을 채우면 그 양이 길에서 나오기 시작한다.'), button('덮는다', '', () => o.remove())); st.root.append(o);
+  o.append(g, el('p', 'aside', '조건을 달성하면 새 양이 해금된다.'), button('닫기', '', () => o.remove())); st.root.append(o);
 }
 /** 조건을 채웠으면 저장하고 위쪽에 알린다. 진행은 멈추지 않는다 */
 export function announce(st: Stage, run: Run): void {
   const got = run.unlock(); if (!got.length) return; saveOpen(run.known);
-  got.forEach((id, i) => { const t = el('div', 'toast'); t.append(portrait(id), el('span', '', `<small>새 양이 열렸다!</small><b>${CARDS[id].name}</b>`)); t.style.animationDelay = i * 3.2 + 's'; t.addEventListener('animationend', () => t.remove()); st.root.append(t); });
+  got.forEach((id, i) => { const t = el('div', 'toast'); t.append(portrait(id), el('span', '', `<small>새 양 해금!</small><b>${CARDS[id].name}</b>`)); t.style.animationDelay = i * 3.2 + 's'; t.addEventListener('animationend', () => t.remove()); st.root.append(t); });
 }

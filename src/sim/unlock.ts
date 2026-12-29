@@ -7,12 +7,12 @@ export interface Tally { yams: number; upset: number; meals: number; lambs: numb
 export const blank = (): Tally => ({ yams: 0, upset: 0, meals: 0, lambs: 0, blow: 0, low: 99 });
 export interface Unlock { id: string; text: string; ok: (t: Tally) => boolean }
 export const UNLOCKS: readonly Unlock[] = [
-  { id: 'yam', text: '한 배달에서 매운맛을 네 번 먹이기', ok: t => t.yams >= 4 },
-  { id: 'nanny', text: '판에 아기 양 네 마리를 함께 세우고 종 치기', ok: t => t.lambs >= 4 },
-  { id: 'bomber', text: '돌격 한 번에 리더 체력을 15 넘게 깎기', ok: t => t.blow > 15 },
-  { id: 'black', text: '욕심내서 더 먹이다가 배탈 난 양 놓치기', ok: t => t.upset >= 1 },
-  { id: 'longleg', text: '체력 5 이하로 간신히 이기기', ok: t => t.low <= 5 },
-  { id: 'giant', text: '한 마리를 다섯 번 먹이기', ok: t => t.meals >= 5 },
+  { id: 'yam', text: '한 배달에서 매운맛 4번 먹이기', ok: t => t.yams >= 4 },
+  { id: 'nanny', text: '필드에 아기 양 4마리를 두고 돌격하기', ok: t => t.lambs >= 4 },
+  { id: 'bomber', text: '돌격 1번으로 적 리더에게 피해를 15 넘게 주기', ok: t => t.blow > 15 },
+  { id: 'black', text: '더 먹이다가 배탈 난 양 1마리 잃기', ok: t => t.upset >= 1 },
+  { id: 'longleg', text: '체력 5 이하로 승리하기', ok: t => t.low <= 5 },
+  { id: 'giant', text: '양 1마리에게 특식 5번 먹이기', ok: t => t.meals >= 5 },
 ];
 export const isLocked = (id: string, open: ReadonlySet<string>): boolean => !open.has(id) && UNLOCKS.some(u => u.id === id);
 export const everything = (): Set<string> => new Set(UNLOCKS.map(u => u.id));
