@@ -18,6 +18,7 @@ import { campfireStill } from './view/campfire';
 import { meadowStill } from './view/meadow';
 import { announce, loadOpen } from './view/notebook';
 import { rewards } from './view/reward';
+import { again, settings } from './view/settings';
 import { Stage } from './view/stage';
 import { ending, title } from './view/title';
 
@@ -25,12 +26,13 @@ async function main(): Promise<void> {
   await loadAtlas();
   preloadUi(); const st = new Stage(), snd = new Sound(); st.ready(); st.onSay = beat => snd.murmur('sheep', beat);
   for (const e of ['pointerdown', 'pointerup', 'keydown']) addEventListener(e, () => snd.unlock());
-  st.root.append(snd.panel());
+  st.root.append(settings(st, snd));
   const dbg: Record<string, unknown> = { st, snd, clock, Run, BattleView, playEvent, rewards, showMap, still, talkBox, meadowStill, campfireStill, ending, Duel, card: makeCard }; (window as unknown as Record<string, unknown>).__game = dbg;
   let told = false; loadCut('intro');
   let trip = 1; const known = loadOpen();
   // 튜토리얼 판. 처음 나설 때 한 번 거치고, 시작 화면에서 다시 할 수 있다. 모험과는 이어지지 않는다
   const practice = async (): Promise<void> => { snd.scene('battle', 0); const run = new Run(1); run.items = [...LESSON_ITEMS]; const v = new BattleView(st, run, lesson(), snd, new Coach()); dbg.battle = v; await v.play(); learn(); };
+  if (again()) await practice();
   for (;;) {
     snd.scene('title'); while (await title(st, trip, known) === 'lesson') { await practice(); snd.scene('title'); }
     // 시작 이야기는 페이지를 열고 처음 나설 때 한 번

@@ -1,5 +1,5 @@
 // 소리의 앞문. 첫 입력 뒤에 켜진다.
-// scene(장면, 지역)은 배경음, play(ev)는 전투 사건, ui(이름)는 단추와 이벤트, panel()은 음량 조절 단추.
+// scene(장면, 지역)은 배경음, play(ev)는 전투 사건, ui(이름)는 단추와 이벤트.
 import { CARDS } from '../sim/cards';
 import { LEADER, type Ev, type NodeKind } from '../sim/types';
 import { Music, hz } from './music';
@@ -9,7 +9,6 @@ import { HITS, HIT_RATE, type HitName } from './hits';
 import { speak } from './voices';
 import { Mouth, unpack } from './speech';
 import type { Beat } from './reading';
-import { soundPanel } from './panel';
 
 export type UiSound = 'tick' | 'charge' | 'pop' | 'pick' | 'snip' | 'no' | 'up' | 'coin' | 'baa' | 'bell' | 'step' | 'munch' | 'flame' | 'lose' | 'ting';
 export type SceneName = 'title' | 'map' | 'win' | 'lose' | NodeKind;
@@ -51,7 +50,6 @@ export class Sound {
   wire(s: Synth): Music { this.hits.clear(); this.s = s; this.mouth = null; this.m = new Music(s); this.level(0); this.scene(...this.place); return this.m; }
   setMix(p: Partial<Mix>): void { Object.assign(this.mix, p); this.level(0.05); try { localStorage.setItem(SAVE, JSON.stringify(this.mix)); } catch { /* 저장을 막은 브라우저 */ } }
   /** 음량 단추. 무대 오른쪽 위에 붙는다. */
-  panel(): HTMLElement { return soundPanel(this); }
   private level(sec: number): void {
     const s = this.s; if (!s) return;
     const set = (g: GainNode, v: number) => { if (sec) g.gain.setTargetAtTime(v, s.now, sec); else g.gain.value = v; };

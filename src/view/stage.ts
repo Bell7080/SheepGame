@@ -19,8 +19,8 @@ const CHAR = 68;
 /** 농장 울타리에 걸린 팻말. 누르면 양 떼를 본다 */
 function farmSign(n: number, on: () => void): HTMLButtonElement { const b = el('button', 'farm', `<b>내 양 ${n}</b>`); b.type = 'button'; b.addEventListener('click', on); return b; }
 /** 양들이 모여 서는 자리(w×h). 다 들어가는 가장 큰 크기로 맞춘다. */
-export function herd(n: number, w: number, h: number): HTMLElement {
-  const g = el('div', 'flock'); let z = 1.2;
+export function herd(n: number, w: number, h: number, most = 1.2): HTMLElement {
+  const g = el('div', 'flock'); let z = most;
   while (z > 0.4 && Math.ceil(n / Math.floor(w / (164 * z))) * 184 * z > h) z -= 0.02;
   g.style.width = w + 'px'; g.style.setProperty('--z', z.toFixed(2)); return g;
 }
@@ -135,10 +135,10 @@ region(i: number): void { const t = REGIONS[i].tint; this.root.dataset.region = 
   }
   /** 울타리 안에 모인 양 떼 */
   deckView(deck: readonly Card[], name = '내 양'): void {
-    const o = el('div', 'overlay pen'), g = herd(deck.length, 1180, 392), close = () => { o.remove(); removeEventListener('keydown', key); }, key = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
+    const o = el('div', 'overlay pen'), g = herd(deck.length, 1200, 540, 1.4), close = () => { o.remove(); removeEventListener('keydown', key); }, key = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
     for (const c of deck) g.append(this.explain(cardEl(c), c));
     if (this.now) o.append(scenery(this.now)); else o.style.backgroundImage = this.field.style.backgroundImage;
-    const rail = (cls: string) => { const r = el('div', 'rail ' + cls); for (let i = 0; i < 9; i++) r.append(piece('p_fence', 150)); return r; };
+    const rail = (cls: string) => { const r = el('div', 'rail ' + cls); for (let i = 0; i < 10; i++) r.append(piece('p_fence', 150)); return r; };
     o.append(el('h2', '', `${name} ${deck.length}마리`), rail('back'), g, rail('front'), button('닫기', '', close)); addEventListener('keydown', key); this.root.append(o);
   }
   /** 지역에 들어설 때 뜨는 장 제목. 누르면 바로 넘어간다. */

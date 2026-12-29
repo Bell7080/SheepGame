@@ -1,4 +1,4 @@
-# 덱의 문, 농장 울타리 팻말, 칼, 하트. 팀 그림 한 장(칼, 하트, 문, 등불)을 나눈다: python3 tools/gate.py (numpy, pillow, scipy)
+# 덱의 문, 칼, 하트. 팀 그림 한 장(칼, 하트, 문, 등불)을 나눈다: python3 tools/gate.py (numpy, pillow, scipy)
 # 문은 기둥 둘과 문짝 둘로 잘라 문짝만 기둥 쪽을 축으로 돌린다. 낱개 문 조각은 모두 같은 캔버스(320×300)라 겹쳐 놓기만 하면 원래 자리다.
 # 칼과 하트는 art-src/gate/power.png, hp.png로 나와 tools/atlas.py가 힘과 체력 아이콘으로 넣는다. 등불은 아직 쓰지 않는다.
 import os, sys
@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
-from sheet import bleed, load
+from sheet import bleed
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); D = os.path.join(ROOT, 'art-src/gate'); UI = os.path.join(ROOT, 'art-src/ui/parts')
 a = np.asarray(Image.open(f'{D}/sheet.png').convert('RGBA')); lab, _ = nd.label(a[..., 3] > 40); INK = (30, 11, 2)
 def lump(x, y):
@@ -25,5 +25,3 @@ l = cut('gate-leaf-l', 155, 289, (155, 162, 98)); r = cut('gate-leaf-r', 282, 41
 m = np.maximum(l[..., 3], r[..., 3]); h = np.zeros_like(door); h[..., :3] = INK; h[..., 3] = m; inner = nd.binary_erosion(m > 200, iterations=6); yy = np.arange(m.shape[0])[:, None] / 290
 for c, (t, b) in enumerate(((52, 92), (34, 62), (44, 58))): h[..., c] = np.where(inner, (t + (b - t) * yy.clip(0, 1)), h[..., c])
 bleed(Image.fromarray(h).crop(BOX)).save(f'{UI}/gate-hole.png', optimize=True)
-# 오른쪽 위의 농장 울타리 팻말("내 양 10"). 글자는 게임이 판자 한가운데(가로 50%, 세로 66%)에 쓴다
-f = load(f'{D}/farm.png'); f = f.crop(f.getchannel('A').point(lambda v: 255 * (v > 40)).getbbox()); f = bleed(f).resize((480, round(480 * f.height / f.width)), Image.LANCZOS); f.save(f'{UI}/farm.png', optimize=True)
