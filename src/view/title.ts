@@ -1,6 +1,6 @@
 // 시작과 결과.
 import type { Run } from '../sim/run';
-import { piece, plump } from '../art/portraits';
+import { piece, plump, portrait } from '../art/portraits';
 import { CARDS } from '../sim/cards';
 import { UNLOCKS } from '../sim/unlock';
 import { button, el } from './dom';
@@ -9,11 +9,14 @@ import { notebook, openCount } from './notebook';
 import { scenery } from './scenery';
 import type { Stage } from './stage';
 
+/** 시작 화면에 서 있는 양과 들짐승: 이름, 발 자리 x·y, 폭, 좌우 뒤집기 */
+const CAST: readonly [string, number, number, number, boolean][] = [['dazed', 300, 610, 190, false], ['lamb', 180, 560, 130, false], ['crow', 900, 470, 110, true], ['wolf', 1130, 620, 210, true], ['fox', 930, 650, 170, true]];
+
 /** trip: 몇 번째 배달인지. 한 번 꺾였다면 바로 다시 나설 수 있게 말을 바꾼다. 튜토리얼을 고르면 'lesson' */
 export async function title(st: Stage, trip = 1, known: ReadonlySet<string> = new Set()): Promise<'go' | 'lesson'> {
   const s = await st.swap('title'); st.region(0); st.mood('calm'); st.hud(null); st.say('');
   return new Promise(done => {
-    const yard = el('div', 'yard'); yard.append(scenery('title'));
+    const yard = el('div', 'yard'); yard.append(scenery('title'), ...CAST.map(([id, x, y, w, flip]) => { const e = el('div', 'actor'); e.style.cssText = `left:${x}px;top:${y}px;scale:${flip ? -w / 126 : w / 126} ${w / 126}`; e.append(portrait(id)); return e; }));
     const row = el('div', 'menu'); row.append(button(trip > 1 ? `${trip}번째 배달 나가기` : '배달 나가기', 'start', () => done('go')), button('튜토리얼', '', () => done('lesson')), button(`양 수첩 ${openCount(known)}`, '', () => notebook(st, known)));
     const logo = el('div', 'logo', `<h1 class="sr">중꺾양</h1><p>${trip > 1 ? pick(REDO) : '중요한 건 꺾이지 않는 양 배달'}</p>`); logo.prepend(piece('q_logo', 640)); s.append(yard, logo, row);
   });

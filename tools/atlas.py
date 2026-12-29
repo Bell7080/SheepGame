@@ -74,6 +74,12 @@ def cells(rgba, cols, rows):
         if not m.any(): yield None; continue
         m2 = ndimage.binary_dilation(m, iterations=2) & ((who == k) | (lab == 0) | (own[lab] < 0)); c = rgba.copy(); c[..., 3] = np.where(m2, c[..., 3], 0)
         ys, xs = np.where(m2 & (c[..., 3] > 20)); yield Image.fromarray(c[ys.min():ys.max() + 1, xs.min():xs.max() + 1], 'RGBA')
+def foot(c):
+    """밑이 자로 자른 듯 끊긴 소품에 손으로 그은 땅 선을 그어 준다"""
+    o = Image.new('RGBA', (c.width + 24, c.height + 12)); o.paste(c, (12, 0)); xs = np.where(np.asarray(c)[-10:, :, 3].max(0) > 40)[0]; x0, x1 = xs.min() + 4, xs.max() + 20
+    pts = [(x, c.height - 1 + 2.2 * np.sin((x - x0) / 17) + 1.4 * np.sin((x - x0) / 7.3)) for x in np.linspace(x0, x1, 60)]; d = ImageDraw.Draw(o)
+    for x, y in pts: d.ellipse((x - 3.2, y - 3.2, x + 3.2, y + 3.2), fill=(28, 20, 24, 255))
+    d.line(pts, fill=(28, 20, 24, 255), width=6); return o
 out = {}
 base = Image.open(os.path.join(SRC, 'parts.webp')).convert('RGBA'); rects = json.load(open(os.path.join(SRC, 'parts.json')))
 for n in PARTS: x, y, w, h = rects[n]; out[n] = base.crop((x, y, x + w, y + h))
@@ -84,6 +90,7 @@ for f, (cols, rows, pre, box, names) in SHEETS.items():
     if f == 'title-logo.png': ImageDraw.Draw(art).ellipse((1122, 438, 1171, 475), fill=(58, 24, 36))  # 양 얼굴의 입은 뚫지 않는다
     for n, c in zip(names, cells(key(art, 'pink' if f == 'props.png' else f in BLUE), cols, rows)):
         if c is None: print('빈 칸', f, n); continue
+        if n in ('tree1', 'tree2', 'rock0', 'rock1', 'sign'): c = foot(c)
         k = 1 if n == 'gift' else min(1, box[0] / c.width, box[1] / c.height); out[pre + n] = c.resize((round(c.width * k), round(c.height * k)), Image.LANCZOS)
 for n, f in (('p_grass', 'tuft-1'), ('p_flower', 'flower-0')): c = Image.open(os.path.join(SRC, 'board/meadow', f + '.webp')).convert('RGBA'); out[n] = c.crop(c.getbbox())
 for f, (n, area, box) in SOLO.items():
