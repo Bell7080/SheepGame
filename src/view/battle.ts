@@ -143,7 +143,7 @@ export class BattleView {
   private async harvest(e: Extract<Ev, { t: 'roll' }>): Promise<void> {
     if (!clock.speed) { this.snacks(e.now); return; }
     const had = [...e.now] as Snacks, list: { k: number; by: Element | Pt }[] = []; for (const k of e.got) had[k]--; let at = 0; this.owed = [];
-    for (const d of [...e.dice.filter(d => d.id < 3), ...e.dice.filter(d => d.id === RAINBOW)]) { const mine = e.got.slice(at, at += d.value * (e.double ? 2 : 1)), by = this.tray.tag(d.id) ?? { x: 640, y: 290 }; list.push(...mine.slice(0, d.value).map(k => ({ k, by }))); this.owed.push(...mine.slice(d.value)); }
+    for (const d of [...e.dice.filter(d => d.id < 3), ...e.dice.filter(d => d.id === RAINBOW)]) { const mine = e.got.slice(at, at += d.value * (e.double ? 2 : 1)), by = this.tray.source(d.id) ?? { x: 640, y: 290 }; list.push(...mine.slice(0, d.value).map(k => ({ k, by }))); this.owed.push(...mine.slice(d.value)); }
     await this.fly(list, had, this.tray.ms(620)); if (!this.owed.length) this.snacks(e.now);
   }
   private pile(): void {
