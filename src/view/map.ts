@@ -39,6 +39,7 @@ export async function showMap(st: Stage, run: Run): Promise<number> {
   if (fresh) await st.chapter(run.trip > 1 ? `${run.trip}번째 배달` : '오늘의 배달', REGIONS[run.region].name);
   const boss = run.open.length === 1 && run.map[run.open[0]].kind === 'boss';
   st.say(fresh ? run.trip > 1 ? pick(AGAIN) : ENTER : run.hp <= run.maxHp * 0.35 && !boss ? pick(LOST) : old && run.fights > old.fights ? pick(WON) : boss ? `이 앞은 ${LEADERS[REGIONS[run.region].boss].name}네 구역이에요. 거기만 넘으면 고객님 댁이요.` : mapLine());
+  for (const r of run.woke.splice(0)) st.proc(r); // 이긴 뒤에 힘을 낸 유물
 
   const pos = new Map<number, Pt>();
   for (const n of run.map) pos.set(n.id, { x: n.kind === 'boss' ? (LEFT + RIGHT) / 2 : LEFT + n.x * (RIGHT - LEFT), y: n.kind === 'boss' ? 168 : H - 150 - n.row * STEP + ((n.id * 37) % 37) - 18 });

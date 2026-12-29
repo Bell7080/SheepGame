@@ -310,7 +310,7 @@ export class BattleView {
   }
   /** 갈고리 지팡이: 이번 차례에 구를 것이 다 구른 뒤, 그 자리에서 하나 더 굴릴 주사위를 고른다. 고르면 그 일을 at번째에 끼워 넣는다 */
   private async again(evs: Ev[], at: number): Promise<void> {
-    this.hooking = false; if (!this.b.canHook()) return; const kind = await this.tray.choose(); if (this.left) return; if (kind === null) { this.b.passHook(); return; }
+    this.hooking = false; if (!this.b.canHook()) return; const kind = await this.tray.choose(); if (this.left) return; this.st.letGo('crook'); if (kind === null) { this.b.passHook(); return; }
     const more = this.b.hook(kind); if (this.b.over) evs.length = at; evs.splice(at, 0, ...more);
   }
   /** 딱 맞춰 던진 덤을 마지막 주사위 뒤에 끼워 넣는다 */
@@ -338,8 +338,8 @@ export class BattleView {
         for (const k of e.got) { now[k]++; this.snacks(now); this.snd.ui('tick'); await anim(this.pocket.children[k], [{ translate: '0 -34px', scale: '1.5' }, { translate: '0 0', scale: '1' }], 170); }
         break;
       }
-      case 'roll': if (this.toThrow) { this.toThrow = false; this.lucky = await this.tray.aim(); if (this.left) return; } await this.tray.roll(e, async () => { this.snacks(e.now); await Promise.all([...new Set(e.got)].map(k => anim(this.pocket.children[k], [{ translate: '0 -30px', scale: '1.6' }, { translate: '0 0', scale: '1' }], 240))); }); break;
-      case 'relic': this.st.proc(e.id); await wait(e.id === 'boot' || e.id === 'coin' ? 620 : 380); break;
+      case 'roll': if (this.toThrow) { this.toThrow = false; this.lucky = await this.tray.aim(); if (this.left) return; if (this.hooking && this.b.canHook()) this.st.proc('crook', true); } await this.tray.roll(e, async () => { this.snacks(e.now); await Promise.all([...new Set(e.got)].map(k => anim(this.pocket.children[k], [{ translate: '0 -30px', scale: '1.6' }, { translate: '0 0', scale: '1' }], 240))); }); break;
+      case 'relic': if (e.id === 'crook') break; this.st.proc(e.id); await wait(e.id === 'boot' || e.id === 'coin' ? 620 : 380); break;
       case 'food': {
         if (!this.waves && this.next.some(x => x.t === 'wave')) {
           // 차례 처음: 정해진 행동에 드는 만큼을 얹어 한꺼번에 받는 것처럼 보여 준다

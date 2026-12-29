@@ -46,6 +46,8 @@ export class Run {
   /** 지금 서 있는 칸. 지역에 막 들어서면 -1 */
   at = -1;
   fights = 0;
+  /** 방금 이긴 전투 뒤에 힘을 낸 유물. 지도에서 알린다 */
+  woke: RelicId[] = [];
   done: null | 'win' | 'lose' = null;
 
   readonly tally = blank();
@@ -73,12 +75,12 @@ export class Run {
   foeHp(n: MapNode): number { const [low, high, boss] = FOE_HP[this.region]; return n.kind === 'boss' ? boss : Math.round(low + (high - low) * n.row / (ROWS - 1)) + (n.kind === 'elite' ? ELITE_HP : 0) + LEADERS[n.foe!].bulk; }
   /** 전투 결과를 반영한다. 남은 체력을 그대로 들고 나온다. 돌려주는 값은 보상 창에 놓을 것, 졌으면 null */
   finish(b: Battle, kind: NodeKind): Loot | null {
-    this.fights++; noteBattle(this.tally, b);
+    this.fights++; this.woke = []; noteBattle(this.tally, b);
     this.hp = Math.max(b.over?.win ? 1 : 0, b.p.hp); // 함께 쓰러지면 내가 이기고 1이 남는다
     if (!b.over?.win) { this.done = 'lose'; return null; }
     const odds = kind === 'elite' ? ODDS.elite : ODDS.road, loot: Loot = { hay: 2 + b.over.extra + (kind === 'elite' ? 3 : 0) + (kind === 'boss' ? 5 : 0), sheep: this.offers(odds), items: this.gifts(odds), relics: kind === 'elite' ? this.relicOffers(ODDS.elite) : [] };
-    if (this.relics.includes('marker')) loot.drew = this.drawPip();
-    if (this.relics.includes('blanket')) this.rest(BLANKET);
+    if (this.relics.includes('marker') && (loot.drew = this.drawPip())) this.woke.push('marker');
+    if (this.relics.includes('blanket') && this.rest(BLANKET)) this.woke.push('blanket');
     if (kind === 'boss') { this.maxHp += BOSS_MAX; this.rest(BOSS_REST); if (this.region + 1 >= PLAY_REGIONS) this.done = 'win'; else { this.region++; this.buildMap(); } }
     return loot;
   }
