@@ -46,7 +46,7 @@ export async function showMap(st: Stage, run: Run): Promise<number> {
   const view = el('div', 'mapview'), sheet = el('div', 'mapsheet'), passed = run.at < 0 ? -1 : run.map[run.at].row;
   const edge = (from: number, to: number, a: Pt, b: Pt) => { const walked = memo.trail.includes(to) && (from < 0 || memo.trail[memo.trail.indexOf(to) - 1] === from); return `<path data-to="${to}" class="${walked ? 'walked' : from === run.at ? 'open' : run.map[to].row <= passed ? 'gone' : ''}" data-from="${from}" d="${curve(a, b)}"/>`; };
   const edges = run.map.filter(n => n.row === 0).map(n => edge(-1, n.id, start, pos.get(n.id)!)).join('') + run.map.flatMap(a => a.next.map(n => edge(a.id, n, pos.get(a.id)!, pos.get(n)!))).join('');
-  sheet.style.height = H + 'px'; sheet.append(ground(run.region)); sheet.insertAdjacentHTML('beforeend', `<svg viewBox="0 0 ${W} ${H}">${edges}</svg>`); view.append(sheet); s.append(view, el('div', 'mapside'), legend(sheet));
+  sheet.style.height = H + 'px'; { const land = new Image(); land.src = 'ui/map.webp'; land.alt = ''; land.className = 'ground'; land.draggable = false; sheet.append(land); } sheet.insertAdjacentHTML('beforeend', `<svg viewBox="0 0 ${W} ${H}">${edges}</svg>`); view.append(sheet); s.append(view, el('div', 'mapside'), legend(sheet));
   scatter(sheet, run, [...pos.values(), start], [...sheet.querySelectorAll('path')]);
   const night = el('div', 'mapnight'); sheet.append(night);
 
@@ -142,31 +142,4 @@ function scatter(sheet: HTMLElement, run: Run, spots: Pt[], paths: SVGPathElemen
     keep.push({ x, y, r: w * 0.4 }); list.push({ name, w, x, y });
   }
   for (const d of list.sort((a, b) => a.y - b.y)) { const e = piece(d.name, d.w, d.x % 2 < 1); e.classList.add('deco'); e.style.left = d.x + 'px'; e.style.top = d.y + 'px'; sheet.append(e); }
-}
-
-/** 종이 위에 낙서로 그린 땅: 얼룩진 풀밭, 개울, 언덕 */
-function ground(region: number): HTMLCanvasElement {
-  const c = el('canvas', 'ground'), g = c.getContext('2d')!, r = rand(region * 977 + 5), ink = '#1c1418'; c.width = W; c.height = H;
-  const [base, patch, dark, water] = [['#efe3c6', '#d3d8a4', '#a9b684', '#a9cfd0'], ['#d5dcc4', '#b3c5a4', '#8ea688', '#9fc0ba'], ['#eceaf2', '#ffffff', '#c9cee2', '#bcd2e6']][region] ?? ['#efe3c6', '#d3d8a4', '#a9b684', '#a9cfd0'];
-  g.fillStyle = base; g.fillRect(0, 0, W, H); g.lineCap = g.lineJoin = 'round'; g.strokeStyle = ink;
-  // 손이 떨린 듯한 선. 점 사이를 조금씩 흔들어 잇는다
-  const wob = (pts: Pt[], amp: number): Pt[] => { let a = 0, b = 0; return pts.map(p => { a = a * 0.8 + (r() - 0.5) * amp; b = b * 0.8 + (r() - 0.5) * amp; return { x: p.x + a, y: p.y + b }; }); };
-  const trace = (pts: Pt[], close = false): void => { g.beginPath(); pts.forEach((p, i) => { const q = pts[i + 1] ?? (close ? pts[0] : p); if (!i) g.moveTo((p.x + q.x) / 2, (p.y + q.y) / 2); else g.quadraticCurveTo(p.x, p.y, (p.x + q.x) / 2, (p.y + q.y) / 2); }); if (close) g.closePath(); };
-  // 단색 풀밭 얼룩과 그 가장자리에 군데군데 그은 선
-  for (let i = 0; i < 26; i++) {
-    const x = r() * W, y = (i + r()) * H / 26, a = 90 + r() * 130, b = 44 + r() * 46, ring = wob(Array.from({ length: 26 }, (_, k) => ({ x: x + Math.cos(k / 26 * 6.283) * a * (1 + 0.1 * Math.sin(k * 1.9 + i)), y: y + Math.sin(k / 26 * 6.283) * b * (1 + 0.12 * Math.cos(k * 1.3 + i)) })), 7);
-    trace(ring, true); g.fillStyle = patch; g.fill(); const from = Math.floor(r() * 12) + 1; g.globalAlpha = 0.4; g.lineWidth = 2.6; trace(ring.slice(from, from + 9)); g.stroke(); g.globalAlpha = 1;
-  }
-  if (region < 2) for (const y0 of [H * 0.24, H * 0.5, H * 0.77]) {
-    const mid = (x: number) => y0 + Math.sin(x / 190 + y0) * 30 + Math.sin(x / 83 + y0 * 2) * 10, xs = Array.from({ length: 46 }, (_, k) => -30 + k * 30), up = wob(xs.map(x => ({ x, y: mid(x) - 21 })), 5), dn = wob(xs.map(x => ({ x, y: mid(x) + 21 })), 5);
-    trace([...up, ...dn.slice().reverse()], true); g.fillStyle = water; g.fill(); g.lineWidth = 5; trace(up); g.stroke(); trace(dn); g.stroke();
-    g.lineWidth = 2.6; g.globalAlpha = 0.6; for (let x = 40; x < W; x += 86 + r() * 60) { const y = mid(x) + (r() - 0.5) * 18; trace([-16, -8, 0, 8, 16].map((d, k) => ({ x: x + d, y: y + (k % 2 ? -5 : 2) }))); g.stroke(); } g.globalAlpha = 1;
-  }
-  // 낙서 언덕: 삐뚤한 둥근 선과 안쪽 빗금
-  for (let i = 0; i < 22; i++) {
-    const x = r() * W, y = (i + 0.3 + r() * 0.5) * H / 22, w = 36 + r() * 34, h = w * (0.5 + r() * 0.25); if (region < 2 && [0.24, 0.5, 0.77].some(k => Math.abs(y - H * k) < 95)) continue;
-    const top = wob(Array.from({ length: 13 }, (_, k) => ({ x: x - w + w * 2 * k / 12, y: y - Math.sin(k / 12 * 3.1416) * h })), 4); trace(top); g.fillStyle = dark; g.globalAlpha = 0.75; g.fill(); g.globalAlpha = 0.8; g.lineWidth = 4; g.stroke();
-    g.lineWidth = 2.4; g.globalAlpha = 0.5; for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(x + w * (0.2 + k * 0.17), y - h * (0.62 - k * 0.15)); g.lineTo(x + w * (0.08 + k * 0.17), y - h * (0.34 - k * 0.1)); g.stroke(); } g.globalAlpha = 1;
-  }
-  c.addEventListener('contextrestored', () => c.replaceWith(ground(region))); return c;
 }

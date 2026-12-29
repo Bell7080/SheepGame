@@ -82,6 +82,10 @@ node tools/autoplay.mjs 1 0.1  # 실제 화면을 눌러 보는 점검(puppeteer
 앞글자는 낙서 `c_`, 원화 `g_`, 리더 `l_`. 배경이 투명한 한 장짜리 그림은 `SOLO`에 적는다.
 새 하수인은 `cards.ts`에 id를 더하고 낙서와 원화를 한 칸씩 넣는다. 원화가 없으면 낙서를 크게 보여 준다.
 
+### UI 그림
+
+단추, 말풍선, 창, 주사위 면, 게이지, 이름표, 울타리는 그림이다(`art-src/ui/parts`, 배포에서는 `ui/`). 시트(`src/`)를 `python3 tools/ui.py`가 자르고 `src/styles/70-skin.css`(어느 자리에 어느 틀)와 유니티 묶음 `unity/ui`를 함께 쓴다. 틀을 바꾸거나 더할 때는 `art-src/ui/skin.json`과 `frames.json`을 고치고 도구를 돌린다. 낱개 그림을 놓는 자리는 `src/styles/71-ui.css`와 `src/art/ui.ts`. 울타리 토막도 여기서 만들어지므로 그 뒤에 `tools/atlas.py`를 돌린다.
+
 ### 모닥불
 
 `src/view/campfire.ts`가 파츠 그림(`art-src/campfire/parts`)을 관절 네 개로 휘고 글로우를 셰이더로 더한다. 자리, 흔들림, 빛 세기는 `art-src/campfire/campfire.json` 한 곳. 시트를 바꾸면 `python3 tools/campfire.py`(유니티 폴더 `unity/campfire`까지 복사), 정지 그림은 `tools/campfire-still.mjs`로 다시 찍는다. 유니티의 `JointedFlame.cs`와 `CampfireGlow.shader`가 같은 계산이라 한쪽을 고치면 다른 쪽도 고친다.

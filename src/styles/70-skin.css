@@ -1,0 +1,28 @@
+/* tools/ui.py가 art-src/ui/skin.json과 frames.json으로 만든다. 직접 고치지 않는다 */
+.btn{border-image:url(ui/btn-gold.png) 60 80 85 120 fill/15px 20px 21px 30px/2px stretch;background:none!important;box-shadow:none!important;border-radius:0}
+.btn.small,.btn.big,.leave.quietly{border-image:url(ui/btn-cream.png) 60 80 85 80 fill/14px 18px 20px 18px/2px stretch;background:none!important;box-shadow:none!important;border-radius:0}
+.guide .btn.small,.snd-p button{border-image:url(ui/btn-gold.png) 60 80 85 120 fill/12px 16px 17px 24px/2px stretch;background:none!important;box-shadow:none!important;border-radius:0}
+.more{border-image:url(ui/btn-gold.png) 60 80 85 120 fill/18px 24px 26px 36px/3px stretch;background:none!important;box-shadow:none!important;border-radius:0}
+.g-p{border-image:url(ui/tray.png) 60 65 60 65 fill/18px 20px 18px 20px/3px stretch;background:none!important;box-shadow:none!important;border-radius:0}
+.line{border-image:url(ui/bubble.png) 65 70 65 70 fill/16px 17px 16px 17px/2px stretch;background:none!important;box-shadow:none!important;border-radius:0}
+.speech{border-image:url(ui/bubble-wool.png) 72 112 72 112 fill/16px 25px 16px 25px/6px stretch;background:none!important;box-shadow:none!important;border-radius:0}
+.guide{border-image:url(ui/bubble-wool.png) 72 112 72 112 fill/17px 27px 17px 27px/6px stretch;background:none!important;box-shadow:none!important;border-radius:0}
+.intent{border-image:url(ui/bubble.png) 65 70 65 70 fill/13px 14px 13px 14px/3px stretch;background:none!important;box-shadow:none!important;border-radius:0}
+.tip{border-image:url(ui/note.png) 75 80 75 75 fill/21px 22px 21px 21px/4px stretch;background:none!important;box-shadow:none!important;border-radius:0}
+.peek{border-image:url(ui/card-window.png) 90 90 90 90 fill/32px 32px 32px 32px/6px stretch;background:none!important;box-shadow:none!important;border-radius:0}
+.talk-box{border-image:url(ui/talk.png) 50 90 62 90 fill/31px 56px 38px 56px/4px stretch;background:none!important;box-shadow:none!important;border-radius:0}
+.talk-name{border-image:url(ui/name-tag.png) 45 55 45 55 fill/15px 19px 15px 19px/5px stretch;background:none!important;box-shadow:none!important;border-radius:0}
+.homezone{border-image:url(ui/tray.png) 60 65 60 65 fill/30px 32px 30px 32px/0px stretch;background:none!important;box-shadow:none!important;border-radius:0}
+.sheet{border-image:url(ui/window.png) 125 100 60 100 fill/62px 50px 30px 50px/4px stretch;background:none!important;box-shadow:none!important;border-radius:0}
+.spoil{border-image:url(ui/row.png) 60 65 60 65 fill/20px 22px 20px 22px/2px stretch;background:none!important;box-shadow:none!important;border-radius:0}
+.sign{border-image:url(ui/board.png) 85 115 70 115 fill/22px 30px 18px 30px/4px stretch;background:none!important;box-shadow:none!important;border-radius:0}
+.big em{border-image:url(ui/chip.png) 60 68 60 68 fill/14px 16px 14px 16px/2px stretch;background:none!important;box-shadow:none!important;border-radius:0}
+.note,.stats span{border-image:url(ui/chip-dark.png) 62 70 62 70 fill/16px 18px 16px 18px/2px stretch;background:none!important;box-shadow:none!important;border-radius:0}
+.review{border-image:url(ui/banner.png) 70 130 60 130 fill/25px 47px 22px 47px/6px stretch;background:none!important;box-shadow:none!important;border-radius:0}
+.page{border-image:url(ui/notebook.png) 60 50 60 75 fill/24px 20px 24px 30px/3px stretch;background:none!important;box-shadow:none!important;border-radius:0}
+.toast{border-image:url(ui/toast.png) 85 60 60 130 fill/36px 25px 25px 55px/4px stretch;background:none!important;box-shadow:none!important;border-radius:0}
+.guide-ring{border-image:url(ui/ring-box.png) 65 85 65 85 fill/23px 31px 23px 31px/10px stretch;background:none!important;box-shadow:none!important;border-radius:0}
+.snd-p{border-image:url(ui/settings.png) 75 75 50 75 fill/27px 27px 18px 27px/3px stretch;background:none!important;box-shadow:none!important;border-radius:0}
+.tier{border-image:url(ui/tier-0.png) 45 58 45 58 fill/11px 14px 11px 14px/1px stretch;background:none!important;box-shadow:none!important;border-radius:0}
+.tier.t1{border-image:url(ui/tier-1.png) 45 58 45 58 fill/11px 14px 11px 14px/1px stretch;background:none!important;box-shadow:none!important;border-radius:0}
+.tier.t2{border-image:url(ui/tier-2.png) 45 58 45 58 fill/11px 14px 11px 14px/1px stretch;background:none!important;box-shadow:none!important;border-radius:0}

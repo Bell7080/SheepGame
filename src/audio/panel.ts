@@ -3,20 +3,20 @@ import type { Sound } from './sound';
 
 const CSS = `
 .snd{position:absolute;right:24px;top:66px;z-index:46;font-size:18px;color:var(--ink)}
-.snd-b{display:grid;place-items:center;width:44px;height:44px;margin-left:auto;padding:0;border-radius:50%;border:4px solid var(--ink);background:var(--paper2);box-shadow:0 4px 0 #2a1020;cursor:pointer}
+.snd-b{position:relative;display:grid;place-items:center;width:48px;height:48px;margin-left:auto;padding:0;border:0;background:url(ui/round.png) center/100% 100% no-repeat;cursor:pointer}
 .snd-b:hover{filter:brightness(1.08)}
-.snd-b svg{width:26px;height:26px;fill:var(--ink);stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.snd-b .w{fill:none}
-.snd-b .x{display:none;fill:none}.snd.off .x{display:block}.snd.off .w{display:none}
-.snd-p{display:none;margin-top:10px;width:250px;padding:16px 18px;border-radius:18px;border:4px solid var(--ink);background:var(--paper);box-shadow:0 6px 0 #2a1020}
+.snd-b i{width:33px;height:27px;background:url(ui/sound.png) center/contain no-repeat}.snd.off .snd-b i{opacity:.45}
+.snd.off .snd-b::after{content:"";position:absolute;left:8px;right:8px;top:22px;height:5px;border-radius:3px;background:#d8432f;rotate:-42deg}
+.snd-p{display:none;margin-top:10px;width:250px;padding:32px 20px 18px;border-style:solid;border-width:4px}
 .snd.on .snd-p{display:grid;gap:14px}
 .snd-p label{display:grid;grid-template-columns:62px 1fr;align-items:center;gap:10px}
 .snd-p input[type=range]{width:100%;height:24px;margin:0;accent-color:#d98a1d;cursor:pointer}
-.snd-p button{font:inherit;color:var(--ink);background:var(--gold);border:3px solid var(--ink);border-radius:12px;padding:5px 12px;cursor:pointer}`;
+.snd-p button{font:inherit;color:var(--ink);border-style:solid;border-width:3px;padding:5px 12px;cursor:pointer}`;
 
 export function soundPanel(snd: Sound): HTMLElement {
   if (!document.getElementById('snd-css')) { const c = document.createElement('style'); c.id = 'snd-css'; c.textContent = CSS; document.head.append(c); }
   const e = document.createElement('div'); e.className = 'snd';
-  e.innerHTML = `<button class="snd-b" aria-label="소리 조절" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 9.5h4l5-4v13l-5-4H3z"/><path class="w" d="M15.5 9c1.4 1.8 1.4 4.2 0 6M18.3 6.5c2.9 3.2 2.9 7.8 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+  e.innerHTML = `<button class="snd-b" aria-label="소리 조절" aria-expanded="false"><i></i></button>
 <div class="snd-p"><label>배경음<input type="range" min="0" max="100" data-k="music"></label><label>효과음<input type="range" min="0" max="100" data-k="sfx"></label><button class="snd-m"></button></div>`;
   const open = e.querySelector<HTMLButtonElement>('.snd-b')!, mute = e.querySelector<HTMLButtonElement>('.snd-m')!, bars = [...e.querySelectorAll<HTMLInputElement>('input')];
   const show = () => {

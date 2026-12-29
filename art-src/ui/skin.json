@@ -1,0 +1,10 @@
+[
+ [".btn", "btn-gold", 0.25, 2], [".btn.small,.btn.big,.leave.quietly", "btn-cream", 0.23, 2], [".guide .btn.small,.snd-p button", "btn-gold", 0.2, 2],
+ [".more", "btn-gold", 0.3, 3], [".g-p", "tray", 0.3, 3],
+ [".line", "bubble", 0.24, 2], [".speech", "bubble-wool", 0.22, 6], [".guide", "bubble-wool", 0.24, 6], [".intent", "bubble", 0.2, 3],
+ [".tip", "note", 0.28, 4], [".peek", "card-window", 0.36, 6], [".talk-box", "talk", 0.62, 4], [".talk-name", "name-tag", 0.34, 5], [".homezone", "tray", 0.5, 0],
+ [".sheet", "window", 0.5, 4], [".spoil", "row", 0.34, 2], [".sign", "board", 0.26, 4], [".big em", "chip", 0.24, 2],
+ [".note,.stats span", "chip-dark", 0.26, 2], [".review", "banner", 0.36, 6], [".page", "notebook", 0.4, 3], [".toast", "toast", 0.42, 4],
+ [".guide-ring", "ring-box", 0.36, 10],
+ [".snd-p", "settings", 0.36, 3], [".tier", "tier-0", 0.24, 1], [".tier.t1", "tier-1", 0.24, 1], [".tier.t2", "tier-2", 0.24, 1]
+]
