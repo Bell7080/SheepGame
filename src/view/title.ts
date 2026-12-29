@@ -6,7 +6,7 @@ import { UNLOCKS } from '../sim/unlock';
 import { button, el } from './dom';
 import { pick, review, DONE, LOSE, REDO } from './lines';
 import { notebook, openCount } from './notebook';
-import { scenery } from './scenery';
+import { preload, scenery } from './scenery';
 import type { Stage } from './stage';
 
 /** 시작 화면에 서 있는 양과 들짐승: 이름, 발 자리 x·y, 폭, 좌우 뒤집기 */
