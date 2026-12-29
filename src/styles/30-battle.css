@@ -110,6 +110,6 @@
 .ring{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;transform:translateZ(1px);opacity:0;pointer-events:none}.ring path{fill:#4a2a24;stroke:#ffd42e;stroke-width:15;stroke-linejoin:round;paint-order:stroke}
 .die.ding .ring{opacity:1}
 /* 무언가 골라야 할 때는 고를 수 있는 것만 밝게 둔다 */
-.tray.big.choose.dusk::before{opacity:.74}#stage>.bar{transition:filter .2s}#stage:has(.tray.big)>.bar{filter:brightness(.62)}#stage:has(.tray.choose)>.bar{filter:brightness(.4)}
+.tray.big.choose.dusk::before{opacity:.74}.board>.piece{transition:filter .2s}.choose .board>.piece{filter:drop-shadow(0 9px 0 #1f102a77) brightness(.58) saturate(.85)}#stage>.bar{transition:filter .2s}#stage:has(.tray.big)>.bar{filter:brightness(.62)}#stage:has(.tray.choose)>.bar{filter:brightness(.4)}
 .ground2::before{content:'';position:absolute;inset:0;background:#160b1f;opacity:0;transition:opacity .2s;pointer-events:none}.aiming .ground2::before{opacity:.5}
 .aiming :is(.leader,.purse,.more,.endturn,.gate,.hand,.tray),.aiming .unit:not(.target){filter:brightness(.5)}
