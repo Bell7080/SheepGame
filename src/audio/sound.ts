@@ -5,8 +5,9 @@ import { LEADER, type Ev, type NodeKind } from '../sim/types';
 import { Music, hz } from './music';
 import type { SongId } from './score';
 import { Synth, type Spot } from './synth';
+import { HITS, HIT_RATE, type HitName } from './hits';
 import { speak } from './voices';
-import { Mouth } from './speech';
+import { Mouth, unpack } from './speech';
 import type { Beat } from './reading';
 import { soundPanel } from './panel';
 
@@ -43,7 +44,7 @@ export class Sound {
     if (!document.hidden) void (this.s!.ac as AudioContext).resume();
   }
   /** 소리판을 붙인다. 파일로 뽑아 점검할 때는 OfflineAudioContext로 만든 판을 넣는다. */
-  wire(s: Synth): Music { this.s = s; this.mouth = null; this.m = new Music(s); this.level(0); this.scene(...this.place); return this.m; }
+  wire(s: Synth): Music { this.hits.clear(); this.s = s; this.mouth = null; this.m = new Music(s); this.level(0); this.scene(...this.place); return this.m; }
   setMix(p: Partial<Mix>): void { Object.assign(this.mix, p); this.level(0.05); try { localStorage.setItem(SAVE, JSON.stringify(this.mix)); } catch { /* 저장을 막은 브라우저 */ } }
   /** 음량 단추. 무대 오른쪽 위에 붙는다. */
   panel(): HTMLElement { return soundPanel(this); }
@@ -99,27 +100,45 @@ export class Sound {
   /** 수풀이 바스락거린다 */
   private rustle(at: Spot, vol: number, wait = 0): void { for (let i = 0; i < 6; i++) this.s!.puff(2600 + Math.random() * 2600, 1700 + Math.random() * 900, 0.05 + Math.random() * 0.07, vol * (0.5 + Math.random() * 0.5), at, wait + i * 0.055 + Math.random() * 0.03, 0.8); }
 
+  // ───── 타격음 ─────
+  private readonly hits = new Map<HitName, AudioBuffer[]>();
+  /** 잇달아 들이받은 횟수. 이어질수록 음이 조금씩 올라간다 */
+  private combo = 0;
+  /** 만화풍 타격음 하나. 같은 소리가 되풀이되지 않게 녹음과 높이를 조금씩 바꾼다 */
+  hit(name: HitName, vol = 1, at: Spot = MID, rate = 1, wait = 0): void {
+    const s = this.s; if (!s) return; let all = this.hits.get(name);
+    if (!all) { const d = atob(HITS[name].data); let from = 0; all = HITS[name].sizes.map(n => { const b = s.ac.createBuffer(1, n * 2, HIT_RATE); unpack(d, from, n, b.getChannelData(0)); from += n; return b; }); this.hits.set(name, all); }
+    s.sample(all[Math.floor(Math.random() * all.length)], vol * 0.85, rate * (0.95 + Math.random() * 0.1), at, wait);
+  }
+  /** 달려 나가는 소리. 화면에서 발을 떼는 순간에 부른다 */
+  dash(uid: number, power: number): void { this.hit('dash', 0.3, this.who.get(uid)?.at ?? MID, power > 5 ? 0.8 : power < 3 ? 1.2 : 1); }
+
   // ───── 전투 ─────
   play(e: Ev): void {
     const s = this.s; if (!s) return;
     const m = this.m!, u = 'uid' in e ? this.who.get(e.uid) : undefined, at = u?.at ?? MID, foe = (vol: number) => speak(s, VOICE[this.foe] ?? this.foe, this.foe !== 'mary', vol, MID);
     switch (e.t) {
-      case 'turn': if (e.side === 'p') { s.chime(this.tone(2), 0.1); s.chime(this.tone(4), 0.1, undefined, 0.09); } else s.blip('triangle', 220, 150, 0.16, 0.14); break;
+      case 'turn': this.combo = 0; if (e.side === 'p') { s.chime(this.tone(2), 0.1); s.chime(this.tone(4), 0.1, undefined, 0.09); } else s.blip('triangle', 220, 150, 0.16, 0.14); break;
       case 'draw': if (e.side === 'p') { this.trot({ pan: 0.5, gain: 0.6 }, { pan: 0.1, gain: 0.8 }, 3, 0.075, 0, 0.1); if (Math.random() < 0.4) s.baa(1.4, 0.16, 0.08, undefined, 0.04); } break;
       case 'recycle': if (e.side === 'p') this.ui('step'); break;
       case 'play': case 'summon': {
         const p: Spot = { pan: (e.at - 2.5) * 0.18, gain: 1 }, big = e.unit.power >= 4, beast = CARDS[e.unit.id].kind === 'beast'; this.who.set(e.unit.uid, { id: e.unit.id, beast, at: p });
-        s.boing(big ? 90 : 210, 0.25, 0.16, p); this.tread(p, 0.28, big ? 1.4 : 0.6); speak(s, e.unit.id, beast, e.t === 'play' ? 1 : 0.6, p); break;
+        this.hit('plop', big ? 0.7 : 0.5, p, big ? 0.75 : 1.1, 0.2); if (big) this.hit('thump', 0.6, p, 0.8, 0.2); speak(s, e.unit.id, beast, e.t === 'play' ? 1 : 0.6, p); break;
       }
-      case 'attack': s.puff(400, 1800, 0.2, 0.2, at, 0.08); this.trot(at, at, 3, 0.07, 0, 0.4); if (u) speak(s, u.id, u.beast, 0.55, at); break;
-      case 'rush': for (let i = 0; i < 3; i++) this.trot({ pan: -0.5 + i * 0.4, gain: 0.8 }, { pan: 0.1, gain: 1 }, 4, 0.06, i * 0.05, 0.3); if (e.side === 'p') s.baa(1.1, 0.35, 0.22); break;
+      case 'attack': this.hit('scramble', 0.4, at, 1.1); if (u) speak(s, u.id, u.beast, 0.55, at); break;
+      case 'rush': this.hit('herd', 0.7); if (e.side === 'p') s.baa(1.1, 0.35, 0.22); break;
       case 'poke': s.puff(3000, 900, 0.09, 0.3, at); s.blip('sine', 900, 320, 0.22, 0.12, at, 0.05); break;
-      case 'quake': case 'burst': s.blip('sine', 120, 32, 0.5, 0.8, at); s.puff(1400, 160, 0.4, 0.6, at); break;
-      case 'hurt': { const k = Math.min(1, 0.55 + e.dmg * 0.09), lead = e.uid < 0; s.blip('sine', lead ? 130 : 175, lead ? 38 : 48, 0.16, 0.75 * k, at); s.puff(900, 240, 0.1, 0.45 * k, at); s.boing(e.dmg > 3 ? 95 : 140, 0.22, 0.2 * k, at, 0.02); if (e.uid === LEADER.p) m.fear = Math.min(1, Math.max(0, (9 - e.hp) / 9)); break; }
+      case 'quake': case 'burst': this.hit('big', 1, at, 0.8); this.hit('thump', 0.9, at, 0.7); break;
+      case 'hurt': {
+        // 약하면 콩, 보통이면 퍽, 세면 쾅 하고 튕긴다. 잇달아 맞히면 음이 올라간다
+        const lead = e.uid < 0, up = 2 ** (Math.min(5, this.combo++) / 12), kind = e.dmg <= 2 ? 'soft' : e.dmg <= 5 ? 'mid' : 'big';
+        this.hit(kind, kind === 'soft' ? 0.6 : 1, at, up); if (kind !== 'soft') this.hit('thump', kind === 'big' ? 1 : 0.6, at, kind === 'big' ? 0.8 : 1);
+        if (kind === 'big') this.hit('spring', 0.45, at, 0.9, 0.09); if (lead) this.hit('squeak', 0.3, at, e.uid === LEADER.p ? 1.1 : 0.9, 0.03);
+        if (e.uid === LEADER.p) m.fear = Math.min(1, Math.max(0, (9 - e.hp) / 9)); break; }
       case 'heal': [0, 2, 4].forEach((d, i) => s.chime(this.tone(d, 2), 0.08, undefined, i * 0.07)); if (e.uid === LEADER.p) m.fear = Math.min(1, Math.max(0, (9 - e.hp) / 9)); break;
-      case 'shield': s.boing(240, 0.3, 0.25, at); s.puff(900, 500, 0.12, 0.2, at); break;
+      case 'shield': this.hit('spring', 0.55, at, 1.25); break;
       case 'buff': s.chime(this.tone(4, 2), 0.07, at); s.chime(this.tone(5, 2), 0.06, at, 0.06); break;
-      case 'die': s.blip('sine', 620, 110, 0.4, 0.14, at); s.puff(700, 260, 0.14, 0.25, at, 0.26); if (u && !u.beast) s.baa(1.5, 0.3, 0.12, at); this.who.delete(e.uid); break;
+      case 'die': this.hit('poof', 0.7, at, u && !u.beast ? 1.15 : 0.95); if (u && !u.beast) s.baa(1.5, 0.3, 0.12, at); this.who.delete(e.uid); break;
       case 'item': s.puff(1600, 3200, 0.12, 0.2); if (e.id === 'whistle') for (const w of [0, 0.16]) s.cry({ type: 'sine', f: [2200, 2500, 2350], dur: 0.13, vol: 0.2, rough: 28, depth: 0.7, mouth: 2300 }, undefined, w); else if (e.id === 'shears') this.ui('snip'); else this.ui('up'); break;
       case 'turncoat': s.cry({ type: 'sine', f: [300, 900, 420, 700], dur: 0.6, vol: 0.22, mouth: 700, wet: true }, at); break;
       case 'freeze': case 'cold': s.blip('sine', 70, 38, 0.8, 0.5); s.puff(260, 120, 0.7, 0.4); break;

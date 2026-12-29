@@ -1,4 +1,4 @@
-// 웹 오디오로 소리를 빚는 가장 아래층. 녹음 파일은 쓰지 않는다.
+// 웹 오디오로 소리를 빚는 가장 아래층. 타격음과 말소리만 녹음을 쓴다.
 export type Timbre = 'bass' | 'pizz' | 'mallet' | 'reed' | 'box' | 'harp' | 'flute' | 'glass' | 'horn';
 /** 울음소리 한 번의 생김새 */
 export interface Cry { type: OscillatorType; /** 이어 갈 음높이들 */ f: number[]; dur: number; vol: number; /** 떨림 빠르기(Hz)와 깊이(0~1) */ rough?: number; depth?: number; /** 목청 필터 */ mouth?: number; q?: number; wet?: boolean }
@@ -61,6 +61,10 @@ export class Synth {
     let n = g;
     if (at.pan) { const p = this.ac.createStereoPanner(); p.pan.value = at.pan; g.connect(p); n = p; }
     n.connect(this.sfx); if (wet) n.connect(this.echo);
+  }
+  /** 녹음한 소리 하나를 튼다 */
+  sample(buf: AudioBuffer, vol: number, rate: number, at: Spot = HERE, wait = 0): void {
+    const src = this.ac.createBufferSource(), g = this.ac.createGain(), t = this.now + wait; src.buffer = buf; src.playbackRate.value = rate; g.gain.value = vol * at.gain; src.connect(g); this.out(g, at); src.start(t);
   }
   /** 말소리가 나가는 길 */
   voice(g: AudioNode): void { this.out(g, HERE); }

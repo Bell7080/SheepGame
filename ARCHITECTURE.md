@@ -65,7 +65,7 @@ node tools/autoplay.mjs 1 0.1  # 실제 화면을 눌러 보는 점검(puppeteer
 | `src/view/reward.ts` | 이긴 뒤 보상 창 |
 | `src/view/` 나머지 | `stage`(배차 담당 양, 표시줄), `map`, `events`, `scenes`, `title`, `guide`(튜토리얼의 아기 양. 지금 배우는 일만 할 수 있게 막는다. 전투 화면 클래스 이름에 기댄다), `lines`(대사) |
 | `src/art/` | `portrait(id)` 낙서, `artwork(id)` 원화, `face(id)` 리더, `piece(name, w)`, `icon(id)`, `board(region)` 전투판 배경 |
-| `src/audio/` | `Sound.play(ev)`, `Sound.ui(name)`, `scene(kind, region)`. 말소리 음절(`syllables.ts`) 말고는 녹음 파일 없이 합성 |
+| `src/audio/` | `Sound.play(ev)`, `Sound.ui(name)`, `scene(kind, region)`. 말소리 음절(`syllables.ts`)과 타격음(`hits.ts`) 말고는 녹음 파일 없이 합성. 타격음은 `art-src/sfx/`의 mp3를 `python3 tools/hits.py`로 줄인 것(프롬프트는 `art-src/sfx/prompts.md`). 피해 2까지 콩, 5까지 퍽, 그 위는 쾅 |
 
 화면은 1280×720 고정 무대(`#stage`)를 창에 맞춰 줄이고 늘린다. CSS는 `src/styles/`에 번호 순으로 합쳐진다.
 
