@@ -130,9 +130,10 @@ export class BattleView {
   /** 받은 간식이 from에서 하나씩 뾰봉 튀어나와 주머니로 뽁뽁 들어간다(응태). had는 받기 전의 수 */
   private async fly(list: readonly { k: number; by: Element | Pt }[], had: Snacks, ms = 620): Promise<void> {
     if (!clock.speed || !list.length) return; const r = this.st.root.getBoundingClientRect(), z = r.width / 1280, gap = Math.min(ms * 0.13, ms * 1.2 / list.length), nth = new Map<Element | Pt, number>();
-    const mid = (e: Element): Pt => { const b = e.getBoundingClientRect(); return { x: (b.left + b.width / 2 - r.left) / z, y: (b.top + b.height / 2 - r.top) / z }; };
+    const note = (e: Element | Pt): boolean => e instanceof Element && e.classList.contains('proc'); // 유물 알림에서는 글을 가리지 않게 오른쪽 가장자리에서 바깥으로 나온다
+    const mid = (e: Element): Pt => { const b = e.getBoundingClientRect(); if (note(e)) return { x: (b.right - r.left) / z + 14, y: (b.top + b.height / 2 - r.top) / z + 24 }; return { x: (b.left + b.width / 2 - r.left) / z, y: (b.top + b.height / 2 - r.top) / z }; };
     await Promise.all(list.map(async ({ k, by }, i) => {
-      const n = nth.get(by) ?? 0; nth.set(by, n + 1); const a = by instanceof Element ? mid(by) : by, to = mid(this.pocket.children[k].firstElementChild!), x = a.x - to.x, y = a.y - to.y, side = (n % 2 ? 1 : -1) * (14 + n * 7);
+      const n = nth.get(by) ?? 0; nth.set(by, n + 1); const a = by instanceof Element ? mid(by) : by, to = mid(this.pocket.children[k].firstElementChild!), x = a.x - to.x, y = a.y - to.y, side = note(by) ? 16 + n * 13 : (n % 2 ? 1 : -1) * (14 + n * 7);
       const e = el('i', 'morsel', icon(`snack${k as 0 | 1 | 2}`)), at = (tx: number, ty: number, s: number, deg = 0): string => `translate(${tx}px,${ty}px) scale(${s}) rotate(${deg}deg)`; e.style.left = to.x + 'px'; e.style.top = to.y + 'px'; this.st.root.append(e);
       await anim(e, [{ transform: at(x, y, 0.2), easing: 'ease-out' }, { transform: at(x + side, y - 58, 1.35, side), offset: 0.34, easing: 'ease-in-out' }, { transform: at(x + side, y - 48, 1.1, side), offset: 0.46, easing: 'ease-in' }, { transform: at(0, 0, 0.8) }], ms, { easing: 'linear', delay: i * gap / clock.speed, fill: 'backwards' });
       e.remove(); if (this.left) return; const slot = this.pocket.children[k]; had[k]++; slot.className = ''; slot.querySelector('b')!.textContent = String(had[k]); this.snd.ui('tick'); void anim(slot, [{ scale: '1' }, { scale: '1.4' }, { scale: '1' }], 170);
