@@ -39,7 +39,7 @@ export class DiceView {
   private force = 0.5; private cut: (() => void) | null = null;
   /** 하나 더 굴릴 주사위를 고르는 중일 때, 고른 것을 받는다 */
   private pick: ((kind: SnackId | null) => void) | null = null;
-  private readonly skip = button('건너뛰기', 'small dice-skip', () => this.pick?.(null));
+  private readonly skip = button('건너뛰기', 'shut dice-skip', () => this.pick?.(null));
 
   constructor(dice: readonly Die[], private readonly snd: Sound) {
     const scene = el('div', 'dice-scene'); this.board.append(piece('b_tray', W)); scene.append(this.board); this.meter.type = 'button'; this.meter.hidden = true; this.skip.hidden = true; this.el.append(scene, this.label, this.meter, this.skip);

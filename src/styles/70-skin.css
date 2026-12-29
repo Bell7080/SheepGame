@@ -1,7 +1,9 @@
 /* tools/ui.py가 art-src/ui/skin.json과 frames.json으로 만든다. 직접 고치지 않는다 */
 .btn{border-image:url(ui/btn-gold.png) 60 80 85 120 fill/15px 20px 21px 30px/2px stretch;background:none!important;box-shadow:none!important;border-radius:0}
-.btn.small,.btn.big,.leave.quietly{border-image:url(ui/btn-cream.png) 60 80 85 80 fill/14px 18px 20px 18px/2px stretch;background:none!important;box-shadow:none!important;border-radius:0}
+.btn.small,.btn.big{border-image:url(ui/btn-cream.png) 60 80 85 80 fill/14px 18px 20px 18px/2px stretch;background:none!important;box-shadow:none!important;border-radius:0}
 .guide .btn.small,.snd-p button{border-image:url(ui/btn-gold.png) 60 80 85 120 fill/12px 16px 17px 24px/2px stretch;background:none!important;box-shadow:none!important;border-radius:0}
+.btn.shut{border-image:url(ui/btn-turn-red.png) 95 70 50 70 fill/27px 20px 14px 20px/2px stretch;background:none!important;box-shadow:none!important;border-radius:0}
+.snd-p [data-do=home]{border-image:url(ui/btn-turn-red.png) 95 70 50 70 fill/19px 14px 10px 14px/2px stretch;background:none!important;box-shadow:none!important;border-radius:0}
 .more{border-image:url(ui/btn-gold.png) 60 80 85 120 fill/18px 24px 26px 36px/3px stretch;background:none!important;box-shadow:none!important;border-radius:0}
 .g-p{border-image:url(ui/tray.png) 60 65 60 65 fill/18px 20px 18px 20px/3px stretch;background:none!important;box-shadow:none!important;border-radius:0}
 .line{border-image:url(ui/bubble.png) 65 70 65 70 fill/16px 17px 16px 17px/2px stretch;background:none!important;box-shadow:none!important;border-radius:0}

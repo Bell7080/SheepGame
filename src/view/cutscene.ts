@@ -19,7 +19,7 @@ export async function playCut(st: Stage, snd: Sound, name: CutName): Promise<voi
   if (!clock.speed) return;
   const v = loadCut(name), box = el('div', 'cutscene'); ready.delete(name);
   let end = (): void => {}; const over = new Promise<void>(r => (end = r));
-  const skip = button('건너뛰기', 'small cut-skip', () => end()), key = (e: KeyboardEvent) => { if (e.key === 'Escape') end(); };
+  const skip = button('건너뛰기', 'shut cut-skip', () => end()), key = (e: KeyboardEvent) => { if (e.key === 'Escape') end(); };
   const loud = () => { v.volume = snd.mix.mute ? 0 : Math.min(1, (snd.mix.music + snd.mix.sfx) / 1.4); }, away = () => { if (document.hidden) v.pause(); else void v.play().catch(() => {}); };
   let late = window.setTimeout(end, PATIENCE); v.addEventListener('playing', () => clearTimeout(late), { once: true });
   v.addEventListener('ended', end); v.addEventListener('error', end); if (v.error) end();
