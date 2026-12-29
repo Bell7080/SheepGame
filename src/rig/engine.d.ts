@@ -12,6 +12,8 @@ export class Rig {
   d: RigDef; act: string; at: number; pos: [number, number]; scale: number; flip: number; tint: number; warm: boolean;
   /** 몸 전체가 앞뒤로, 위로 나가는 정도. 게임에서는 칸이 움직이므로 줄여 쓴다 */
   reach?: number; jump?: number;
+  /** 아래가 잘린 상반신 그림: 아래쪽을 바닥에 붙들어 잘린 자리가 들리지 않게 한다 */
+  planted?: boolean;
   look: number[]; lookT: number[]; fx: { k: string; t: number; d: number }[]; M: Record<string, number[]>;
   play(act: string, force?: boolean): void; setExpr(name: string): void; update(dt: number): void; list(): Part[]; point(bone: string, x: number, y: number): [number, number];
 }

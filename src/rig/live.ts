@@ -25,7 +25,7 @@ export interface Puppet { rig: Rig; img: HTMLImageElement; meta: Meta; fit: Spot
 export async function puppet(id: string): Promise<Puppet | null> {
   if (!pen()) return null; const b = await open(), f = b?.fit[id]; if (!b || !f) return null; const img = await picture(f[0]); if (!img) return null;
   const meta = b.meta[f[0]], def = rigOf(f[0], meta); let mold = molds.get(f[0]); if (!mold) { mold = new Rig(def, meta); molds.set(f[0], mold); }
-  return { rig: new Rig(def, meta, mold), img, meta, fit: { s: f[1], x: f[2], y: f[3] } };
+  const rig = new Rig(def, meta, mold); rig.planted = id[0] !== 'c'; return { rig, img, meta, fit: { s: f[1], x: f[2], y: f[3] } };
 }
 /** 곧 쓸 그림을 미리 받아 둔다 */
 export const warm = (id: string): void => { if (!calm()) void open().then(b => { const f = b?.fit[id]; if (f) void picture(f[0]); }); };
@@ -92,7 +92,7 @@ export function act(e: Element | null | undefined, name: string, ms = 0): void {
 
 async function rise(l: Live): Promise<void> {
   const p = await puppet(l.id); if (!p) { all.delete(l); return; }
-  const r = p.rig, { s, x, y } = l.spot; r.scale = p.fit.s * s; r.pos = [x + p.fit.x * s, y + p.fit.y * s]; r.reach = l.id[0] === 'c' ? 0.12 : 1; r.jump = l.id[0] === 'c' ? 0.25 : 1; l.rig = r; l.img = p.img;
+  const r = p.rig, { s, x, y } = l.spot; r.scale = p.fit.s * s; r.pos = [x + p.fit.x * s, y + p.fit.y * s]; r.reach = l.id[0] === 'c' ? 0.12 : 0.5; r.jump = l.id[0] === 'c' ? 0.25 : 1; l.rig = r; l.img = p.img;
   if (l.todo) { act(l.box, ...l.todo); l.todo = null; }
 }
 function tick(now: number): void {
