@@ -31,3 +31,13 @@ fat = np.clip(3.4 - nd.distance_transform_edt(al < .5), 0, 1); out = mix(np.broa
 save('cloth', out, fat)
 hard = blur(nd.shift(fat, (13, 6), order=1), 1.4) * .6; wide = blur(nd.shift(fat, (20, 9), order=1), 14) * .5; save('cloth-shadow', np.broadcast_to(SHADE, out.shape), 1 - (1 - hard) * (1 - wide))
 shutil.copy(os.path.join(ROOT, 'art-src/board/layout.json'), os.path.join(ROOT, 'unity/meadow/layout.json'))
+
+# ── 물건을 묶는 덧천 ── 보자기에 덧댄 옅은 천. 가장자리는 손으로 자른 듯 삐뚤고 안쪽에 바느질 선이 지난다. 이름: (폭, 높이) 무대 px
+for name, (w, h) in {'patch-sheep': (658, 280), 'patch-goods': (338, 216)}.items():
+    k = 2; W, H = w * k, h * k; yy, xx = np.mgrid[:H, :W].astype(float); rng = np.random.default_rng(len(name) + w)
+    wob = lambda t, p: 3.2 * np.sin(t / 47 + p) + 2.2 * np.sin(t / 19 + p * 2.3) + 1.2 * np.sin(t / 8.3 + p)
+    m, r = 14, 34; l, rr, t, b = m + wob(yy, 1), W - m + wob(yy, 4), m + wob(xx, 2), H - m + wob(xx, 6); qx = np.maximum(np.maximum(l + r - xx, xx - rr + r), 0); qy = np.maximum(np.maximum(t + r - yy, yy - b + r), 0)
+    ins = np.minimum(np.minimum(xx - l, rr - xx), np.minimum(yy - t, b - yy)); dist = np.where((qx > 0) & (qy > 0), r - np.hypot(qx, qy), ins)   # 안쪽이 양수인 거리
+    fill = np.clip(dist + .5, 0, 1); edge = np.clip(1.6 - np.abs(dist - 1.5), 0, 1); ang = np.where(np.minimum(xx - l, rr - xx) < np.minimum(yy - t, b - yy), yy, xx)
+    stitch = np.clip(1.9 - np.abs(dist - 17), 0, 1) * (np.mod(ang, 34) < 20)
+    a = fill * .15; col = np.broadcast_to([92, 56, 38.], (H, W, 3)); a = np.maximum(a, edge * .42); a = np.maximum(a, stitch * .34); save(name, col, a)
