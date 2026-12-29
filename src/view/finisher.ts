@@ -55,9 +55,9 @@ class Scene {
     const g = this.g, mid = W / 2, cy = (TOP + FOOT) / 2, h = ((FOOT - TOP) / 2) * open, p = [[mid - half + slant, cy - h - 6], [mid + half + slant, cy - h + 6], [mid + half - slant, cy + h - 4], [mid - half - slant, cy + h + 8]].map(([x, y], i) => [x + wob(t, i, 4), y + wob(t, i + 9, 3)]);
     const bend = (i: number): void => { const [x, y] = p[i], [u, v] = p[(i + 1) % 4]; g.quadraticCurveTo((x + u) / 2 + wob(t, i + 20, 5), (y + v) / 2 + wob(t, i + 30, 5), u, v); }, path = (): void => { g.beginPath(); g.moveTo(p[0][0], p[0][1]); for (let i = 0; i < 4; i++) bend(i); g.closePath(); };
     g.lineJoin = g.lineCap = 'round'; path(); g.lineWidth = 30; g.strokeStyle = '#fff'; g.stroke(); g.save(); g.clip(); g.fillStyle = col; g.fillRect(0, 0, W, H); back(); g.restore(); path(); ink(g, 11);
-    // 옆은 칸의 옆선을 위로 이어서 자르고, 위쪽은 풀어 준다
-    const at = (a: number[], b: number[], k: number): [number, number] => [lerp(a[0], b[0], k), lerp(a[1], b[1], k)], l = at(p[3], p[0], 3), r = at(p[2], p[1], 3), lm = at(p[3], p[0], 0.94), rm = at(p[2], p[1], 0.94);
-    g.save(); g.beginPath(); g.moveTo(...l); g.lineTo(...r); g.lineTo(p[2][0], p[2][1]); bend(2); g.closePath(); g.clip(); folk(); g.restore();
+    // 옆은 칸의 옆선을 위로 이어서 자르고, 칸 위로 나온 머리는 넉넉히 풀어 준다
+    const at = (a: number[], b: number[], k: number): [number, number] => [lerp(a[0], b[0], k), lerp(a[1], b[1], k)], l = at(p[3], p[0], 3), r = at(p[2], p[1], 3), lt = at(p[3], p[0], 1), rt = at(p[2], p[1], 1), lm = at(p[3], p[0], 0.94), rm = at(p[2], p[1], 0.94);
+    g.save(); g.beginPath(); g.moveTo(l[0] - 130, l[1]); g.lineTo(r[0] + 130, r[1]); g.lineTo(rt[0] + 130, rt[1]); g.lineTo(...rt); g.lineTo(p[2][0], p[2][1]); bend(2); g.lineTo(...lt); g.lineTo(lt[0] - 130, lt[1]); g.closePath(); g.clip(); folk(); g.restore();
     const lip = (): void => { g.beginPath(); g.moveTo(...rm); g.lineTo(p[2][0], p[2][1]); bend(2); g.lineTo(...lm); }; g.save(); g.beginPath(); g.rect(-W, -H, W * 3, H * 3); g.moveTo(p[0][0], p[0][1]); for (let i = 0; i < 4; i++) bend(i); g.clip('evenodd'); lip(); g.lineWidth = 30; g.strokeStyle = '#fff'; g.stroke(); g.restore(); lip(); ink(g, 11);
   }
 
@@ -76,7 +76,7 @@ class Scene {
       if (hit && this.beat < 3) { this.beat = 3; this.act(b, 'hit'); const r = b.pup?.rig; if (r) r.fx = []; this.snd.hit('big', 1, undefined, 0.75); this.snd.hit('thump', 1, undefined, 0.7); this.snd.hit('spring', 0.5, undefined, 0.8, 0.1); }
       const j = hit && !calm() ? (1 - clamp(s / 0.35, 0, 1)) * 18 : 0, up = ease(q / 0.6), fly = ease(s / 0.28); g.save(); g.translate(Math.sin(t * 95) * j, Math.cos(t * 80) * j);
       this.panel(t, lerp(370, 530, ease(q * 2)), 26 * dir, 1, hit && s < 0.05 ? '#fff' : hot, () => this.rays(cx, 400, hit ? 200 : 380, 46, t, hit ? '#fff' : '#ffffff90'), () => {
-        this.stand(b, mid + dir * (215 + fly * 115) + Math.sin(t * 95) * j, 276 + (1 - up) * 340 - fly * 34, 112, -dir, step, dir * fly * 0.2, hit && s < 0.07 ? 1 : 0);
+        this.stand(b, mid + dir * (215 + fly * 80) + Math.sin(t * 95) * j, 276 + (1 - up) * 340 - fly * 34, 112, -dir, step, dir * fly * 0.2, hit && s < 0.07 ? 1 : 0);
         this.stand(a, mid - dir * lerp(270, 140, q * q * q), 270, 112, dir, step, dir * (q * q * 0.13 - 0.05));
       });
       if (hit) { const z = 128 * (1 + ease(s / 0.2) * 0.35) * (s > 0.38 ? 1 - (s - 0.38) / 0.5 : 1), x = cx + dir * 40; star(g, x, 430, z, 13, 0.6, 0.2 + wob(t, 1, 0.1), '#fff', 10); star(g, x, 430, z * 0.64, 10, 0.55, wob(t, 2, 0.2), o.win ? '#ffb03a' : '#ff5a50', 7); this.word('퍽!', x, 428, 124, -0.12 * dir + wob(t, 3, 0.03), '#fff', Math.min(1.12, 0.5 + s * 8)); }
