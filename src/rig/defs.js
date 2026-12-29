@@ -143,6 +143,8 @@ const autoMini = meta => {
 
 
 // 원화 공통 움직임. 머리 크기(hd)로 이동량을 맞추고, 팔 뼈와 공격 앞뒤 자세(atk.a, atk.b)만 캐릭터마다 다르다.
+/** 공격할 때 눈을 찡그리지 않고 원래 눈 그대로 입만 벌리는 캐릭터(응태) */
+const EASY = new Set(['g_dazed']);
 /** 진중한 캐릭터. 소리 내어 웃지 않고(ㅋㅋㅋ 없음) 원래 눈 그대로 입술로만 웃으며 고개를 아주 천천히 움직인다. 숫자는 고개를 돌리는 정도 */
 const CALM = { l_crow: .3, l_fox: .65, g_black: .3, g_ocean: .3, g_longleg: .5, g_potato: .3 };
 const autoBust = (meta, key) => {
@@ -166,7 +168,7 @@ const autoBust = (meta, key) => {
   return {
     name: r.label, side: r.side, cell: 20, blink: !r.closed, face: d, head: { x: hx, y: hy, r: hr * 1.15, c: 7 * U * hk, k: .8 * U * hk }, bones: r.bones, strands: r.strands, bind: { browL: 'browL', browR: 'browR', ...r.bind }, depth: { eye: 9, mouth: 8, brow: 14, ...r.depth }, explode,
     view: leader ? { x: W / 2, y: H * .47, h: H * .98, w: W * 1.02 } : { x: W / 2, y: H * .5, h: H * 1.1, w: W * 1.08 }, atk: r.atk,
-    exprs: { idle: { eye: 'open', mouth: 'open' }, ...Object.fromEntries(Object.entries({ hit: [3, 9], fear: [-7, -16], sly: [-3, 3], joy: [-7, -8], rage: [5, 12], sulk: [5, 10] }).map(([k, [y, a]]) => [k, { eye: r.ex[k][0], mouth: r.ex[k][1], brow: q && k === 'joy' ? [0, 0] : [y * U, a] }])) },
+    exprs: { idle: { eye: 'open', mouth: 'open' }, fight: { eye: 'open', mouth: 'ow', brow: [0, 0] }, ...Object.fromEntries(Object.entries({ hit: [3, 9], fear: [-7, -16], sly: [-3, 3], joy: [-7, -8], rage: [5, 12], sulk: [5, 10] }).map(([k, [y, a]]) => [k, { eye: r.ex[k][0], mouth: r.ex[k][1], brow: q && k === 'joy' ? [0, 0] : [y * U, a] }])) },
     live(t, add, act) {
       const w = S(t * 2.1), q = act === 'attack' ? 0 : 1; add('chest.sy', w * .009); add('chest.y', -w * 1.6 * U); add('head.y', -S(t * 2.1 - .5) * 2.8 * U * hk); add('head.r', S(t * 1.05 - .4) * 1.4 * hk); for (const [n, s] of arms) add(n + '.r', s * S(t * 2.1 - .5) * 1.5 * q); if (has.has('arms')) add('arms.y', -S(t * 2.1 - .5) * 2 * U);
       for (const [n, s] of [['wingL', 1], ['wingR', -1]]) if (has.has(n)) add(n + '.r', s * S(t * 2.1 - .3) * 5 * q); if (has.has('halo')) add('halo.y', S(t * 1.7) * 5 * U); if (has.has('corona')) { const k = 1.03 + S(t * 2.6) * .03; add('corona.sx', k - 1); add('corona.sy', k - 1); } for (const n of ['yarn', 'hat', 'top']) if (has.has(n)) add(n + '.r', S(t * 1.6 - .8) * 1.6);
@@ -178,7 +180,7 @@ const autoBust = (meta, key) => {
       fear: { look: .3, loop: [.5, 2.7], keys: K([{ t: 0 }, { t: .12, e: 'out', x: 'fear', fx: [FX.sweat], p: { 'root.y': leader ? 0 : -16, 'root.sy': 1.04, 'root.sx': .98, 'head.y': -8, arm: 8 } }, { t: .5, e: 'back', p: { ...fold, 'head.r': -5, ax: -.4, ay: .6 } }, { t: 1.6, fx: [FX.sweat], p: { ...fold, 'head.y': 20, 'head.r': 4, ax: .5, ay: .5 } }, { t: 2.7, p: { ...fold, 'head.r': -5, ax: -.4, ay: .6 } }]) },
       joy: key === 'l_tiger' ? hearty : q ? smirk : { look: .4, loop: [.4, 1.84], keys: K([{ t: 0 }, { t: .4, e: 'back', x: 'sly', p: { 'chest.r': 3, 'head.r': 8, 'head.y': 4, ax: .6, ay: .2 } }, { t: .9, p: { 'chest.r': 4, 'head.r': 10, 'head.y': 5, ax: .7, ay: .3 } }, ...[0, 1, 2, 3].flatMap(i => [{ t: 1 + i * .21, x: 'joy', fx: i ? [] : [FX.laugh], e: 'out', p: { 'chest.r': 2, 'chest.y': -7, 'head.r': 6, 'head.y': -5, ax: .3, ay: -.4, 'root.sy': 1.02, arm: 6, armY: -6 } }, { t: 1.105 + i * .21, e: 'in', p: { 'chest.r': 2, 'chest.y': 3, 'head.r': 4, 'head.y': 6, ax: .3, 'root.sy': .988 } }])]) },
       rage: key === 'l_cat' ? glare : { look: .3, loop: [.7, 2.1], keys: K([{ t: 0 }, { t: .22, x: 'sulk', p: { 'root.sy': .955, 'head.y': 12, ay: .7, 'chest.r': -3, arm: -4 } }, { t: .42, e: 'out', x: 'rage', fx: [FX.vein, FX.shake, FX.steam], p: { ...puff, 'root.sy': 1.05, 'root.sx': 1.045, 'head.y': -3, ay: -.2, arm: 14 } }, { t: .7, e: 'back', p: { ...puff, ax: .3, ay: .3 } }, { t: 1.4, fx: [FX.vein, FX.steam], p: { ...puff, 'root.sy': 1.04, 'chest.r': 6, 'head.r': -3, ax: .5, arm: 13 } }, { t: 2.1, p: { ...puff, ax: .3, ay: .3 } }]) },
-      attack: { look: 0, keys: K([{ t: 0 }, { t: .32, e: 'out', x: 'sulk', p: { 'root.sy': .96, 'root.x': -14, 'head.y': 5, ax: -.4 }, own: A }, { t: .47, p: { 'root.sy': .95, 'root.x': -18, 'head.y': 6, ax: -.5 }, own: mix(a, 1.15) }, { t: .56, e: 'in', x: 'rage', front, fx: [hitFx, FX.shake], p: { 'root.x': 16, 'root.sy': 1.06, 'root.sx': 1.06, 'head.y': 3, ax: .8 }, own: B }, { t: .88, e: 'el', p: { 'root.x': 13, 'root.sy': 1.045, 'root.sx': 1.045, 'head.y': 4, ax: .7 }, own: mix(b, .93) }, { t: 1.2, p: { 'root.x': 4, ax: .3 }, own: mix(b, .3) }, { t: 1.32, front: null, own: mix(b, .1) }, { t: 1.5 }]) },
+      attack: { look: 0, keys: K([{ t: 0 }, { t: .32, e: 'out', x: EASY.has(key) ? undefined : 'sulk', p: { 'root.sy': .96, 'root.x': -14, 'head.y': 5, ax: -.4 }, own: A }, { t: .47, p: { 'root.sy': .95, 'root.x': -18, 'head.y': 6, ax: -.5 }, own: mix(a, 1.15) }, { t: .56, e: 'in', x: EASY.has(key) ? 'fight' : 'rage', front, fx: [hitFx, FX.shake], p: { 'root.x': 16, 'root.sy': 1.06, 'root.sx': 1.06, 'head.y': 3, ax: .8 }, own: B }, { t: .88, e: 'el', p: { 'root.x': 13, 'root.sy': 1.045, 'root.sx': 1.045, 'head.y': 4, ax: .7 }, own: mix(b, .93) }, { t: 1.2, p: { 'root.x': 4, ax: .3 }, own: mix(b, .3) }, { t: 1.32, front: null, own: mix(b, .1) }, { t: 1.5 }]) },
     },
   };
 };
