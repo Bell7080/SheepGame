@@ -62,7 +62,7 @@
 .choose .die:not(.k3):not(.k4){cursor:pointer;animation:dice-hop .45s infinite alternate}@keyframes dice-hop{to{translate:0 -10px 14px}}
 /* 하나 더 굴릴 주사위 고르기: 고를 수 있는 주사위에 금빛 테를 두르고 나머지는 어둡게 */
 .choose .die:not(.k3):not(.k4) .cube i{box-shadow:0 0 0 5px #ffd42e;border-radius:10px}.choose .die:not(.k3):not(.k4) .shade{background:#ffd42e;box-shadow:0 0 14px 12px #ffd42ecc}.choose :is(.k3,.k4) .cube i{filter:brightness(.45)}
-.dice-skip{position:absolute;left:50%;top:398px;translate:-50% 0;font-size:30px!important;padding:8px 30px!important;white-space:nowrap}.dice-skip[hidden]{display:none}
+.dice-skip{position:absolute;left:50%;top:398px;translate:-50% 0;font-size:28px}.dice-skip[hidden]{display:none}
 /* 전투에서는 왼쪽 아래에 주사위 쟁반이 있어 설명칸을 오른쪽에 띄운다 */
 
 /* 적 리더가 다음에 할 일 */

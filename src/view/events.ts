@@ -21,7 +21,7 @@ export function pickCard(st: Stage, box: HTMLElement, cards: readonly Card[], sk
       e.addEventListener('click', () => done(c)); e.addEventListener('keydown', k => { if (k.key === 'Enter' || k.key === ' ') { k.preventDefault(); done(c); } });
       if (note) e.append(el('span', 'note', note(c))); g.append(e);
     });
-    box.replaceChildren(g); if (skip) box.append(button(skip, 'small', () => done(null)));
+    box.replaceChildren(g); if (skip) box.append(button(skip, 'shut', () => done(null)));
   });
 }
 export function options(list: Option[], cls: string, done: (i: number) => void): HTMLElement {
@@ -47,7 +47,7 @@ export async function feed(st: Stage, run: Run, box: HTMLElement, snd: Sound, gr
     const i = await new Promise<number>(done => {
       const big = st.explain(cardEl(c), c), menu = el('div', 'treats'); big.classList.add('star');
       MEALS.forEach((name, k) => menu.append(treat(name, change('pow', c.power, FEED[k].power) + change('hp', c.hp, FEED[k].hp), () => done(k), !run.canFeed(c, k as SnackId))));
-      box.replaceChildren(big, menu, button(n ? '그만 먹이기' : greedy ? '지나가기' : skip, 'pass', () => done(3)));
+      box.replaceChildren(big, menu, button(n ? '그만 먹이기' : greedy ? '지나가기' : skip, 'shut pass', () => done(3)));
     });
     if (i === 3) return n > 0;
     snd.ui('munch');
@@ -83,7 +83,7 @@ async function shop(st: Stage, run: Run, box: HTMLElement, snd: Sound, talk: () 
     const rug = [...box.children]; st.say('누구를 먼저 보낼까요?'); box.classList.add('sending'); const c = await pickCard(st, box, run.deck, '취소'); box.classList.remove('sending'); box.replaceChildren(...rug); if (!c) { talk(); return undefined; }
     sent = true; run.drop(c); return `${CARDS[c.id].name}, 퀵으로 먼저 보냈어요. 도착하면 문자 갈 거예요.`;
   }, () => (sent || run.canLeave ? '' : `양이 ${MIN_DECK}마리뿐이라 보낼 수 없다.`));
-  box.replaceChildren(flock, relics, items, send, button('나가기', 'go', () => out())); fresh(); talk(); await left;
+  box.replaceChildren(flock, relics, items, send, button('나가기', 'shut go', () => out())); fresh(); talk(); await left;
 }
 
 export async function playEvent(st: Stage, run: Run, kind: NodeKind, snd: Sound, start = false): Promise<void> {

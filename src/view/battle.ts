@@ -90,7 +90,7 @@ export class BattleView {
     const lawn = board(this.run.region); if (lawn.classList.contains('t-meadow')) grow(lawn);
     s.append(lawn, this.ground, this.heroes.e, this.heroes.p, this.rival.bones, this.pocket, this.gate.el, this.more, this.bell, this.gap, this.home, this.hand, this.arrow, this.ghost, this.tray.el, this.fx.el, this.intent, this.speech, this.banner);
     this.listen(s); this.st.onItem = i => this.useItem(i); this.snacks([0, 0, 0]); this.rival.set(0); this.pile();
-    if (this.coach) { this.coach.onNext = () => this.glow(); this.coach.slot = () => ({ x: this.rows.p.length ? this.xOf('p', this.rows.p.length) : 640, y: ROW.p }); s.append(button('튜토리얼 건너뛰기', 'small skip', () => this.leave())); }
+    if (this.coach) { this.coach.onNext = () => this.glow(); this.coach.slot = () => ({ x: this.rows.p.length ? this.xOf('p', this.rows.p.length) : 640, y: ROW.p }); s.append(button('튜토리얼 건너뛰기', 'shut skip', () => this.leave())); }
     void anim(this.heroes.e, [{ transform: 'translate(-50%,-50%) scale(2.2)', opacity: 0 }, { transform: 'translate(-50%,-50%)', opacity: 1 }], 520);
     await wait(420); await this.speak(FOE_LINES[this.b.foe.id]?.hello ?? (this.b.foe.hello ? [this.b.foe.hello] : []));
     await this.show(this.b.start()); await fin;
@@ -447,6 +447,6 @@ export class BattleView {
     // 보상이 남았으면 이긴 것만 짧게 알리고 보상 창(reward.ts)으로 넘긴다
     if (win && !(this.b.foe.trick && this.run.region + 1 >= PLAY_REGIONS)) { await this.call('승리!', 'b-p'); return this.done(); }
     const o = el('div', 'result ' + (win ? 'win' : 'lose')), herd = el('div', 'cheer'); for (const id of (win ? this.b.p.board : this.b.e.board).slice(0, 6).map(u => u.id)) herd.append(stand(id));
-    o.append(el('h2', '', win ? '승리!' : '패배'), herd, el('p', '', win ? `${this.b.foe.name}이 도망쳤다. 이제 고객님 댁이다.` : '양치기 소년이 쓰러졌다. 오늘 밤은 여기까지.'), button(win ? '배달 마치기' : '끝내기', '', () => this.done())); this.st.scene.append(o);
+    o.append(el('h2', '', win ? '승리!' : '패배'), herd, el('p', '', win ? `${this.b.foe.name}이 도망쳤다. 이제 고객님 댁이다.` : '양치기 소년이 쓰러졌다. 오늘 밤은 여기까지.'), button(win ? '배달 마치기' : '끝내기', 'shut', () => this.done())); this.st.scene.append(o);
   }
 }

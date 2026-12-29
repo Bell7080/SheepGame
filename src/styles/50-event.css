@@ -38,7 +38,7 @@ img.campfire{background:radial-gradient(400px 162px at 450px 442px,#ff9a4a4d,#ff
 .sheet h2{margin-top:-52px;font-size:62px;-webkit-text-stroke:14px #1c1418}.spoil-list{display:grid;gap:12px;width:100%}
 .spoil{display:flex;align-items:center;gap:16px;width:100%;padding:9px 16px;text-align:left;background:#fff6e6;animation:deal .35s calc(var(--i)*80ms) backwards cubic-bezier(.3,1.4,.5,1)}.spoil i{flex:none;display:grid;place-items:center;width:58px;height:54px}.spoil .ic{width:54px;height:54px}.spoil span{display:grid;gap:1px}.spoil b{font-weight:400;font-size:28px;line-height:1.15}.spoil small{font-size:20px;opacity:.8}
 .spoil:disabled{opacity:1;background:#d8c4b4;box-shadow:none}.spoil:disabled small{opacity:1}
-.leave.quietly{background:#fff6e6;font-size:20px}.spoil-pick h2{position:absolute;left:0;right:0;top:92px;text-align:center;font-size:36px}.spoil-pick .box{top:150px}.spoil-pick .box:has(.flock){left:60px;right:60px}.spoil-pick .box>.row{margin-top:auto}.spoil-pick .sign{color:var(--ink)}
+.spoil-pick h2{position:absolute;left:0;right:0;top:92px;text-align:center;font-size:36px}.spoil-pick .box{top:150px}.spoil-pick .box:has(.flock){left:60px;right:60px}.spoil-pick .box>.row{margin-top:auto}.spoil-pick .sign{color:var(--ink)}
 .drew{display:flex;align-items:center;gap:8px;margin:-8px 0 -6px;font-size:19px;color:var(--ink)}.drew .ic{width:28px;height:28px}
 .sign .tier{justify-self:center;margin-top:-20px}
 /* 먹이기: 가운데 양, 아래에 그림과 수치. 네모난 단추 없이 글자가 커지고 밑줄이 그어진다 */
@@ -49,7 +49,7 @@ img.campfire{background:radial-gradient(400px 162px at 450px 442px,#ff9a4a4d,#ff
 .treat:hover:not(:disabled),.treat:focus-visible{transform:scale(1.09)}.treat:hover:not(:disabled)::after,.treat:focus-visible::after{transform:none}.treat:disabled{opacity:.4;cursor:default}
 .stat{display:flex;align-items:center;gap:7px;font-style:normal;font-size:42px;line-height:1}.stat u{width:50px;height:50px;background:var(--i-power) center/contain no-repeat}.stat.hp u{background-image:var(--i-hp)}
 .stat s{width:22px;height:16px;background:url(ui/arrow.png) center/contain no-repeat}.stat em{font-style:normal;color:#ffd23f;font-size:52px}.stat.hp em{color:#ff8a8f}.stat em.less{color:#c9bccb;font-size:42px}
-.btn.pass{position:absolute;left:50%;bottom:-14px;margin-left:-110px;width:220px;border:0;background:none;box-shadow:none;color:#fff!important;font-size:24px;padding:4px 8px;-webkit-text-stroke:7px #1c1418;paint-order:stroke fill;text-decoration:underline;text-underline-offset:7px;text-decoration-thickness:3px}.btn.pass:hover{color:#ffd23f}
+.btn.pass{position:absolute;left:50%;bottom:-14px;translate:-50% 0}
 .e-fire .treats{position:absolute;left:0;right:0;bottom:86px;gap:330px}.e-fire .box:has(.star) .treats{position:static;gap:22px}
 /* 퀵 보따리상: 배차 담당 양 대신 퀵 기사가 보따리를 펼쳐 놓는다 */
 #stage[data-scene="event e-shop"] :is(.teller,.hedge,.air){display:none}
@@ -61,7 +61,7 @@ img.campfire{background:radial-gradient(400px 162px at 450px 442px,#ff9a4a4d,#ff
 .ware{position:relative;display:grid;justify-items:center;align-content:start;gap:5px;padding:0;border:0;background:none;font:inherit;cursor:pointer;transition:transform .13s;animation:deal .35s calc(var(--i)*45ms) backwards cubic-bezier(.3,1.4,.5,1)}.ware:hover:not(.gone){transform:translateY(-7px) scale(1.05)}
 .ware .card{zoom:1.12}.wares.sheep .ware>em{margin-top:2px}.ware .disc{width:92px;height:88px}.ware .disc .ic{width:82px;height:82px}.ware>b{font-weight:400;font-size:19px;color:#fff;width:102px;line-height:1.15;word-break:keep-all;-webkit-text-stroke:6px #1c1418;paint-order:stroke fill;margin-top:6px}.send .ware>b{width:auto;font-size:23px;margin-top:0}
 .ware>em{display:flex;align-items:center;gap:3px;font-style:normal;font-size:30px;line-height:1;color:#ffe27a;-webkit-text-stroke:7px #1c1418;paint-order:stroke fill}.ware>em .ic{width:32px;height:32px;stroke:#1c1418;filter:drop-shadow(0 0 1px #1c1418)}.ware.poor>em{color:#ff8d80}.ware.poor{cursor:default}.ware.gone{visibility:hidden}
-.why{color:#ff9d92}.e-shop .go{position:absolute;left:1066px;bottom:22px;width:164px;height:72px;padding:12px 0 0;border:0;border-image:none;background:url(ui/btn-turn-red.png) center/100% 100% no-repeat!important;color:#fff;font-size:27px;-webkit-text-stroke:6px #1c1418;paint-order:stroke fill;z-index:12}#stage[data-scene="event e-shop"] .tone{opacity:.65}
+.why{color:#ff9d92}.e-shop .go{position:absolute;left:1066px;bottom:22px;width:164px;height:72px;font-size:27px;z-index:12}#stage[data-scene="event e-shop"] .tone{opacity:.65}
 /* 보상 창이 다섯 줄이 되어도 화면에 들어오게 */
 .spoil-list:has(>:nth-child(5)){gap:9px}.spoil-list:has(>:nth-child(5)) .spoil{padding:5px 16px}
 .wares .kind{position:absolute;left:0;right:0;top:-14px;text-align:center;font-size:23px;line-height:28px;color:#ffe27a;-webkit-text-stroke:7px #1c1418;paint-order:stroke fill;pointer-events:none}

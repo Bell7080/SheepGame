@@ -14,7 +14,7 @@ export const openCount = (s: ReadonlySet<string>): string => `${UNLOCKS.filter(u
 export function notebook(st: Stage, known: ReadonlySet<string>): void {
   const o = el('div', 'overlay notebook', '<h2>양 수첩</h2>'), g = el('div', 'pages');
   for (const u of UNLOCKS) { const on = known.has(u.id), e = el('div', on ? 'page on' : 'page'); e.append(portrait(u.id), el('b', '', on ? CARDS[u.id].name : '???'), el('span', '', on ? CARDS[u.id].quip ?? '' : u.text)); g.append(e); }
-  o.append(g, el('p', 'aside', '조건을 달성하면 새 양이 해금된다.'), button('닫기', '', () => o.remove())); st.root.append(o);
+  o.append(g, el('p', 'aside', '조건을 달성하면 새 양이 해금된다.'), button('닫기', 'shut', () => o.remove())); st.root.append(o);
 }
 /** 조건을 채웠으면 저장하고 위쪽에 알린다. 진행은 멈추지 않는다 */
 export function announce(st: Stage, run: Run): void {
