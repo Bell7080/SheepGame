@@ -143,7 +143,7 @@ const autoMini = meta => {
 
 
 // 원화 공통 움직임. 머리 크기(hd)로 이동량을 맞추고, 팔 뼈와 공격 앞뒤 자세(atk.a, atk.b)만 캐릭터마다 다르다.
-/** 진중한 캐릭터. 소리 내어 웃지 않고(ㅋㅋㅋ 없음) 턱을 들었다가 눈을 감고 한 번 "훗" 한다. 숫자는 고개를 돌리는 정도 */
+/** 진중한 캐릭터. 소리 내어 웃지 않고(ㅋㅋㅋ 없음) 원래 눈 그대로 입술로만 웃으며 고개를 아주 천천히 움직인다. 숫자는 고개를 돌리는 정도 */
 const CALM = { l_crow: .3, l_fox: .65, g_black: .3, g_ocean: .3, g_longleg: .5, g_potato: .3 };
 const autoBust = (meta, key) => {
   const r = meta.rig, d = r.face, hk = r.headk ?? 1, [hx, hy, hr] = r.hd, U = hr / 170, has = new Set(r.bones.map(b => b[0])), leader = key[0] === 'l', arms = r.arms.filter(a => a[0] !== 'arms'), chest = r.bones.find(b => b[0] === 'chest');
@@ -157,12 +157,12 @@ const autoBust = (meta, key) => {
   const { a, b, at, front } = r.atk, hitFx = { boom: FX.boom, claw: FX.slash, slash: FX.slash }[r.atk.fx], A = { ...mix(a, 1) }, B = { ...mix(b, 1) };
   const fold = { 'root.y': 14, 'root.sy': .945, 'root.sx': 1.015, 'chest.y': 8, 'head.y': 18, arm: -5, armY: -14 }, puff = { 'root.sy': 1.025, 'root.sx': 1.025, 'chest.r': 4, 'head.y': 4, arm: 9 };
   const explode = {}; for (const p of meta.parts) { const cx = p.x + p.w / meta.scale / 2, cy = p.y + p.h / meta.scale / 2, inFace = p.group || /^(face|brow|ear|bangs|band|hat|halo|yarn|feather|top)/.test(p.name), ox = inFace ? hx : chest[2], oy = inFace ? hy + hr * .35 : chest[3]; explode[p.name] = p.group ? [(p.group === 'eye' ? Math.sign(cx - hx) * hr * 1.15 : 0) + (cx - hx) * .4, p.group === 'eye' ? -hr * 1.1 : hr * .1] : [(cx - ox) * .85, (cy - oy) * .85 - (p.name === 'face' ? hr * .1 : 0)]; }
-  const W = meta.w, H = meta.h, q = CALM[key], up = { 'chest.r': 2, 'head.r': 5, 'head.y': -4, ax: q, ay: -.4 }, bow = { 'chest.r': 1, 'chest.y': 3, 'head.r': 2, 'head.y': 7, ax: q * .6, ay: .45 };
-  const smirk = { look: .5, loop: [.5, 3.5], keys: K([{ t: 0 }, { t: .5, x: 'joy', p: up }, { t: 1.2, p: { ...up, 'head.r': 6 } }, { t: 1.55, x: 'calm', p: bow }, { t: 1.72, e: 'out', p: { ...bow, 'chest.y': -2, 'head.y': 4, 'root.sy': 1.008 } }, { t: 2.3, p: bow }, { t: 2.75, x: 'joy', p: up }, { t: 3.5, p: up }]) };
+  const W = meta.w, H = meta.h, q = CALM[key];
+  const smirk = { look: .7, loop: [.7, 4.3], keys: K([{ t: 0 }, { t: .7, x: 'joy', p: { 'head.r': 1.5, ax: q * .5, ay: -.12 } }, { t: 2.4, p: { 'chest.r': .8, 'head.r': 4, 'head.y': 1.5, ax: q, ay: .1 } }, { t: 4.3, p: { 'head.r': 1.5, ax: q * .5, ay: -.12 } }]) };
   return {
     name: r.label, side: r.side, cell: 20, blink: !r.closed, face: d, head: { x: hx, y: hy, r: hr * 1.15, c: 7 * U * hk, k: .8 * U * hk }, bones: r.bones, strands: r.strands, bind: { browL: 'browL', browR: 'browR', ...r.bind }, depth: { eye: 9, mouth: 8, brow: 14, ...r.depth }, explode,
     view: leader ? { x: W / 2, y: H * .47, h: H * .98, w: W * 1.02 } : { x: W / 2, y: H * .5, h: H * 1.1, w: W * 1.08 }, atk: r.atk,
-    exprs: { idle: { eye: 'open', mouth: 'open' }, ...Object.fromEntries(Object.entries({ hit: [3, 9], fear: [-7, -16], sly: [-3, 3], joy: [-7, -8], rage: [5, 12], sulk: [5, 10] }).map(([k, [y, a]]) => [k, { eye: r.ex[k][0], mouth: r.ex[k][1], brow: q && k === 'joy' ? [-2 * U, 2] : [y * U, a] }])), calm: { eye: 'closed', mouth: r.ex.joy[1], brow: [-1 * U, 0] } },
+    exprs: { idle: { eye: 'open', mouth: 'open' }, ...Object.fromEntries(Object.entries({ hit: [3, 9], fear: [-7, -16], sly: [-3, 3], joy: [-7, -8], rage: [5, 12], sulk: [5, 10] }).map(([k, [y, a]]) => [k, { eye: r.ex[k][0], mouth: r.ex[k][1], brow: q && k === 'joy' ? [0, 0] : [y * U, a] }])) },
     live(t, add, act) {
       const w = S(t * 2.1), q = act === 'attack' ? 0 : 1; add('chest.sy', w * .009); add('chest.y', -w * 1.6 * U); add('head.y', -S(t * 2.1 - .5) * 2.8 * U * hk); add('head.r', S(t * 1.05 - .4) * 1.4 * hk); for (const [n, s] of arms) add(n + '.r', s * S(t * 2.1 - .5) * 1.5 * q); if (has.has('arms')) add('arms.y', -S(t * 2.1 - .5) * 2 * U);
       for (const [n, s] of [['wingL', 1], ['wingR', -1]]) if (has.has(n)) add(n + '.r', s * S(t * 2.1 - .3) * 5 * q); if (has.has('halo')) add('halo.y', S(t * 1.7) * 5 * U); if (has.has('corona')) { const k = 1.03 + S(t * 2.6) * .03; add('corona.sx', k - 1); add('corona.sy', k - 1); } for (const n of ['yarn', 'hat', 'top']) if (has.has(n)) add(n + '.r', S(t * 1.6 - .8) * 1.6);
