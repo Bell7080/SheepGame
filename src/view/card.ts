@@ -14,6 +14,8 @@ export const priceTag = (p: Price): string => p.snacks.map((n, i) => (n ? chip(S
 const priceText = (p: Price): string => p.snacks.map((n, i) => (n ? `${SNACKS[i]} ${n}` : '')).filter(Boolean).join(', ') || `아무 간식 ${p.any}`;
 const cost = (c: Card): HTMLElement => el('div', 'c-cost', priceTag(priceOf(c)));
 
+/** 이름표. 넉 자부터는 칼과 심장에 가리지 않게 글자를 줄인다 */
+const tag = (name: string): HTMLElement => el('div', name.length > 3 ? 'c-name long' : 'c-name', name);
 /** 등급 딱지 */
 export const tierTag = (t: Tier): string => `<u class="tier t${t}">${TIERS[t]}</u>`;
 /** 소모 아이템의 등급 딱지. 유물과 헷갈리지 않게 '소모'를 붙인다(응태) */
@@ -35,11 +37,11 @@ const fedText = (c: Card | Unit): string => { const n = total(c.fed); return n ?
 export function cardEl(c: Card): HTMLElement {
   const d = CARDS[c.id], e = el('div', `card k-${d.kind} t${tierOf(c.id)}`); e.dataset.uid = String(c.uid); e.dataset.id = c.id;
   aura(e, c); const mini = plump(c.id, c.fed); mini.classList.add('mini');
-  e.append(artwork(c.id), mini, el('div', 'c-name', d.name), marks(c), ...badges(c), cost(c)); if (d.kind === 'sheep') e.insertAdjacentHTML('beforeend', tierTag(tierOf(c.id))); return e;
+  e.append(artwork(c.id), mini, tag(d.name), marks(c), ...badges(c), cost(c)); if (d.kind === 'sheep') e.insertAdjacentHTML('beforeend', tierTag(tierOf(c.id))); return e;
 }
 export function handEl(c: Card): HTMLElement {
   const e = el('div', `hcard t${tierOf(c.id)}`); aura(e, c); e.dataset.uid = String(c.uid); e.dataset.id = c.id;
-  e.append(artwork(c.id), el('div', 'c-name', CARDS[c.id].name), ...badges(c), cost(c)); return e;
+  e.append(artwork(c.id), tag(CARDS[c.id].name), ...badges(c), cost(c)); return e;
 }
 export function unitEl(u: Unit, power: number): HTMLElement {
   const e = el('div', 'unit s-' + u.side); e.dataset.uid = String(u.uid); e.dataset.id = u.id;
