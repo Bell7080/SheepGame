@@ -1,8 +1,8 @@
 /* 틀(70-skin.css) 말고 낱개 UI 그림을 쓰는 자리 */
 /* 말풍선 꼬리. 그림은 아래로 늘어진 꼬리이고, 위쪽 트인 데로 말풍선 테두리를 덮는다 */
-.line::before,.speech::before{border:0;width:34px;height:27px;background:url(ui/tail.png) center/100% 100% no-repeat}.line::after,.speech::after{display:none}
-.line::before{left:-27px;bottom:14px;rotate:90deg}.speech::before{background-image:url(ui/tail-white.png);right:-24px;top:12px;rotate:-90deg}
-#stage[data-scene=map] .line::before,#stage[data-scene="event e-shop"] .line::before{bottom:-23px;rotate:none}
+.line::before,.speech::before{border:0;width:44px;height:35px;background:url(ui/tail.png) center/100% 100% no-repeat}.line::after,.speech::after{display:none}
+.line,.speech{filter:drop-shadow(0 5px 0 #1c14184d)}.line::before{left:-39px;bottom:calc(50% - 17px);rotate:90deg}.speech::before{background-image:url(ui/tail-white.png);right:-41px;top:calc(50% - 17px);rotate:-90deg}
+#stage[data-scene=map] .line::before,#stage[data-scene="event e-shop"] .line::before{bottom:-36px;rotate:none;background-image:url(ui/tail-low.png)}
 /* 단추 */
 .node{border-image:none}
 .btn{border-color:#0000}.btn:active:not(:disabled){transform:translateY(3px)}

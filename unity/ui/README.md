@@ -21,9 +21,9 @@
 
 ## 그대로 쓰는 그림
 
-- 닫기, 나가기, 건너뛰기, 취소는 모두 붉은 `btn-turn-red`(늘리는 틀, 배율 0.28, 흰 글자에 검은 테두리)
+- 닫기, 나가기, 건너뛰기, 취소는 모두 붉은 `btn-red`(양털 없는 늘리는 틀, 배율 0.28, 흰 글자에 검은 테두리)
 - 차례 마치기 `btn-turn`, 상대 차례 `btn-turn-off`(164×78), 둥근 단추 `round` + `sound`/`gear`, 양털 단추 `btn-wool`
-- 말풍선 꼬리 `tail`, `tail-white`: 위쪽이 트여 있어 말풍선 테두리에 4px 겹친다
+- 말풍선은 세 겹이다: 부드럽지 않은 그림자(아래로 5px, #1c1418 30%), 몸통(`bubble` 배율 0.36, `bubble-wool` 배율 0.3), 꼬리(44×35). 꼬리는 위쪽이 트여 있어 몸통 테두리의 안쪽 선에 맞춰 덮는다. 아래로 난 꼬리는 음영색 `tail-low`, 옆으로 난 꼬리는 `tail`, `tail-white`
 - 희귀 카드 뒤 `burst`, 카드 그림 칸 `pic-0~3`(일반, 고급, 희귀, 짐승)
 - 주사위 빈 면 `die-0~3`, `die-plain`과 눈 `dot-light`, `dot-dark`(고구마만 밝은 점)
 - 게이지 `arch`, `arch-fill`, `sweet`: `DiceGauge.cs`가 자리를 잡고 채운다. 누르는 양 `push-open/shut/grin` + 받침 `push-stand`
