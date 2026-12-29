@@ -61,7 +61,7 @@
 
 /* 적 리더가 다음에 할 일 */
 .intent{position:absolute;left:744px;top:88px;display:flex;align-items:center;gap:8px;padding:3px 14px 3px 10px;border:4px solid #1c1418;border-radius:18px 22px 16px 20px;background:#fff1e4;color:#1c1418;font-size:21px;white-space:nowrap;opacity:0;transition:opacity .2s;cursor:help;z-index:3}.intent.on{opacity:1}.intent small{font-size:14px;color:#8a5a64}.intent .portrait{width:40px;height:34px;margin:0 -5px}.intent .ic{width:24px;height:24px}
-.intent b{font-weight:400;margin-left:-4px}.intent .star{width:24px;height:24px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 3c3 4 5 5 9 4 0 4 2 6 7 7-3 4-3 7 0 11-5 1-7 3-7 8-4-1-7 0-9 4-3-4-6-5-10-4 0-5-2-7-6-8 2-4 2-7-1-11 5-1 7-3 7-7 4 1 7 0 10-4z' fill='%23ffc23d' stroke='%231c1418' stroke-width='3.4' stroke-linejoin='round'/%3E%3C/svg%3E") 50%/contain no-repeat}
+.intent b{font-weight:400;margin-left:-4px}.intent .star{width:24px;height:24px;background:var(--i-power) 50%/contain no-repeat}
 
 
 /* 같은 양 합치기. 들고 있는 양의 짝은 흔들리고, 놓으면 합쳐질 양은 커진다 */

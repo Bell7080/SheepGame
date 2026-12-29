@@ -3,7 +3,7 @@ import { loadAtlas } from './art/portraits';
 import { Sound } from './audio/sound';
 import { Run } from './sim/run';
 import { BattleView } from './view/battle';
-import { lesson } from './sim/lesson';
+import { LESSON_ITEMS, lesson } from './sim/lesson';
 import { loadCut, playCut } from './view/cutscene';
 import { clock } from './view/dom';
 import { playEvent } from './view/events';
@@ -25,7 +25,7 @@ async function main(): Promise<void> {
   let told = false; loadCut('intro');
   let trip = 1; const known = loadOpen();
   // 튜토리얼 판. 처음 나설 때 한 번 거치고, 시작 화면에서 다시 할 수 있다. 모험과는 이어지지 않는다
-  const practice = async (): Promise<void> => { snd.scene('battle', 0); const run = new Run(1); run.items = []; const v = new BattleView(st, run, lesson(), snd, new Coach()); dbg.battle = v; await v.play(); learn(); };
+  const practice = async (): Promise<void> => { snd.scene('battle', 0); const run = new Run(1); run.items = [...LESSON_ITEMS]; const v = new BattleView(st, run, lesson(), snd, new Coach()); dbg.battle = v; await v.play(); learn(); };
   for (;;) {
     snd.scene('title'); while (await title(st, trip, known) === 'lesson') { await practice(); snd.scene('title'); }
     // 시작 이야기는 페이지를 열고 처음 나설 때 한 번
