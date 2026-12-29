@@ -14,6 +14,7 @@ async function make() {
   cpSync('art-src/cut', 'dist/cut', { recursive: true });
   cpSync('art-src/rig', 'dist/rig', { recursive: true });
   cpSync('art-src/bg', 'dist/bg', { recursive: true, filter: f => !/bg[\\/]src/.test(f) });
+  cpSync('art-src/campfire/parts', 'dist/campfire', { recursive: true });
   cpSync('art-src/board/meadow', 'dist/board', { recursive: true });
   return html;
 }
@@ -31,6 +32,7 @@ if (process.argv.includes('--serve')) {
     const rig = /^\/rig\/([\w.]+)$/.exec(q.url ?? ''); if (rig) { const f = 'art-src/rig/' + rig[1]; if (!existsSync(f)) { s.statusCode = 404; return s.end(); } s.setHeader('content-type', f.endsWith('json') ? 'application/json' : 'image/webp'); return createReadStream(f).pipe(s); }
     const bg = /^\/bg\/(\w+\/[\w-]+\.png)$/.exec(q.url ?? ''); if (bg) { const f = 'art-src/bg/' + bg[1]; if (!existsSync(f)) { s.statusCode = 404; return s.end(); } s.setHeader('content-type', 'image/png'); return createReadStream(f).pipe(s); }
     const lawn = /^\/board\/([\w.-]+\.webp)$/.exec(q.url ?? ''); if (lawn) { const f = 'art-src/board/meadow/' + lawn[1]; if (!existsSync(f)) { s.statusCode = 404; return s.end(); } s.setHeader('content-type', 'image/webp'); return createReadStream(f).pipe(s); }
+    const fire = /^\/campfire\/([\w-]+\.(png|webp))$/.exec(q.url ?? ''); if (fire) { const f = 'art-src/campfire/parts/' + fire[1]; if (!existsSync(f)) { s.statusCode = 404; return s.end(); } s.setHeader('content-type', 'image/' + fire[2]); return createReadStream(f).pipe(s); }
     s.setHeader('content-type', 'text/html; charset=utf-8');
     try { s.end(await make()); } catch (e) { s.end('<pre>' + String(e) + '</pre>'); }
   }).listen(5173, () => console.log('http://localhost:5173  (새로고침하면 다시 빌드)'));

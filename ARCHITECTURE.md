@@ -82,6 +82,10 @@ node tools/autoplay.mjs 1 0.1  # 실제 화면을 눌러 보는 점검(puppeteer
 앞글자는 낙서 `c_`, 원화 `g_`, 리더 `l_`. 배경이 투명한 한 장짜리 그림은 `SOLO`에 적는다.
 새 하수인은 `cards.ts`에 id를 더하고 낙서와 원화를 한 칸씩 넣는다. 원화가 없으면 낙서를 크게 보여 준다.
 
+### 모닥불
+
+`src/view/campfire.ts`가 파츠 그림(`art-src/campfire/parts`)을 관절 네 개로 휘고 글로우를 셰이더로 더한다. 자리, 흔들림, 빛 세기는 `art-src/campfire/campfire.json` 한 곳. 시트를 바꾸면 `python3 tools/campfire.py`(유니티 폴더 `unity/campfire`까지 복사), 정지 그림은 `tools/campfire-still.mjs`로 다시 찍는다. 유니티의 `JointedFlame.cs`와 `CampfireGlow.shader`가 같은 계산이라 한쪽을 고치면 다른 쪽도 고친다.
+
 ### 초원 전투판과 화면 톤
 첫 지역 전투판은 팀이 그린 일곱 장(`art-src/board/src`)이다(응태). `python3 tools/meadow.py`가 두꺼운 외곽선, 단색 명암, 그림자를 입혀 `art-src/board/meadow`에 담고, `view/meadow.ts`가 WebGL 한 장에 그리며 바람과 구름 그림자를 얹는다. WebGL이 없거나 '움직임 줄이기'면 정지 그림 `board-meadow.png`가 보인다(`tools/meadow-still.mjs`로 다시 찍고 `tools/atlas.py`).
 화면 톤(비네트, 색, 종이 결)은 `view/tone.ts`가 만든 두 장을 곱하기와 스크린으로 모든 화면 위에 덮는다. 장면마다 진하기는 CSS `.tone`의 `opacity`.
