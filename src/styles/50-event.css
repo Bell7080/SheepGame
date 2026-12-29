@@ -23,7 +23,7 @@ img.campfire{background:radial-gradient(400px 162px at 450px 442px,#ff9a4a4d,#ff
 /* 땅에 놓인 물건 */
 .btn.big:has(.disc){flex-direction:column;gap:0;width:224px;padding:0;border:0;background:none;box-shadow:none;color:var(--ink)}
 .disc{display:grid;place-items:center;width:112px;height:104px}.disc .ic{width:100px;height:100px}
-.sign{display:grid;gap:2px;margin-top:12px;padding:7px 12px 9px;border-radius:12px;background:#d9a57c;border:4px solid var(--ink);width:100%}.sign b{font-size:25px}.sign small{font-size:20px;line-height:1.28;word-break:keep-all}
+.sign{display:grid;gap:5px;margin-top:12px;padding:7px 0 0;border-radius:12px;background:#d9a57c;border:4px solid var(--ink);width:100%}.sign b{font-size:25px}.sign small{padding:7px 8px 9px;border-top:4px solid var(--ink);border-radius:0 0 8px 8px;background:#fff6e6;font-size:20px;line-height:1.28;word-break:keep-all}
 .big em{font-style:normal;font-size:22px;display:flex;align-items:center;gap:4px;margin-top:-6px;padding:2px 14px;border-radius:12px;background:var(--gold);border:4px solid var(--ink);z-index:1}.big em .ic{width:24px;height:24px}
 .big.fade{opacity:0;transition:opacity .3s}.big.sold>:not(em){opacity:.25}.big.sold{opacity:1}
 .e-gift .box>.row{gap:54px;margin-top:auto;margin-bottom:6px}

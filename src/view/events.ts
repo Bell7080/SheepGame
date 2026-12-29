@@ -5,7 +5,7 @@ import type { Card, ItemId, NodeKind, RelicId } from '../sim/types';
 import type { Sound } from '../audio/sound';
 import { icon } from '../art/icons';
 import { piece } from '../art/portraits';
-import { anim, button, clock, el, wait, tip } from './dom';
+import { anim, button, clock, el, wait, tip, rich } from './dom';
 import { cardEl, describe, itemTag, relicTag } from './card';
 import { LEAVE, eventLine, pick, SENDOFF } from './lines';
 import { burst, diorama } from './scenes';
@@ -29,8 +29,8 @@ export function options(list: Option[], cls: string, done: (i: number) => void):
 }
 const pickOne = (box: HTMLElement, list: Option[], cls = 'row deal'): Promise<number> => new Promise(done => box.replaceChildren(options(list, cls, done)));
 /** 땅에 놓인 물건: 테두리 없는 아이콘과 팻말. 아이콘을 두른 빛의 색이 등급이다 */
-export const itemFace = (id: ItemId, extra = ''): Option => ({ html: `<i class="disc sticker t${ITEMS[id].tier}">${icon(id)}</i><span class="sign">${itemTag(ITEMS[id].tier)}<b>${ITEMS[id].name}</b><small>${ITEMS[id].text}</small></span>${extra}` });
-export const relicFace = (id: RelicId, extra = ''): Option => ({ html: `<i class="disc sticker t${RELICS[id].tier}">${icon(id)}</i><span class="sign">${relicTag(RELICS[id].tier)}<b>${RELICS[id].name}</b><small>${RELICS[id].text}</small></span>${extra}` });
+export const itemFace = (id: ItemId, extra = ''): Option => ({ html: `<i class="disc sticker t${ITEMS[id].tier}">${icon(id)}</i><span class="sign">${itemTag(ITEMS[id].tier)}<b>${ITEMS[id].name}</b><small>${rich(ITEMS[id].text)}</small></span>${extra}` });
+export const relicFace = (id: RelicId, extra = ''): Option => ({ html: `<i class="disc sticker t${RELICS[id].tier}">${icon(id)}</i><span class="sign">${relicTag(RELICS[id].tier)}<b>${RELICS[id].name}</b><small>${rich(RELICS[id].text)}</small></span>${extra}` });
 async function showOff(st: Stage, box: HTMLElement, c: Card): Promise<void> { const r = el('div', 'row'), e = st.explain(cardEl(c), c); e.classList.add('glad'); r.append(e); box.replaceChildren(r); if (clock.speed) burst(r); await wait(1200); }
 
 /** 네모난 단추 대신 글자와 수치만으로 고르는 자리. 올리면 커지고 밑줄이 그어진다 */
@@ -98,7 +98,7 @@ export async function playEvent(st: Stage, run: Run, kind: NodeKind, snd: Sound,
     case 'shop': await shop(st, run, box, snd, talk); break;
     case 'gift': {
       const g = run.relicOffers(); if (!g.length) { st.say('유물은 다 모았네요. 근데 이 안에 양이 숨어 있었어요.'); const c = await pickCard(st, box, run.offers().slice(0, 1), '그냥 지나간다'); if (!c) { await leave(); break; } run.recruit(c); snd.ui('baa'); st.hud(run); await showOff(st, box, c); break; }
-      talk(); const i = await pickOne(box, g.map(id => relicFace(id))); const drew = run.addRelic(g[i]); snd.ui('coin'); st.hud(run); st.mood('kind'); st.say(`${RELICS[g[i]].name}. ${drew || '배달 끝날 때까지 갖고 다녀요.'}`);
+      talk(); const i = await pickOne(box, g.map(id => relicFace(id))); const drew = run.addRelic(g[i]); snd.ui('coin'); st.hud(run); st.mood('kind'); st.say(`${RELICS[g[i]].name}. ${drew.replace(/\[(\d)\]/g, '$1') || '배달 끝날 때까지 갖고 다녀요.'}`);
       box.querySelectorAll('.big').forEach((b, n) => b.classList.add(n === i ? 'glad' : 'fade')); await wait(1200); break;
     }
   }
