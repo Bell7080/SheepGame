@@ -1,0 +1,17 @@
+Use your built-in image generation tool to make ONE image: a sprite sheet of 5 separate forearms with hands, landscape 1536x1024, side by side in one row of 5 equal columns, one arm centred in each column, with wide empty blue gaps between them. Nothing touches or crosses into another column.
+
+real.png shows close-ups of the REAL arms, hands and sleeves of the characters in our game, each labelled with a name. Our artist drew them. Your job is to draw the SAME hand of the SAME character in a new pose. Be faithful: same finger shape and thickness, same skin colour (most of them are plain WHITE human hands), same sleeve, same cuff, same markings. Do NOT turn a human hand into an animal paw. Do NOT invent fur, claws, gloves, jewellery or colours that are not in real.png. Ignore any lines of faces, hair, cards or clothes behind the hands.
+
+POSE, the same for all: the arm of an opponent across the table, reaching straight DOWN from above. The arm runs off the top edge of the image, goes straight down and ends in a big hand near the bottom, fingertips at about 92 percent of the image height, the same height in every column. We see the BACK of the hand. The hand holds the top edge of an invisible playing card: fingers together, pointing down, thumb beside them. Do NOT draw the card. The hand is large and a bit exaggerated, about 60 percent of the column wide, so the character is recognised from the hand alone.
+
+ART STYLE: exactly the same artist and line as real.png: clean, confident, smooth pure black #000000 ink outline with round ends, but thicker, about 11 pixels, because it is shown small. A few thinner inner lines for knuckles and folds, as in real.png. FLAT colour fills only: plain white #FFFFFF skin and cloth. NO gradients, NO shading, NO texture, NO shadow, NO white sticker border, NO 3D. No text, no labels, no grid lines, no frames.
+BACKGROUND: one perfectly flat pure blue #0000FF everywhere, including the gaps between arms and fingers. No blue #0000FF inside the drawings.
+
+THE ARMS, left to right:
+column 1: 'bear': bare white arm, and a huge purple #B391C4 plush bear mitt made of fat round balloon lobes for fingers, with one curved line inside each lobe
+column 2: 'manager': bare white forearm with one wide plain dark grey #67605C band around the wrist, a languid white human hand with long slim pointed fingers slightly spread
+column 3: 'king': golden yellow #FFE0A3 arm with bold black tiger stripes, no sleeve, and a big strong hand in the same yellow with thick rounded fingers that end in blunt points, no stripes on the fingers and no white claws
+column 4: the scarecrow: only a plain round wooden pole in orange wood #E39A3B with a rounded end, two small black grain lines, no hand, no straw, no rope; at the top a clump of white fluffy wool from which the pole comes out
+column 5: 'mary': pink #EDA9B4 coat sleeve with black hatch lines and one small stitched patch, a cuff of fluffy white wool, a small soft white sheep hand with short rounded fingers
+
+Check that there are exactly 5 arms, in this order, all pointing down, and compare each with real.png once more. Save the generated image at full resolution, unedited, as real-3.png in the current folder. Do nothing else.
