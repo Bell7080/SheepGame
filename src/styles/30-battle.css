@@ -17,7 +17,7 @@
 .l-hp{position:absolute;right:-14px;bottom:-8px;width:58px;height:58px;font-size:28px;line-height:55px;text-align:center;color:#fff;-webkit-text-stroke:5.5px #1c1418;paint-order:stroke fill;background-position:center;background-size:contain;background-repeat:no-repeat;z-index:3}
 .l-name{position:absolute;left:50%;top:128px;transform:translateX(-50%);white-space:nowrap;font-size:17px;padding:1px 14px;border-radius:11px;background:#1c1418;color:#fff6e6;z-index:2;display:none}
 .leader:hover .l-name{display:block}
-.more{position:absolute;translate:-50% -50%;display:grid;justify-items:center;gap:0;min-width:112px;padding:6px 14px 11px;font:inherit;color:var(--ink);background:#ffe27a;border:5px solid #1c1418;border-radius:26px 22px 28px 20px;box-shadow:0 5px 0 #1f102a88;cursor:pointer;z-index:4}
+.more{position:absolute;translate:-50% -50%;display:grid;justify-items:center;gap:0;min-width:112px;padding:4px 14px 15px;font:inherit;color:var(--ink);background:#ffe27a;border:5px solid #1c1418;border-radius:26px 22px 28px 20px;box-shadow:0 5px 0 #1f102a88;cursor:pointer;z-index:4}
 .more [data-snack]{display:flex;align-items:center;gap:4px;width:auto;height:27px}.more [data-snack] :is(.ic,b){position:static;inset:auto;margin:0;line-height:1}.more [data-snack] .ic{width:26px;height:26px}.more b{font-weight:400;font-size:20px;white-space:nowrap}.more i{font-style:normal;display:flex;align-items:center;font-size:19px}.more .ic{width:22px;height:22px}
 .more{left:826px;top:500px}.more:disabled{filter:grayscale(.8) brightness(.8);cursor:default}.more:not(:disabled):hover{filter:brightness(1.08)}
 /* 간식 주머니와 상대의 먹이 */
