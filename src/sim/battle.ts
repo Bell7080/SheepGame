@@ -2,7 +2,7 @@
 import { CARDS, TARGET, DRAW_PRICE, canPay, costOf, makeCard, newUid, pay, priceOf, total } from './cards';
 import { BOY } from './leaders';
 import type { Rng } from './rng';
-import { LAMB, PLAIN, RAINBOW, cast, combo, diceOf, type Die, type Extra, type Rolled } from './dice';
+import { LAMB, PLAIN, RAINBOW, cast, combo, diceOf, type Combo, type Die, type Extra, type Rolled } from './dice';
 import { LEADER, type Card, type Ev, type ItemId, type Leader, type RelicId, type Side, type Price, type SigilId, type Snacks, type Unit, type Wave } from './types';
 
 export const MAX_BOARD = 6, MAX_HAND = 8, MAX_FOOD = 6;
@@ -222,12 +222,14 @@ export class Battle {
   /** 간식을 받고, 받은 것을 돌려준다. 모아 둘 수 있는 수에는 한도가 없다(응태) */
   private gather(list: readonly number[]): number[] { const m = this.p, got: number[] = []; for (const k of list) { m.snacks[k]++; got.push(k); } return got; }
   private earn(list: readonly number[]): void { const got = this.gather(list); this.pocket(got); }
+  /** 화면에 알릴 짝. 그 짝으로 힘을 내는 유물이 있을 때만 더블, 트리플, 줄줄이라고 부른다(응태) */
+  private felt(c: Combo): Combo { const pair = this.has('stroller') || this.has('cracker'); return { triple: c.triple && (pair || this.has('patch')), double: c.double && pair, run: c.run && this.has('rope') }; }
   /** 주사위를 굴려 나온 눈만큼 받는다. only면 쟁반의 다른 주사위는 그대로 둔다 */
   private toss(dice: readonly Die[], only = false): Rolled[] {
     const list = dice.map(d => cast(d, this.rng)), c = combo(list), double = this.has('patch') && c.triple, n = double ? 2 : 1, got: number[] = [];
     for (const d of list) if (d.id < 3) got.push(...this.gather(Array<number>(d.value * n).fill(d.id)));
     for (const d of list) if (d.id === RAINBOW) for (let i = 0; i < d.value * n; i++) got.push(...this.gather([this.p.snacks.indexOf(Math.min(...this.p.snacks))]));
-    this.ev.push({ t: 'roll', dice: list, got, now: [...this.p.snacks], double, only, combo: c });
+    this.ev.push({ t: 'roll', dice: list, got, now: [...this.p.snacks], double, only, combo: this.felt(c) });
     if (double) this.ev.push({ t: 'relic', id: 'patch' });
     const pops = list.filter(d => d.id !== LAMB && d.value >= 3).length; if (pops && this.has('popgun')) { this.ev.push({ t: 'relic', id: 'popgun' }); this.hitLeader('e', pops); }
     // 짝이 맞으면 힘을 내는 유물들

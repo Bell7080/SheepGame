@@ -9,7 +9,7 @@ const REDO = 'sheep-night.redo';
 export const again = (): boolean => { try { const y = sessionStorage.getItem(REDO) === '1'; sessionStorage.removeItem(REDO); return y; } catch { return false; } };
 
 const CSS = `
-.snd{position:absolute;right:24px;top:66px;z-index:46;font-size:18px;color:var(--ink)}
+.snd{position:absolute;right:22px;top:24px;z-index:46;font-size:18px;color:var(--ink)}
 .snd-b{position:relative;display:grid;place-items:center;width:48px;height:48px;margin-left:auto;padding:0;border:0;background:url(ui/round.png) center/100% 100% no-repeat;cursor:pointer}
 .snd-b:hover{filter:brightness(1.08)}
 .snd-b i{width:32px;height:32px;background:url(ui/gear.png) center/contain no-repeat;transition:rotate .25s}.snd-b:hover i,.snd.on .snd-b i{rotate:45deg}
