@@ -106,7 +106,7 @@ node tools/autoplay.mjs 1 0.1  # 실제 화면을 눌러 보는 점검(puppeteer
 전투판 말고의 배경은 `art-src/bg/<장면>/<레이어>.png`를 `scenes.json` 순서로 겹친다(`view/scenery.ts`). 팀 그림으로 바꿀 때는 같은 이름으로 덮어쓴다. 빌드가 `dist/bg`로 복사한다. 자세한 것은 `art-src/bg/README.md`. 지도 바탕은 `view/map.ts`의 `ground`가 그리고, 시작 화면의 작은 동물은 `view/title.ts`의 `CAST`다.
 
 ### 시작 화면의 대결
-`view/duel.ts`가 양치기와 호랑이왕의 관절 그림을 배경 층 사이(동물 위, `front` 덤불 아래)에 그린다. 자리(`rest`, `lock`), 크기 `s`, 자세(`acts`)는 `BOY`와 `KING`에, 때는 `T`, `RUSH`, `CYCLE`에 있다. 0.42초에 처음 부딪히고 7초마다 다시 부딪히며, 홀수 번째는 호랑이왕이 웃고 짝수 번째는 양치기가 약이 오른다. 두 사람만 또렷한 큰 그림을 따로 받고(`puppet(id, true)`), 시작 화면을 떠날 때 `drop`으로 메모리에서 내린다.
+`view/duel.ts`가 양치기와 호랑이왕의 관절 그림을 배경 층 사이(`front` 덤불 아래)에 그린다. 자리(`rest`, `lock`), 크기 `s`, 자세(`acts`)는 `BOY`와 `KING`에, 때는 `T`와 `RUSH`에 있다. 0.42초에 **한 번만** 부딪히고, 1.5초 버티다 멀어져 그 뒤로는 노려보며 대기한다(응태: 계속 부딪히지 말 것, 뒷배경에 작은 소환물 두지 말 것). 두 사람은 선을 다시 세운 두 배 그림 `art-src/rig/<이름>@2.webp`(`tools/fine.py`)를 따로 받고(`puppet(id, true)`), 시작 화면을 떠날 때 바로 내린다. 캔버스는 화면 크기에 맞춰 1.5~2배로 그린다. **`l_boy`나 `l_tiger` 관절 그림을 다시 자르면 `tools/fine.py`도 다시 돌려야 한다.**
 
 ### 관절 그림
 `portrait`, `artwork`, `face`, `bust`가 돌려주는 상자에는 먼저 아틀라스의 정지 그림이 그려지고, `rig/`의 관절 그림을 받으면 같은 자리에서 움직이기 시작한다. WebGL2가 없거나 못 받거나 '움직임 줄이기'를 켰으면 정지 그림 그대로다.
