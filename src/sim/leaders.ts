@@ -64,7 +64,7 @@ const LIST: Leader[] = ([
   { id: 'mary', name: '마담 메리', bulk: 0, gang: rep('owl fox'), style: '차를 마시며 체력을 되찾고 웃으며 버틴다.', deck: rep('kit*2 owl*2 fox*3 crow*3 cat'), hello: '어머, 이렇게 귀여운 손님이. 양은 두고 가렴.' },
   { id: 'bear', name: '잠 못 드는 곰', bulk: 0, gang: rep('bear boar'), style: '크고 느린 덩치들. 초반이 기회다.', deck: rep('kit*2 bear*3 boar*3 hedgehog*3 toad'), hello: '사흘째 못 잤어. 매애 소리 한 번만 더 내 봐.', trick: 'roar', trickLine: '시끄러워어어어!!' },
   { id: 'gate', name: '문지기 늑대', bulk: 2, gang: rep('toad wolf'), style: '막아서고 또 막아선다.', deck: rep('kit*2 toad*4 wolf*3 hedgehog*2 bear'), hello: '여기부터는 회원제입니다, 손님.' },
-  { id: 'manager', name: '늑대 과장님', bulk: -1, gang: rep('wolf weasel'), style: '부하를 계속 키운다. 오래 끌면 진다.', deck: rep('kit*3 wolf*4 weasel*3 fox owl'), hello: '퇴근은 이 양들만 정리하고 하겠네.' },
+  { id: 'manager', name: '하이에나 과장님', bulk: -1, gang: rep('wolf weasel'), style: '부하를 계속 키운다. 오래 끌면 진다.', deck: rep('kit*3 wolf*4 weasel*3 fox owl'), hello: '퇴근은 이 양들만 정리하고 하겠네.' },
   // 늑대들의 왕이라 늑대왕이다. 늑대라고 한 적은 없다. 최종 보스는 호랑이(응태)
   { id: 'king', name: '늑대왕 호랑이', bulk: 0, gang: rep('wolf bear'), style: '서로 힘을 올려 주는 늑대 무리를 부린다.', deck: rep('kit*2 wolf*5 bear*2 owl snake*2 fox'), hello: '내가 늑대왕이다. 늑대들의 왕.', trick: 'steal', trickLine: '팔짱은 여기까지. 제일 통통한 놈, 내가 데려가마.' },
 ] as Omit<Leader, 'open' | 'heavy' | 'plan' | 'rage' | 'later'>[]).map(l => ({ ...l, ...(PLAN[l.id] ?? crew(l.gang[0], l.gang[1])) }));

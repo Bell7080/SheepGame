@@ -22,7 +22,7 @@ export function piece(name: string, w: number, flip = false): HTMLCanvasElement 
   return c;
 }
 /** 몸집 차이. 적지 않으면 0.92 */
-const SIZE: Record<string, number> = { lamb: 0.66, kit: 0.72, giant: 1, bear: 1, longleg: 1, cat: 1, weasel: 0.84, hedgehog: 0.8, chick: 0.74, ferret: 0.7, kitten: 0.86, hoglet: 0.68, pup: 0.76, piglet: 0.72 };
+const SIZE: Record<string, number> = { lamb: 0.7, kit: 0.72, giant: 1, bear: 1, cat: 1, weasel: 0.84, hedgehog: 0.8, chick: 0.74, ferret: 0.7, kitten: 0.86, hoglet: 0.68, pup: 0.76, piglet: 0.72 };
 /** 꼬마들은 어른 그림을 줄여 쓴다 */
 const SMALL: Record<string, string> = { chick: 'crow', ferret: 'weasel', kitten: 'cat', hoglet: 'hedgehog', pup: 'wolf', piglet: 'boar' };
 const cache = new Map<string, HTMLCanvasElement>();
@@ -49,9 +49,9 @@ export function plump(id: string, fed: Snacks): HTMLCanvasElement {
 export const MEAL_COLOR = ['#ffc23d', '#ff5a66', '#ff7a1c'] as const;
 /** 옆으로 늘어나는 배율. 한 번 먹을 때마다 늘고 1.6에서 멈춘다 */
 export const fatness = (fed: Snacks): number => Math.min(1.6, 1 + total(fed) * 0.13);
-/** 원화. 300×360. 원화가 없는 하수인(들짐승, 허수아비)은 낙서를 그대로 쓴다. */
-export const artwork = (id: string): HTMLCanvasElement => (SMALL[id] ? draw('a_' + id, 'artwork plain', 300, 360, g => fit(g, 'c_' + SMALL[id], 300, 330, 0.75)) : has('g_' + id) ? draw('g_' + id, 'artwork', 300, 360, g => fit(g, 'g_' + id, 300, 360, 1, 0)) : draw('a_' + id, 'artwork plain', 300, 360, g => fit(g, 'c_' + id, 300, 330, 1)));
+/** 원화. 456×380으로 모두 같은 칸. 원화가 없는 하수인(들짐승, 허수아비)은 낙서를 그대로 쓴다. */
+export const artwork = (id: string): HTMLCanvasElement => (SMALL[id] ? draw('a_' + id, 'artwork plain', 456, 380, g => fit(g, 'c_' + SMALL[id], 456, 348, 0.75)) : has('g_' + id) ? draw('g_' + id, 'artwork', 456, 380, g => fit(g, 'g_' + id, 456, 380, 1, 0)) : draw('a_' + id, 'artwork plain', 456, 380, g => fit(g, 'c_' + id, 456, 348, 1)));
 /** 대사 상자에 크게 서는 리더 */
-export const bust = (id: string): HTMLCanvasElement => draw('t_' + id, 'bust', 640, 640, g => fit(g, 'l_' + id, 640, 640, 1, 0));
-/** 리더 얼굴. 360×360, 허리 위. 원화가 없으면(튜토리얼의 허수아비) 낙서를 쓴다 */
-export const face = (id: string): HTMLCanvasElement => draw('l_' + id, 'face', 360, 360, g => (has('l_' + id) ? fit(g, 'l_' + id, 360, 360, 1, 0) : fit(g, 'c_' + id, 360, 360, 0.86)));
+export const bust = (id: string): HTMLCanvasElement => draw('t_' + id, 'bust', 800, 640, g => fit(g, 'l_' + id, 800, 640, 1, 0));
+/** 리더 얼굴. 450×360, 허리 위. 원화가 없으면(튜토리얼의 허수아비) 낙서를 쓴다 */
+export const face = (id: string): HTMLCanvasElement => draw('l_' + id, 'face', 450, 360, g => (has('l_' + id) ? fit(g, 'l_' + id, 450, 360, 1, 0) : fit(g, 'c_' + id, 450, 360, 0.86)));
