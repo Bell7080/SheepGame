@@ -12,7 +12,7 @@ import { Teller, type Mood } from './teller';
 import type { Card, RelicId, Unit } from '../sim/types';
 
 /** 배차 담당 양이 한 글자를 말하는 시간 */
-const CHAR = 42;
+const CHAR = 68;
 
 /** 양들이 모여 서는 자리(w×h). 다 들어가는 가장 큰 크기로 맞춘다. */
 export function herd(n: number, w: number, h: number): HTMLElement {
@@ -50,7 +50,7 @@ export class Stage {
   /** 배차 담당 양이 말한다. 글자가 차례로 나타나고 몸이 들썩인다. 빈 글이면 말풍선을 치운다. */
   say(text: string): void {
     this.typing?.stop(); this.line.replaceChildren(); this.teller.talk(0); if (!text) return;
-    this.typing = typeOut(this.line, text, CHAR, (ch, rise) => { this.teller.talk(160); this.onSay(ch, rise); });
+    this.typing = typeOut(this.line, text, CHAR, beat => { this.teller.talk(160); this.onSay(beat); });
     void anim(this.line, [{ opacity: 0, transform: 'translateX(-14px) scale(.94)' }, { opacity: 1, transform: 'none' }], 220);
   }
   /** 설명 상자를 가리킨 것 바로 아래에 띄운다. 아래가 좁으면 위에 */
