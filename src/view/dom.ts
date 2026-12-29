@@ -73,7 +73,13 @@ export class Fx {
 /** 설명 상자의 글: 큰 이름과 짧은 한 줄. tag는 이름 옆의 작은 표식 */
 /** 점이 찍힌 하얀 주사위 그림 */
 const PIPS: readonly (readonly [number, number][])[] = [[], [[12, 12]], [[8, 16], [16, 8]], [[7.2, 16.8], [12, 12], [16.8, 7.2]], [[8, 8], [16, 8], [8, 16], [16, 16]], [[7.4, 7.4], [16.6, 7.4], [12, 12], [7.4, 16.6], [16.6, 16.6]], [[8, 7], [16, 7], [8, 12], [16, 12], [8, 17], [16, 17]]];
-const pipDie = (n: number): string => `<svg class="pd" viewBox="0 0 24 24" role="img" aria-label="${n}"><rect x="2" y="2" width="20" height="20" rx="5.5"/>${PIPS[n].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${n === 1 ? 3.2 : n > 4 ? 2.1 : 2.5}"/>`).join('')}</svg>`;
-/** 글 속의 [3]을 주사위 그림으로 바꾼다. 붙어 있는 주사위와 조사는 줄이 갈리지 않게 묶는다 */
-export const rich = (text: string): string => text.replace(/\[[1-6]\][^\s<]*/g, w => `<span class="pds">${w.replace(/\[([1-6])\]/g, (_, n) => pipDie(+n))}</span>`);
+const pipDie = (n: number, kind: string): string => `<svg class="pd${kind}" viewBox="0 0 24 24" role="img" aria-label="${n}"><rect x="2" y="2" width="20" height="20" rx="5.5"/>${PIPS[n].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${n === 1 ? 3.2 : n > 4 ? 2.1 : 2.5}"/>`).join('')}</svg>`;
+const DYE: Record<string, string> = { 고구마: ' d0', 감자: ' d1', 옥수수: ' d2' };
+/** 글 속의 [3]을 주사위 그림으로 바꾼다. 같은 문단에서 앞서 어느 간식 주사위인지 말했으면 그 주사위 색으로, 아니면 하얗게. 붙어 있는 주사위와 조사는 줄이 갈리지 않게 묶는다 */
+export function rich(text: string): string {
+  let kind = ''; return text.replace(/(고구마|감자|옥수수)|<\/p>|\[[1-6]\][^\s<]*/g, (w, name?: string) => {
+    if (name) { kind = DYE[name]; return w; } if (w === '</p>') { kind = ''; return w; }
+    return `<span class="pds">${w.replace(/\[([1-6])\]/g, (_, n) => pipDie(+n, kind))}</span>`;
+  });
+}
 export const tip = (name: string, text = '', tag = ''): string => `<b>${name}</b>${tag}${text ? `<p>${rich(text)}</p>` : ''}`;
