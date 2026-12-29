@@ -79,11 +79,11 @@ async function shop(st: Stage, run: Run, box: HTMLElement, snd: Sound, talk: () 
   for (const c of stock.sheep) { const card = cardEl(c); put(flock, [card], PRICES.sheep[tierOf(c.id)], describe(c), () => { run.recruit(c); snd.ui('baa'); return tierOf(c.id) ? '귀한 양이에요. 흔들리지 않게 모셔 가요.' : '튼튼한 양이에요. 많이 먹어요.'; }); }
   for (const id of stock.relics) put(relics, [art(`t${RELICS[id].tier}`, id), RELICS[id].name], PRICES.relic[RELICS[id].tier], tip(RELICS[id].name, RELICS[id].text, relicTag(RELICS[id].tier)), () => run.addRelic(id));
   for (const id of stock.items) put(items, [art(`t${ITEMS[id].tier}`, id), ITEMS[id].name], PRICES.item[ITEMS[id].tier], tip(ITEMS[id].name, ITEMS[id].text, itemTag(ITEMS[id].tier)), () => { run.addItem(id); return ''; }, () => (run.items.length >= MAX_ITEMS ? '소모 아이템 칸이 가득 찼다.' : ''));
-  const send = el('div', 'wares send'); put(send, [stand('dazed', piece('n_send', 150), 0.85), '양 먼저 보내기'], LEAVE_COST, tip('양 먼저 보내기', '내 양 1마리를 떠나보낸다.'), async () => {
+  const send = el('div', 'wares send'); put(send, [stand('dazed', piece('n_send', 150), 0.85), '양 보내기'], LEAVE_COST, tip('양 보내기', '내 양 1마리를 떠나보낸다.'), async () => {
     const rug = [...box.children]; st.say('누구를 먼저 보낼까요?'); box.classList.add('sending'); const c = await pickCard(st, box, run.deck, '취소'); box.classList.remove('sending'); box.replaceChildren(...rug); if (!c) { talk(); return undefined; }
     sent = true; run.drop(c); return `${CARDS[c.id].name}, 퀵으로 먼저 보냈어요. 도착하면 문자 갈 거예요.`;
   }, () => (sent || run.canLeave ? '' : `양이 ${MIN_DECK}마리뿐이라 보낼 수 없다.`));
-  box.replaceChildren(flock, relics, items, send, button('상점 나가기', 'go', () => out())); fresh(); talk(); await left;
+  box.replaceChildren(flock, relics, items, send, button('나가기', 'go', () => out())); fresh(); talk(); await left;
 }
 
 export async function playEvent(st: Stage, run: Run, kind: NodeKind, snd: Sound, start = false): Promise<void> {

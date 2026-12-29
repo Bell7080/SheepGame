@@ -8,6 +8,7 @@ import { lay } from './talk';
 const KEY = 'sheep-night.tutorial';
 let done = false;
 export const learned = (): boolean => { try { return done || localStorage.getItem(KEY) === '1'; } catch { return done; } };
+export const unlearn = (): void => { done = false; try { localStorage.removeItem(KEY); } catch { /* 저장이 막힌 브라우저 */ } };
 export const learn = (): void => { done = true; try { localStorage.setItem(KEY, '1'); } catch { /* 저장이 막혀도 게임은 된다 */ } };
 
 /** 전투 화면에서 할 수 있는 일 */
