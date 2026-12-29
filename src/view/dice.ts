@@ -4,6 +4,7 @@ import { LAMB, RAINBOW, type Die, type Rolled } from '../sim/dice';
 import type { Ev } from '../sim/types';
 import type { Sound } from '../audio/sound';
 import { dieFace } from '../art/dice';
+import { gauge, sheepButton } from '../art/gauge';
 import { icon } from '../art/icons';
 import { piece } from '../art/portraits';
 import { SNACKS, type SnackId } from '../sim/cards';
@@ -19,17 +20,6 @@ const BEAT = 560;
 const PERFECT = [0.86, 0.95] as const, SWEEP = 1200, TAP = 140;
 /** 누른 지 ms가 지났을 때 게이지. 찼다 줄었다 하고, 가득 찰수록 빨라진다 */
 const level = (ms: number): number => { const k = (ms / SWEEP) % 2; return (k < 1 ? k : 2 - k) ** 1.3; };
-/** 게이지 그림. n 모양으로 휘고 셀수록 굵어진다. 얼마나 찼는지는 스타일의 --at(0~1)이 정한다 */
-function arch(): string {
-  const X = 240, Y = 306, R = 226, SPREAD = 62, at = (k: number, r: number): string => { const a = ((k * 2 - 1) * SPREAD * Math.PI) / 180; return `${(X + r * Math.sin(a)).toFixed(1)} ${(Y - r * Math.cos(a)).toFixed(1)}`; };
-  const wide = (k: number): number => 13 + 13 * k, N = 24, ks = Array.from({ length: N + 1 }, (_, i) => i / N), end = (k: number, sweep: number): string => `A${wide(k)} ${wide(k)} 0 0 ${sweep} `;
-  const band = `M${ks.map(k => at(k, R + wide(k))).join('L')}${end(1, 1)}${at(1, R - wide(1))}L${[...ks].reverse().map(k => at(k, R - wide(k))).join('L')}${end(0, 1)}${at(0, R + wide(0))}Z`;
-  const line = `M${at(0, R)}A${R} ${R} 0 0 1 ${at(1, R)}`, [from, to] = PERFECT, cut = (k: number): string => `M${at(k, R - 40)}L${at(k, R + 40)}`, mark = at((from + to) / 2, R + 54).split(' ');
-  return `<svg viewBox="0 0 480 300" aria-hidden="true"><defs><clipPath id="arch"><path d="${band}"/></clipPath><linearGradient id="heat"><stop stop-color="#ffd0e6"/><stop offset=".55" stop-color="#ff7fc0"/><stop offset="1" stop-color="#ee4f55"/></linearGradient></defs>
-    <path d="${band}" fill="#3a2a3c"/><g clip-path="url(#arch)" fill="none"><path class="fill" d="${line}" pathLength="100" stroke="url(#heat)" stroke-width="70"/><path d="${line}" pathLength="100" stroke="#ffe22e" class="sweet" stroke-width="70" stroke-dasharray="0 ${from * 100} ${(to - from) * 100} 200"/><path d="${cut(from)}${cut(to)}" stroke="#1c1418" stroke-width="5"/></g>
-    <path d="${band}" fill="none" stroke="#1c1418" stroke-width="8" stroke-linejoin="round"/><g class="tip-star" style="transform-origin:${X}px ${Y}px;--spread:${SPREAD}deg"><path transform="translate(${X} ${Y - R})" d="M0-25L7-8 25-7 11 5 16 23 0 13-16 23-11 5-25-7-7-8Z" fill="#fff" stroke="#1c1418" stroke-width="6" stroke-linejoin="round"/></g>
-    <text x="${mark[0]}" y="${mark[1]}">+1</text></svg>`;
-}
 const NAMES = [...SNACKS, '무지개', '양'];
 /** 주사위 수마다 멈추는 자리(판 가운데가 0, 0) */
 const SPOTS: Record<number, readonly (readonly [number, number])[]> = {
@@ -44,7 +34,7 @@ export class DiceView {
   private about = '';
   private open = false; private rush = false; private dice: { e: HTMLElement; spot: Spot }[] = [];
   /** 게이지. 노란 칸(PERFECT)에서 떼면 덤이 있고, 셀수록 주사위가 높이 튀고 오래 구른다 */
-  private readonly meter = el('button', 'meter', arch() + '<b></b>');
+  private readonly meter = el('button', 'meter', gauge(PERFECT, piece('c_lamb', 264).toDataURL()) + sheepButton() + '<b></b>');
   private force = 0.5; private cut: (() => void) | null = null;
   onHook: (kind: SnackId) => void = () => {};
 
