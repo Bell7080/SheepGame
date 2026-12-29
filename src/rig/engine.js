@@ -81,6 +81,8 @@ export class Rig {
     const cur = this.sample(this.d.acts[this.act], this.act === 'idle' ? 0 : A.loop ? t : this.at); this.fade = Math.min(1, this.fade + dt / .14); const f = smooth(this.fade), P = {};
     for (const q of new Set([...Object.keys(cur), ...(f < 1 ? Object.keys(this.from) : [])])) { const d = /\.s[xy]$/.test(q) ? 1 : 0; P[q] = lerp(this.from[q] ?? d, cur[q] ?? d, f); }
     this.pose = P; const Q = { ...P }, add = (k, v) => Q[k] = (Q[k] ?? (/\.s[xy]$/.test(k) ? 1 : 0)) + v; this.d.live?.(this.t, add, this.act, this.at); this.Q = Q;
+    // 상반신 그림은 아래가 잘려 있다. 뿌리와 허리는 뜨거나 기울지 않게 붙들고, 기울기는 가슴에 넘긴다
+    if (this.planted) { for (const n of ['root', 'hip']) { add('chest.r', Q[n + '.r'] ?? 0); Q[n + '.r'] = 0; Q[n + '.y'] = Math.max(0, Q[n + '.y'] ?? 0) * .4; } }
     for (let i = 0; i < 2; i++) this.look[i] += (this.lookT[i] - this.look[i]) * (1 - Math.exp(-dt * 7));
     this.ax = clamp((Q.ax || 0) + this.look[0] * (A.look ?? 1), -1.4, 1.4); this.ay = clamp((Q.ay || 0) + this.look[1] * (A.look ?? 1), -1.4, 1.4);
     this.pop = Math.min(1, this.pop + dt / .22); this.explode += (this.explodeT - this.explode) * (1 - Math.exp(-dt * 6));

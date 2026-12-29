@@ -74,11 +74,11 @@
 /* 큰 대사 상자. 한 글자씩 찍히고 눌러서 넘긴다 */
 .leader .face,.bust{transform-origin:50% 100%}
 .talk{position:absolute;inset:0;z-index:40;cursor:pointer;background:linear-gradient(#160b1f00 40%,#160b1fb0);animation:letter .2s}
-.bust{position:absolute;left:55px;bottom:46px;width:412px;height:330px;filter:drop-shadow(3px 0 0 #fff6e6) drop-shadow(-3px 0 0 #fff6e6) drop-shadow(0 -3px 0 #fff6e6)}
-.talk-box{position:absolute;left:70px;right:70px;bottom:34px;height:164px;padding:44px 70px 20px 412px;color:#1c1418;background:#fff6e6;border:7px solid #1c1418;border-radius:34px 26px 38px 24px/28px 36px 24px 34px;box-shadow:0 8px 0 #1f102a99;z-index:-1}
+.bust{position:absolute;left:80px;bottom:41px;width:412px;height:330px;filter:drop-shadow(3px 0 0 #fff6e6) drop-shadow(-3px 0 0 #fff6e6) drop-shadow(0 -3px 0 #fff6e6)}
+.talk-box{position:absolute;left:70px;right:70px;bottom:34px;height:164px;padding:44px 60px 20px 424px;color:#1c1418;background:#fff6e6;border:7px solid #1c1418;border-radius:34px 26px 38px 24px/28px 36px 24px 34px;box-shadow:0 8px 0 #1f102a99;z-index:-1}
 .talk-box p{margin:0;font-size:33px;line-height:1.35;word-break:keep-all}
 .talk-box em{display:inline-block;font-size:1.12em;animation:quake .12s infinite alternate linear}@keyframes quake{from{transform:translate(-.6px,.6px) rotate(-.6deg)}to{transform:translate(.6px,-.6px) rotate(.6deg)}}
-.talk-name{position:absolute;left:396px;top:-26px;padding:4px 22px;font-weight:400;font-size:25px;color:#fff6e6;background:#1c1418;border-radius:16px 13px 18px 12px;rotate:-1.5deg}
+.talk-name{position:absolute;left:408px;top:-26px;padding:4px 22px;font-weight:400;font-size:25px;color:#fff6e6;background:#1c1418;border-radius:16px 13px 18px 12px;rotate:-1.5deg}
 .talk-next{position:absolute;right:30px;bottom:20px;border:solid #0000;border-width:16px 13px 0;border-top-color:#d8432f;opacity:0}.wait .talk-next{opacity:1;animation:hop .4s infinite alternate}
 @media (prefers-reduced-motion:reduce){.talk-box em,.wait .talk-next{animation:none}}
 /* 적 리더의 패와 앞발 */

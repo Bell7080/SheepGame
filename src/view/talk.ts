@@ -28,11 +28,11 @@ export function typeOut(box: HTMLElement, text: string, ms: number, say: Say): T
   return { done, skip: finish, stop: () => { clearTimeout(timer); end(); } };
 }
 
-/** 말하는 박자에 맞춰 그림이 아래를 붙인 채 통통 튄다. big은 말을 꺼낼 때 한 번 */
+/** 말하는 박자에 맞춰 그림이 아래를 붙인 채 통통 늘었다 줄어든다(위로 띄우면 잘린 밑동이 보인다). big은 말을 꺼낼 때 한 번 */
 export function hop(e: Element | null, big = false): void {
   if (!e || calm()) return;
-  if (big) tween(e, [{ transform: 'none' }, { transform: 'scale(1.09,.88)' }, { transform: 'translateY(-7%) scale(.94,1.1)' }, { transform: 'scale(1.04,.95)' }, { transform: 'none' }], 420);
-  else tween(e, [{ transform: 'none' }, { transform: 'translateY(-2.5%) scale(.975,1.045)' }, { transform: 'none' }], 120);
+  if (big) tween(e, [{ transform: 'none' }, { transform: 'scale(1.09,.88)' }, { transform: 'scale(.94,1.13)' }, { transform: 'scale(1.04,.95)' }, { transform: 'none' }], 420);
+  else tween(e, [{ transform: 'none' }, { transform: 'scale(.975,1.055)' }, { transform: 'none' }], 120);
 }
 
 export interface Speaker { id: string; name: string; pace: number; voice: Say }
