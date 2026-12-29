@@ -10,6 +10,8 @@ export async function loadAtlas(): Promise<void> { const i = new Image(); i.src 
 /** 물건 그림(o_)을 icon()이 쓸 정사각 그림으로 오려 둔다 */
 function paintIcons(): void {
   for (const n in RECTS) if (n.startsWith('o_')) { const c = document.createElement('canvas'); c.width = c.height = OBJ; const [, , w, h] = RECTS[n]; stamp(c.getContext('2d')!, n, OBJ / 2, OBJ / 2, w * Math.min(OBJ / w, OBJ / h)); PAINTED.set(n.slice(2), c.toDataURL()); }
+  // 카드와 리더의 숫자 뒤에 깔리는 별과 심장
+  for (const id of ['power', 'hp']) document.documentElement.style.setProperty(`--i-${id}`, `url(${PAINTED.get(id)})`);
 }
 const OBJ = 200;
 
