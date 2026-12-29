@@ -104,3 +104,5 @@
 .procs{position:absolute;left:10px;top:166px;width:188px;display:grid;gap:9px;z-index:46;pointer-events:none}
 .proc{position:relative;padding:7px 11px 9px;background:#fff6e6;border:4px solid #1c1418;border-radius:18px 22px 16px 20px;box-shadow:0 5px 0 #1f102a88;color:#1c1418;word-break:keep-all;cursor:pointer;pointer-events:auto}.off .proc{pointer-events:none}.proc:hover{background:#ffe9a8}.proc.going{pointer-events:none}.proc{animation:drift 1.5s ease-in-out infinite alternate}.proc:nth-child(even){animation-delay:-.8s}@keyframes drift{from{translate:0 -3px}to{translate:0 4px}}.proc i.sticker{position:absolute;left:7px;top:5px;width:42px;height:40px;display:grid;place-items:center}.proc i.sticker .ic{width:40px;height:40px}
 .proc b{display:flex;align-items:center;min-height:38px;padding:0 0 3px 45px;font-weight:400;font-size:20px;line-height:1.05;border-bottom:3px solid #1c141833}.proc p{margin:5px 0 0;font-size:17px;line-height:1.26}
+/* 유물이 반응하는 짝이 나왔을 때 */
+.tray.big.match .tray-label{color:#ffd42e;font-size:56px;top:-52px}
