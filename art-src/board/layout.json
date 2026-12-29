@@ -27,6 +27,24 @@
   "x": 640,
   "y": 297
  },
+ "shop": {
+  "cloth": {"x": 20, "y": 9, "w": 1241, "h": 714},
+  "fold": [0.945, 0.92, 0.9],
+  "flutter": 2.6,
+  "frame": 3.2,
+  "sprites": [
+   {"art": "tuft-1", "x": 70, "y": 330, "scale": 1.1, "flip": false, "phase": 0.6},
+   {"art": "flower-0", "x": 74, "y": 408, "scale": 0.7, "flip": false, "phase": 2.2},
+   {"art": "tuft-0", "x": 1214, "y": 318, "scale": 1.1, "flip": true, "phase": 3.1},
+   {"art": "tuft-2", "x": 1222, "y": 470, "scale": 1.0, "flip": false, "phase": 4.4},
+   {"art": "tuft-2", "x": 392, "y": 712, "scale": 1.1, "flip": true, "phase": 1.4},
+   {"art": "flower-1", "x": 470, "y": 700, "scale": 0.75, "flip": false, "phase": 5.0},
+   {"art": "tuft-0", "x": 640, "y": 714, "scale": 1.0, "flip": false, "phase": 2.8},
+   {"art": "tuft-1", "x": 838, "y": 712, "scale": 1.05, "flip": true, "phase": 0.1},
+   {"art": "flower-0", "x": 912, "y": 702, "scale": 0.7, "flip": true, "phase": 3.7},
+   {"art": "tuft-2", "x": 1010, "y": 714, "scale": 1.05, "flip": false, "phase": 5.6}
+  ]
+ },
  "sprites": [
   {"art": "tuft-1", "x": 1122, "y": 77, "scale": 1.0, "flip": true, "phase": 0.89},
   {"art": "tuft-0", "x": 92, "y": 79, "scale": 1.15, "flip": true, "phase": 0.0},

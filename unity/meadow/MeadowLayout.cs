@@ -11,7 +11,10 @@ public class MeadowLayout
     [Serializable] public class Stitch { public float x, y; }
     [Serializable] public class Item { public string art; public float x, y, scale, phase; public bool flip; }
 
-    public Wind wind; public Ground ground; public Tone tone; public Stitch stitch; public Item[] sprites;
+    [Serializable] public class Rect4 { public float x, y, w, h; }
+    [Serializable] public class Shop { public Rect4 cloth; public float[] fold; public float flutter, frame; public Item[] sprites; }
+
+    public Shop shop; public Wind wind; public Ground ground; public Tone tone; public Stitch stitch; public Item[] sprites;
 
     public static MeadowLayout Read(TextAsset json) => JsonUtility.FromJson<MeadowLayout>(json.text);
     public static Vector4 V(float[] a) => new Vector4(a[0], a[1], a.Length > 2 ? a[2] : 0, 1);
