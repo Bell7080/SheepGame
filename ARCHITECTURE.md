@@ -43,7 +43,7 @@ node tools/autoplay.mjs 1 0.1  # 실제 화면을 눌러 보는 점검(puppeteer
 - **첫 리더**(응태, 임시): 첫 줄 전투는 늘 신입 늑대(`FIRST_FOE`). 뒤에서는 나오지 않는다.
 - **시작 순서**(응태): 시작 화면 → 튜토리얼 판(처음 한 번, `sheep-night.tutorial`에 저장) → 유물 고르기 → 지도 → 신입 늑대의 대사와 첫 전투. 튜토리얼에는 리더 대사가 없고, 1스테이지부터는 길잡이가 나오지 않는다. 다시 하려면 시작 화면의 튜토리얼 단추.
 - **살아 있는 적**(응태): `view/rival.ts`가 적의 패, 먹이, 앞발을 그린다. 정해진 행동(`plan`)도 패를 뽑아 두었다가 먹이를 내고 한 장씩 놓는 것처럼 보여 준다. 규칙은 그대로이고 보이는 수만 얹는다(`reserve`, `extra`). 때리기 전에는 들썩이고 화살표로 겨냥한다. 누르고 있으면 3배 빠르다.
-- **대사**(응태): 등장, 승패, 보스의 비장의 수는 큰 대사 상자(`view/talk.ts`의 `talkBox`)에서 한 글자씩 찍히고 눌러서 넘긴다. 싸우는 중의 한마디는 리더 왼쪽 작은 말풍선으로 뜨고 저절로 사라진다. 글은 `view/foes.ts`(`*별표*`는 힘준 말), 글자마다 나는 웅얼 소리는 `Sound.murmur`, 통통 튀기는 `hop`.
+- **대사**(응태): 등장, 승패, 보스의 비장의 수는 큰 대사 상자(`view/talk.ts`의 `talkBox`)에서 한 글자씩 찍히고 눌러서 넘긴다. 싸우는 중의 한마디는 리더 왼쪽 작은 말풍선으로 뜨고 저절로 사라진다. 글은 `view/foes.ts`(`*별표*`는 힘준 말), 말소리는 사람이 읽은 한글 음절을 잘라 빠르게 이어 붙인다(동숲 방식). 발음과 억양은 `audio/reading.ts`, 캐릭터별 목소리는 `audio/speech.ts`의 `VOICES`, 음절 샘플은 `tools/voice.py`가 `art-src/voice`로 만든다, 통통 튀기는 `hop`.
 - **한 판은 한 지역**: `PLAY_REGIONS = 1`. 첫 지역 보스를 이기면 엔딩이다. 둘째, 셋째 지역 데이터는 남겨 두었고 이 숫자만 올리면 이어진다.
 - 쓰러진 양은 양 떼가 비면 다시 섞여 돌아온다. 14번째 차례부터 양쪽 리더가 추위로 점점 큰 피해를 받는다.
 - 사나운 리더(elite)는 체력 +1, 강한 짐승 하나를 더 세우고 시작. 보스는 체력 절반에서 비장의 수(`TrickId`)를 한 번 쓴다.
@@ -65,7 +65,7 @@ node tools/autoplay.mjs 1 0.1  # 실제 화면을 눌러 보는 점검(puppeteer
 | `src/view/reward.ts` | 이긴 뒤 보상 창 |
 | `src/view/` 나머지 | `stage`(배차 담당 양, 표시줄), `map`, `events`, `scenes`, `title`, `guide`(튜토리얼의 아기 양. 지금 배우는 일만 할 수 있게 막는다. 전투 화면 클래스 이름에 기댄다), `lines`(대사) |
 | `src/art/` | `portrait(id)` 낙서, `artwork(id)` 원화, `face(id)` 리더, `piece(name, w)`, `icon(id)`, `board(region)` 전투판 배경 |
-| `src/audio/` | `Sound.play(ev)`, `Sound.ui(name)`, `scene(kind, region)`. 녹음 파일 없이 합성 |
+| `src/audio/` | `Sound.play(ev)`, `Sound.ui(name)`, `scene(kind, region)`. 말소리 음절(`syllables.ts`) 말고는 녹음 파일 없이 합성 |
 
 화면은 1280×720 고정 무대(`#stage`)를 창에 맞춰 줄이고 늘린다. CSS는 `src/styles/`에 번호 순으로 합쳐진다.
 
