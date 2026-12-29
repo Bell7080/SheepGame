@@ -107,3 +107,9 @@
 .proc b{display:flex;align-items:center;min-height:38px;padding:0 0 3px 45px;font-weight:400;font-size:20px;line-height:1.05;border-bottom:3px solid #1c141833}.proc p{margin:5px 0 0;font-size:17px;line-height:1.26}
 /* 유물이 반응하는 짝이 나왔을 때 */
 .tray.big.match .tray-label{color:#ffd42e;font-size:56px;top:-52px}
+/* 유물을 깨운 짝 */
+.die.ding .cube i{box-shadow:0 0 0 5px #ffd42e;border-radius:10px}.die.ding .shade{background:#ffd42e;box-shadow:0 0 14px 12px #ffd42ecc}
+/* 무언가 골라야 할 때는 고를 수 있는 것만 밝게 둔다 */
+.tray.choose.dusk::before{opacity:.62}#stage>.bar{transition:filter .2s}#stage:has(.tray.choose)>.bar{filter:brightness(.45)}
+.ground2::before{content:'';position:absolute;inset:0;background:#160b1f;opacity:0;transition:opacity .2s;pointer-events:none}.aiming .ground2::before{opacity:.5}
+.aiming :is(.leader,.purse,.more,.endturn,.gate,.hand,.tray),.aiming .unit:not(.target){filter:brightness(.5)}

@@ -180,7 +180,7 @@ export class BattleView {
     // 돌격할 차례를 미리 보여 준다
     if (mine) for (const u of this.b.p.board) if (u.acts > 0 && this.b.powerOf(u) > 0) this.els.get(u.uid)!.dataset.no = String(++no);
     this.bell.disabled = !mine || !this.may('end'); this.bell.classList.toggle('charge', mine && no > 0); this.bell.classList.toggle('idle', !this.bell.disabled && !any); this.bell.innerHTML = mine ? `<b>${no ? '돌격!' : '턴 종료'}</b>` : this.st.root.dataset.turn === 'e' ? '<b>적의 턴</b><small>누르고 있으면 빨리</small>' : '<b>…</b>';
-    this.st.root.classList.toggle('placing', h?.k === 'card'); if (h?.k !== 'card') this.gap.classList.remove('on');
+    this.st.root.classList.toggle('placing', h?.k === 'card'); this.st.root.classList.toggle('aiming', mine && h?.k === 'item'); if (h?.k !== 'card') this.gap.classList.remove('on');
     if (h?.k !== 'item') this.arrow.replaceChildren();
   }
 
