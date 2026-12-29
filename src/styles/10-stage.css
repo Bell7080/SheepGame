@@ -35,7 +35,7 @@ html,body{height:100%;background:#120a19;overflow:hidden;font-family:Jua,"Apple 
 .tip>b{font-weight:400;font-size:28px;line-height:1.15}.tip>.tier{margin-left:9px;vertical-align:4px;font-size:16px}.tip p{margin-top:5px}.tip p b{font-weight:400;color:#b3323c}.tip em{display:block;margin-top:5px;font-style:normal}
 /* 테두리 없는 아이콘. 그림 가장자리를 따라 두른 색이 등급이다: 일반 크림색, 고급 하늘색, 희귀 금색 */
 .sticker{--edge:#fff6e6}.sticker.t1{--edge:#7ccbff}.sticker.t2{--edge:#ffc93d}.sticker .ic{overflow:visible;stroke:#1c1418;filter:drop-shadow(1.6px 0 0 var(--edge)) drop-shadow(-1.6px 0 0 var(--edge)) drop-shadow(0 1.6px 0 var(--edge)) drop-shadow(0 -1.6px 0 var(--edge)) drop-shadow(0 3px 0 #1f102a77)}
-.ic{width:26px;height:26px;stroke:var(--ink);stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;flex:none}
+.ic{width:26px;height:26px;stroke:#141014;stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;flex:none}
 .ic .f{fill:var(--ink)}.ic .w{fill:#fff3e2}.ic .g{fill:var(--gold)}.ic .r{fill:var(--red)}.ic .n{stroke:var(--paper)}
 .bar .ic,.bells .ic{stroke:#2a1020;width:32px;height:32px}
 .tip .ic{width:28px;height:28px;margin-right:5px}

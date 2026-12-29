@@ -3,7 +3,6 @@ import type { Card, CardDef, ItemId, Price, RelicId, SigilId, Snacks, Tier } fro
 
 const LIST: CardDef[] = [
   { id: 'lamb', name: '아기 양', cost: 2, any: 2, power: 1, hp: 1, kind: 'sheep', quip: '저 아직 수습인데요…' },
-  { id: 'cloud', name: '양털', cost: 2, snacks: [0, 0, 2], power: 1, hp: 2, sigils: ['chime'], kind: 'sheep', quip: '둥둥. 친구도 데려왔어.' },
   { id: 'dazed', name: '양', cost: 2, snacks: [2, 0, 0], power: 3, hp: 3, kind: 'sheep', quip: '…양인데요. 그냥 양.' },
   { id: 'flipped', name: '네모모양', cost: 2, snacks: [0, 2, 0], power: 1, hp: 5, sigils: ['watch'], kind: 'sheep', quip: '각 잡고 서 있을게.' },
   { id: 'pot', name: '보양', cost: 3, snacks: [1, 3, 0], power: 3, hp: 4, sigils: ['watch', 'thick'], kind: 'sheep', tier: 1, quip: '몸보신은 내가 시켜 줄게. 뜨끈하게.' },
@@ -19,8 +18,8 @@ const LIST: CardDef[] = [
   { id: 'longleg', name: '모델양', cost: 5, snacks: [2, 0, 3], power: 5, hp: 6, sigils: ['fork'], kind: 'sheep', tier: 2, quip: '한 걸음이면 두 번 차지.' },
   { id: 'giant', name: '털찐양', cost: 7, snacks: [2, 3, 2], power: 8, hp: 10, sigils: ['watch', 'pierce'], kind: 'sheep', tier: 2, quip: '살 아니야. 털이야.' },
   { id: 'west', name: '서양', cost: 3, snacks: [1, 1, 1], power: 2, hp: 3, sigils: ['lead'], kind: 'sheep', tier: 1, quip: '춤은 제가 이끌게요.' },
-  { id: 'ocean', name: '해양', cost: 4, snacks: [1, 1, 2], power: 2, hp: 4, sigils: ['quake'], kind: 'sheep', tier: 2, quip: '파도 온다! 꽉 잡아!' },
-  { id: 'pacific', name: '태평양', cost: 4, snacks: [1, 3, 0], power: 2, hp: 7, sigils: ['watch', 'thorn'], kind: 'sheep', tier: 1, quip: '넓게 생각해. 바다처럼.' },
+  { id: 'ocean', name: '해양', cost: 4, snacks: [1, 1, 2], power: 2, hp: 4, sigils: ['quake'], kind: 'sheep', tier: 2, quip: '파도에 휩쓸려 볼래요?' },
+  { id: 'pacific', name: '태평양', cost: 4, snacks: [1, 3, 0], power: 2, hp: 7, sigils: ['watch', 'thorn'], kind: 'sheep', tier: 1, quip: '둥둥. 태평하다, 태평해.' },
 
   { id: 'scarecrow', name: '허수아비', cost: 1, power: 0, hp: 5, sigils: ['watch'], kind: 'thing' },
 

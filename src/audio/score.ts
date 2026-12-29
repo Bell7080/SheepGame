@@ -65,7 +65,7 @@ export const SONGS: Record<SongId, Song> = {
     b: ['G2 G3 Bb3 D4', 'D2 F3 A3 D4', 'A2 G3 C#4 E4', 'D2 F3 A3 D4', 'G2 G3 Bb3 D4', 'D2 F3 A3 D4', 'E2 G#3 B3 D4', 'A2 G3 C#4 E4'],
     tuneB: ['D5 . . Bb4 . . G4 .', '. A4 D5 . F5 - . .', 'E5 . . C#5 . . A4 .', '. A4 D5 . A5 - . .', 'Bb5 . A5 G5 F5 . D5 .', 'F5 . E5 D5 A4 - . .', 'G#4 . B4 D5 E5 . G#5 .', 'A5 - - . A4 - . .'],
   },
-  // 잠 못 드는 곰: 쿵쿵거리는 자장가
+  // 껴안는 곰: 쿵쿵거리는 자장가
   bear: {
     speed: 212, grid: 6, key: 48, minor: true, groove: 'stomp', air: 'none', lead: ['horn', 'reed'],
     a: ['C2 G3 C4 Eb4', 'C2 G3 C4 Eb4', 'Ab1 Ab3 C4 Eb4', 'G1 F3 B3 D4', 'F2 F3 Ab3 C4', 'C2 G3 C4 Eb4', 'Db2 F3 Ab3 Db4', 'G1 F3 B3 D4'],

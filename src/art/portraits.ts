@@ -38,7 +38,7 @@ function fit(g: CanvasRenderingContext2D, name: string, w: number, h: number, k:
 }
 /** 판 위의 낙서 하수인. 280×240, 발바닥이 아래 가장자리 근처에 온다. */
 export const portrait = (id: string): HTMLCanvasElement => draw('c_' + id, 'portrait', 280, 240, g => fit(g, 'c_' + (SMALL[id] ?? id), 280, 240, SIZE[id] ?? 0.92));
-/** 간식을 먹은 만큼 옆으로 늘어난 낙서. 먹은 간식의 색이 몸에 옅게 밴다 */
+/** 간식을 먹은 만큼 통째로 커진 낙서. 먹은 간식의 색이 몸에 옅게 밴다 */
 export function plump(id: string, fed: Snacks): HTMLCanvasElement {
   const c = portrait(id), n = total(fed); if (!n) return c;
   const g = c.getContext('2d')!, w = c.width, h = c.height; g.globalCompositeOperation = 'source-atop'; g.globalAlpha = Math.min(0.26, 0.1 + n * 0.035);
@@ -47,8 +47,8 @@ export function plump(id: string, fed: Snacks): HTMLCanvasElement {
 }
 /** 특식의 색: 매운맛(힘)은 별의 노랑, 든든한 맛(체력)은 심장의 빨강, 불맛은 주황 */
 export const MEAL_COLOR = ['#ffc23d', '#ff5a66', '#ff7a1c'] as const;
-/** 옆으로 늘어나는 배율. 한 번 먹을 때마다 늘고 1.6에서 멈춘다 */
-export const fatness = (fed: Snacks): number => Math.min(1.6, 1 + total(fed) * 0.13);
+/** 커지는 배율. 가로세로가 함께 는다(응태). 한 번 먹을 때마다 늘고 1.4에서 멈춘다 */
+export const fatness = (fed: Snacks): number => Math.min(1.4, 1 + total(fed) * 0.08);
 /** 원화. 456×380으로 모두 같은 칸. 원화가 없는 하수인(들짐승, 허수아비)은 낙서를 그대로 쓴다. */
 export const artwork = (id: string): HTMLCanvasElement => (SMALL[id] ? draw('a_' + id, 'artwork plain', 456, 380, g => fit(g, 'c_' + SMALL[id], 456, 348, 0.75)) : has('g_' + id) ? draw('g_' + id, 'artwork', 456, 380, g => fit(g, 'g_' + id, 456, 380, 1, 0)) : draw('a_' + id, 'artwork plain', 456, 380, g => fit(g, 'c_' + id, 456, 348, 1)));
 /** 대사 상자에 크게 서는 리더 */
