@@ -5,7 +5,7 @@ import type { NodeKind } from '../sim/types';
 import { LEADERS, REGIONS } from '../sim/leaders';
 import { piece, plump, shadow, fatness } from '../art/portraits';
 import { anim, button, clock, el, tip, wait } from './dom';
-import { LOST, WON, AGAIN, ENTER, mapLine, pick } from './lines';
+import { LOST, WON, AGAIN, ENTER, bossLine, mapLine, pick } from './lines';
 import type { Stage } from './stage';
 
 /** 칸 그림과 지도 위의 크기. 테두리 없이 그림만 놓는다. 도시락은 미지였던 칸이다 */
@@ -38,7 +38,7 @@ export async function showMap(st: Stage, run: Run): Promise<number> {
   st.say(''); // 앞 장면에서 하던 말이 장 제목과 겹치지 않게
   if (fresh) await st.chapter(run.trip > 1 ? `${run.trip}번째 배달` : '오늘의 배달', REGIONS[run.region].name);
   const boss = run.open.length === 1 && run.map[run.open[0]].kind === 'boss';
-  st.say(fresh ? run.trip > 1 ? pick(AGAIN) : ENTER : run.hp <= run.maxHp * 0.35 && !boss ? pick(LOST) : old && run.fights > old.fights ? pick(WON) : boss ? `이 앞은 ${LEADERS[REGIONS[run.region].boss].name}네 구역이에요. 거기만 넘으면 고객님 댁이요.` : mapLine());
+  st.say(fresh ? run.trip > 1 ? pick(AGAIN) : ENTER : run.hp <= run.maxHp * 0.35 && !boss ? pick(LOST) : old && run.fights > old.fights ? pick(WON) : boss ? bossLine(LEADERS[REGIONS[run.region].boss].name) : mapLine());
   for (const r of run.woke.splice(0)) st.proc(r); // 이긴 뒤에 힘을 낸 유물
 
   const pos = new Map<number, Pt>();

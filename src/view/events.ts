@@ -7,7 +7,7 @@ import { icon } from '../art/icons';
 import { air, piece, stand } from '../art/portraits';
 import { anim, button, clock, el, wait, tip, plain, rich } from './dom';
 import { cardEl, describe, itemTag, relicTag } from './card';
-import { LEAVE, eventLine, pick, SENDOFF } from './lines';
+import { FEEDING, FULL, LEAVE, RELIC, REST, SENDOFF, SHOP, eventLine, pick } from './lines';
 import { burst, diorama } from './scenes';
 import { herd, type Stage } from './stage';
 
@@ -32,6 +32,8 @@ const pickOne = (box: HTMLElement, list: Option[], cls = 'row deal'): Promise<nu
 const disc = (id: ItemId | RelicId, t: number): string => `<i class="disc sticker t${t}" style="--drop:${air(id)}">${icon(id)}</i>`;
 export const itemFace = (id: ItemId, extra = ''): Option => ({ html: `${disc(id, ITEMS[id].tier)}<span class="sign">${itemTag(ITEMS[id].tier)}<b>${ITEMS[id].name}</b><small>${rich(ITEMS[id].text)}</small></span>${extra}` });
 export const relicFace = (id: RelicId, extra = ''): Option => ({ html: `${disc(id, RELICS[id].tier)}<span class="sign">${relicTag(RELICS[id].tier)}<b>${RELICS[id].name}</b><small>${rich(RELICS[id].text)}</small></span>${extra}` });
+/** 떠나기 전의 한마디. 다 말하고 잠깐 읽을 틈을 준 뒤 넘어간다 */
+const farewell = async (st: Stage, text: string): Promise<void> => { await st.say(text); await wait(500); };
 async function showOff(st: Stage, box: HTMLElement, c: Card): Promise<void> { const r = el('div', 'row'), e = st.explain(cardEl(c), c); e.classList.add('glad'); r.append(e); box.replaceChildren(r); if (clock.speed) burst(r); await wait(1200); }
 
 /** 네모난 단추 대신 글자와 수치만으로 고르는 자리. 올리면 커지고 밑줄이 그어진다 */
@@ -44,6 +46,7 @@ const change = (cls: 'pow' | 'hp', now: number, d: number): string => (d ? `<i c
 export async function feed(st: Stage, run: Run, box: HTMLElement, snd: Sound, greedy = true, skip = '지나가기'): Promise<boolean> {
   const c = await pickCard(st, box, run.deck, skip); if (!c) return false;
   for (let n = 0; n < (greedy ? 2 : 1); n++) {
+    if (greedy && !n) st.say(FEEDING.what);
     const i = await new Promise<number>(done => {
       const big = st.explain(cardEl(c), c), menu = el('div', 'treats'); big.classList.add('star');
       MEALS.forEach((name, k) => menu.append(treat(name, change('pow', c.power, FEED[k].power) + change('hp', c.hp, FEED[k].hp), () => done(k), !run.canFeed(c, k as SnackId))));
@@ -52,12 +55,12 @@ export async function feed(st: Stage, run: Run, box: HTMLElement, snd: Sound, gr
     if (i === 3) return n > 0;
     snd.ui('munch');
     if (!run.feed(c, i as SnackId, n > 0)) {
-      st.mood('shock'); st.say('꾸르륵… 배탈이 났다!'); const e = box.querySelector<HTMLElement>('.card')!; box.querySelectorAll('.treats,.pass').forEach(x => x.remove());
+      st.mood('shock'); st.say(FEEDING.sick); const e = box.querySelector<HTMLElement>('.card')!; box.querySelectorAll('.treats,.pass').forEach(x => x.remove());
       await anim(e, [{ transform: 'none' }, { transform: 'translateY(-60px) rotate(-10deg)', offset: 0.25 }, { transform: 'translateX(-60px) rotate(8deg)', offset: 0.45 }, { transform: 'translateX(-760px) rotate(-14deg)' }], 900, { easing: 'ease-in', fill: 'forwards' });
-      box.replaceChildren(); st.hud(run); st.mood('grin'); st.say('양이 배를 움켜쥐고 달아났다. 분실 신고할게요.'); await wait(1700); return true;
+      box.replaceChildren(); st.hud(run); st.mood('grin'); await farewell(st, FEEDING.gone); return true;
     }
-    if (greedy) { st.mood('kind'); st.say(n ? '배짱이 두둑하네요. 배도 두둑하고.' : '냠냠. 옆으로 자랐네요.'); } await showOff(st, box, c);
-    if (greedy && !n) { st.mood('grin'); st.say('더 먹일래요? 이번엔 반반이에요. 배탈 나면 달아나요.'); }
+    if (greedy) { st.mood('kind'); st.say(n ? FEEDING.lucky : FEEDING.ate); } await showOff(st, box, c);
+    if (greedy && !n) { st.mood('grin'); st.say(FEEDING.more); }
   }
   return true;
 }
@@ -72,35 +75,35 @@ async function shop(st: Stage, run: Run, box: HTMLElement, snd: Sound, talk: () 
     const e = el('button', 'ware'); e.type = 'button'; e.append(...face.map(f => (typeof f === 'string' ? el('b', '', f) : f)), el('em', '', tag(cost))); const w: Ware = { e, cost, tip, block }; wares.push(w); row.append(e); e.style.setProperty('--i', String(wares.length));
     e.addEventListener('click', () => void (async () => {
       if (e.classList.contains('gone')) return; if (e.classList.contains('poor')) { void anim(e, [{ translate: '0' }, { translate: '-7px 0' }, { translate: '7px 0' }, { translate: '0' }], 220); return; }
-      const said = await buy(); if (said === undefined) return; run.spend(cost); snd.ui('coin'); e.classList.add('gone'); st.hud(run); st.say(said || '좋은 물건이에요. 환불은 안 돼요.'); st.hint(''); fresh();
+      const said = await buy(); if (said === undefined) return; run.spend(cost); snd.ui('coin'); e.classList.add('gone'); st.hud(run); st.say(said || SHOP.sold); st.hint(''); fresh();
     })());
   };
   const flock = el('div', 'wares sheep', '<span class="kind">양</span>'), relics = el('div', 'wares', '<span class="kind">유물</span>'), items = el('div', 'wares', '<span class="kind">소모 아이템</span>'), art = (cls: string, id: ItemId | RelicId) => el('i', `disc sticker ${cls}`, icon(id));
-  for (const c of stock.sheep) { const card = cardEl(c); put(flock, [card], PRICES.sheep[tierOf(c.id)], describe(c), () => { run.recruit(c); snd.ui('baa'); return tierOf(c.id) ? '귀한 양이에요. 흔들리지 않게 모셔 가요.' : '튼튼한 양이에요. 많이 먹어요.'; }); }
+  for (const c of stock.sheep) { const card = cardEl(c); put(flock, [card], PRICES.sheep[tierOf(c.id)], describe(c), () => { run.recruit(c); snd.ui('baa'); return tierOf(c.id) ? SHOP.rare : SHOP.sheep; }); }
   for (const id of stock.relics) put(relics, [art(`t${RELICS[id].tier}`, id), RELICS[id].name], PRICES.relic[RELICS[id].tier], tip(RELICS[id].name, RELICS[id].text, relicTag(RELICS[id].tier)), () => run.addRelic(id));
   for (const id of stock.items) put(items, [art(`t${ITEMS[id].tier}`, id), ITEMS[id].name], PRICES.item[ITEMS[id].tier], tip(ITEMS[id].name, ITEMS[id].text, itemTag(ITEMS[id].tier)), () => { run.addItem(id); return ''; }, () => (run.items.length >= MAX_ITEMS ? '소모 아이템 칸이 가득 찼다.' : ''));
   const send = el('div', 'wares send'); put(send, [stand('dazed', piece('n_send', 150), 0.85), '양 보내기'], LEAVE_COST, tip('양 보내기', '내 양 1마리를 떠나보낸다.'), async () => {
-    const rug = [...box.children]; st.say('누구를 먼저 보낼까요?'); box.classList.add('sending'); const c = await pickCard(st, box, run.deck, '취소'); box.classList.remove('sending'); box.replaceChildren(...rug); if (!c) { talk(); return undefined; }
-    sent = true; run.drop(c); return `${CARDS[c.id].name}, 퀵으로 먼저 보냈어요. 도착하면 문자 갈 거예요.`;
+    const rug = [...box.children]; st.say(SHOP.who); box.classList.add('sending'); const c = await pickCard(st, box, run.deck, '취소'); box.classList.remove('sending'); box.replaceChildren(...rug); if (!c) { talk(); return undefined; }
+    sent = true; run.drop(c); return SHOP.sent(CARDS[c.id].name);
   }, () => (sent || run.canLeave ? '' : `양이 ${MIN_DECK}마리뿐이라 보낼 수 없다.`));
   box.replaceChildren(flock, relics, items, send, button('나가기', 'shut go', () => out())); fresh(); talk(); await left;
 }
 
 export async function playEvent(st: Stage, run: Run, kind: NodeKind, snd: Sound, start = false): Promise<void> {
   const s = await st.swap('event e-' + kind), box = el('div', 'box'); s.append(diorama(kind, run.region), box); st.hud(run); st.mood('calm');
-  const talk = () => st.say(start ? SENDOFF : eventLine(kind)), leave = async () => { box.replaceChildren(); st.mood('bored'); st.say(pick(LEAVE)); await wait(900); };
+  const talk = () => st.say(start ? SENDOFF : kind === 'fire' && run.hp >= run.maxHp ? FULL : eventLine(kind)), leave = async () => { box.replaceChildren(); st.mood('calm'); await farewell(st, pick(LEAVE)); };
   switch (kind) {
     case 'fire': {
       talk(); const way = await new Promise<number>(done => { const r = el('div', 'treats'), up = Math.min(FIRE_REST, run.maxHp - run.hp); r.append(treat('휴식', up ? change('hp', run.hp, up) : '<small>체력이 이미 최대다</small>', () => done(0)), treat('양 강화', '<small>공격력이나 체력을 올린다</small>', () => done(1))); box.replaceChildren(r); });
-      if (!way) { run.rest(); snd.ui('up'); st.hud(run); st.mood('kind'); st.say('눈 좀 붙여요. 고객님껜 비밀로 할게요.'); box.replaceChildren(); await wait(1700); break; }
-      if (!(await feed(st, run, box, snd))) await leave(); break;
+      if (!way) { run.rest(); snd.ui('up'); st.hud(run); st.mood('kind'); box.replaceChildren(); await farewell(st, REST); break; }
+      st.say(FEEDING.who); if (!(await feed(st, run, box, snd))) await leave(); break;
     }
     case 'feast': talk(); if (!(await feed(st, run, box, snd))) await leave(); break;
     case 'shop': await shop(st, run, box, snd, talk); break;
     case 'gift': {
-      const g = run.relicOffers(); if (!g.length) { st.say('유물은 다 모았네요. 근데 이 안에 양이 숨어 있었어요.'); const c = await pickCard(st, box, run.offers().slice(0, 1), '지나가기'); if (!c) { await leave(); break; } run.recruit(c); snd.ui('baa'); st.hud(run); await showOff(st, box, c); break; }
-      talk(); const i = await pickOne(box, g.map(id => relicFace(id))); const drew = run.addRelic(g[i]); snd.ui('coin'); st.hud(run); st.mood('kind'); st.say(`${RELICS[g[i]].name}. ${plain(drew) || '배달 끝날 때까지 갖고 다녀요.'}`);
-      box.querySelectorAll('.big').forEach((b, n) => b.classList.add(n === i ? 'glad' : 'fade')); await wait(1200); break;
+      const g = run.relicOffers(); if (!g.length) { st.say(RELIC.none); const c = await pickCard(st, box, run.offers().slice(0, 1), '지나가기'); if (!c) { await leave(); break; } run.recruit(c); snd.ui('baa'); st.hud(run); await showOff(st, box, c); break; }
+      talk(); const i = await pickOne(box, g.map(id => relicFace(id))); const drew = run.addRelic(g[i]); snd.ui('coin'); st.hud(run); st.mood('kind'); const bye = farewell(st, RELIC.got(RELICS[g[i]].name, plain(drew)));
+      box.querySelectorAll('.big').forEach((b, n) => b.classList.add(n === i ? 'glad' : 'fade')); await Promise.all([bye, wait(1200)]); break;
     }
   }
 }

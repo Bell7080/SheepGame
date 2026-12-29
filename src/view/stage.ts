@@ -66,11 +66,12 @@ export class Stage {
   ready(): void { this.region(0); this.mood('calm'); }
   /** 배차 담당 양의 자세. 다음에 바꿀 때까지 이어진다. */
   mood(m: Mood): void { this.teller.mood(m); }
-  /** 배차 담당 양이 말한다. 글자가 차례로 나타나고 몸이 들썩인다. 빈 글이면 말풍선을 치운다. */
-  say(text: string): void {
+  /** 배차 담당 양이 말한다. 글자가 차례로 나타나고 몸이 들썩인다. 빈 글이면 말풍선을 치운다. 다 말하면 끝난다 */
+  async say(text: string): Promise<void> {
     this.typing?.stop(); this.line.replaceChildren(); this.teller.talk(0); if (!text) return;
     this.typing = typeOut(this.line, text, CHAR, beat => { this.teller.talk(160); this.onSay(beat); });
     void anim(this.line, [{ opacity: 0, transform: 'translateX(-14px) scale(.94)' }, { opacity: 1, transform: 'none' }], 220);
+    await this.typing.done;
   }
   /** 설명 상자를 가리킨 것 바로 아래에 띄운다. 아래가 좁으면 위에 */
   hint(html: string, by: HTMLElement | null = null): void {
