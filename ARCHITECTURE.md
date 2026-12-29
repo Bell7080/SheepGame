@@ -44,6 +44,7 @@ node tools/autoplay.mjs 1 0.1  # 실제 화면을 눌러 보는 점검(puppeteer
 - **리더 차이**: 몸집(`bulk`, 층의 바탕 체력에 더함), 데려오는 짐승(`deck`, 대표는 `gang`)이 모두 다르다. 보스만 비장의 수(`trick`)를 체력 절반에서 한 번 쓴다.
 - **첫 리더**(응태, 임시): 첫 줄 전투는 늘 신입 늑대(`FIRST_FOE`). 뒤에서는 나오지 않는다.
 - **컷씬**(응태): 페이지를 열고 처음 `배달 나가기`를 누르면 시작 영상, 마지막 보스를 이기면 엔딩 영상이 나온다(`view/cutscene.ts`). 오른쪽 아래 `건너뛰기`나 Esc로 넘긴다. 영상은 `art-src/cut/`의 mp4이고 빌드할 때 `dist/cut/`으로 옮긴다. 영상을 못 받으면 그냥 넘어간다.
+- **막타 컷씬**(응태): 리더를 쓰러뜨리는 한 방에 2.8초짜리 만화 컷이 나온다(`view/finisher.ts`). 이기면 막타를 친 양의 원화가 적 리더를, 지면 적 리더가 양치기를 때린다. 막타가 하수인이 아니면(아이템, 추위) 양치기가 때린다. 누르면 넘어가고, 빠르기 0(점검)에서는 나오지 않는다.
 - **시작 순서**(응태): 시작 화면 → 시작 영상 → 튜토리얼 판(처음 한 번, `sheep-night.tutorial`에 저장) → 유물 고르기 → 지도 → 신입 늑대의 대사와 첫 전투. 튜토리얼에는 리더 대사가 없고, 1스테이지부터는 길잡이가 나오지 않는다. 다시 하려면 시작 화면의 튜토리얼 단추.
 - **살아 있는 적**(응태): `view/rival.ts`가 적의 패, 먹이, 앞발을 그린다. 정해진 행동(`plan`)도 패를 뽑아 두었다가 먹이를 내고 한 장씩 놓는 것처럼 보여 준다. 규칙은 그대로이고 보이는 수만 얹는다(`reserve`, `extra`). 때리기 전에는 들썩이고 화살표로 겨냥한다. 누르고 있으면 3배 빠르다.
 - **대사**(응태): 등장, 승패, 보스의 비장의 수는 큰 대사 상자(`view/talk.ts`의 `talkBox`)에서 한 글자씩 찍히고 눌러서 넘긴다. 싸우는 중의 한마디는 리더 왼쪽 작은 말풍선으로 뜨고 저절로 사라진다. 글은 `view/foes.ts`(`*별표*`는 힘준 말), 말소리는 사람이 읽은 한글 음절을 잘라 빠르게 이어 붙인다(동숲 방식). 발음과 억양은 `audio/reading.ts`, 캐릭터별 목소리는 `audio/speech.ts`의 `VOICES`, 음절 샘플은 `tools/voice.py`가 `art-src/voice`로 만든다, 통통 튀기는 `hop`.
@@ -68,6 +69,7 @@ node tools/autoplay.mjs 1 0.1  # 실제 화면을 눌러 보는 점검(puppeteer
 | `src/view/reward.ts` | 이긴 뒤 보상 창 |
 | `src/view/` 나머지 | `stage`(배차 담당 양, 표시줄), `map`, `events`, `scenes`, `title`, `guide`(튜토리얼의 아기 양. 지금 배우는 일만 할 수 있게 막는다. 전투 화면 클래스 이름에 기댄다), `lines`(대사) |
 | `src/art/` | `portrait(id)` 낙서, `artwork(id)` 원화, `face(id)` 리더, `piece(name, w)`, `icon(id)`, `board(region)` 전투판 배경 |
+| `src/rig/` | 관절 그림. `engine.js`(뼈대, 그물, 고개, 머리카락 계산), `defs.js`(캐릭터마다의 뼈와 동작), `live.ts`(화면의 그림을 살린다: `act(요소, 동작)`, `puppet(id)`) |
 | `src/audio/` | `Sound.play(ev)`, `Sound.ui(name)`, `scene(kind, region)`. 말소리 음절(`syllables.ts`)과 타격음(`hits.ts`) 말고는 녹음 파일 없이 합성. 타격음은 `art-src/sfx/`의 mp3를 `python3 tools/hits.py`로 줄인 것(프롬프트는 `art-src/sfx/prompts.md`). 피해 2까지 콩, 5까지 퍽, 그 위는 쾅 |
 
 화면은 1280×720 고정 무대(`#stage`)를 창에 맞춰 줄이고 늘린다. CSS는 `src/styles/`에 번호 순으로 합쳐진다.
@@ -79,6 +81,11 @@ node tools/autoplay.mjs 1 0.1  # 실제 화면을 눌러 보는 점검(puppeteer
 양의 id는 예전 이름 그대로다: dazed 양, lamb 아기 양(양 새끼), flipped 네모모양, pot 보양, sulky 앙?, longneck 공중부양, ram 뿔양, potato 토양, nanny 찬양, yam 돼지양, bomber 태양, corn 동양, black 문양, longleg 모델양, giant 털찐양, west 서양, ocean 해양, pacific 태평양. 양털은 뺐다(응태).
 앞글자는 낙서 `c_`, 원화 `g_`, 리더 `l_`. 배경이 투명한 한 장짜리 그림은 `SOLO`에 적는다.
 새 하수인은 `cards.ts`에 id를 더하고 낙서와 원화를 한 칸씩 넣는다. 원화가 없으면 낙서를 크게 보여 준다.
+
+### 관절 그림
+`portrait`, `artwork`, `face`, `bust`가 돌려주는 상자에는 먼저 아틀라스의 정지 그림이 그려지고, `rig/`의 관절 그림을 받으면 같은 자리에서 움직이기 시작한다. WebGL2가 없거나 못 받거나 '움직임 줄이기'를 켰으면 정지 그림 그대로다.
+파츠 그림은 `art-src/rig/<이름>.webp`, 파츠 자리와 뼈는 `art-src/rig/meta.json`의 `meta`, 아틀라스 조각과 겹치는 자리는 같은 파일의 `fit`이다. 아틀라스에서 캐릭터 조각의 크기나 자른 자리가 바뀌면 `python3 tools/rigfit.py`로 어긋남을 보고 `--write`로 고친다. **팀 그림 자체가 바뀌면 관절 그림도 다시 잘라야 한다.** 관절 그림이 없는 캐릭터(허수아비, 마담 메리, 문지기 늑대)는 `fit`에 적지 않으면 정지 그림으로 나온다.
+동작은 원화 `idle hit fear joy rage attack`, 낙서 `idle attack hit ko`. 소환물의 멍한 눈은 공격할 때도 그대로 둔다(응태).
 
 ## 함께 작업하는 규칙
 원본은 이 저장소의 `main`이다. 브랜치에서 고치고 PR로 합친다(`README.md`). `src/art/atlas.ts`와 `backdrops.ts`는 `tools/atlas.py`가 만드는 파일이라 충돌하면 손으로 합치지 않고 다시 만든다.

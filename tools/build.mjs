@@ -1,4 +1,4 @@
-// TypeScript를 번들해 index.html 한 파일에 넣는다. 컷씬 영상만 따로 둔다. 결과: dist/index.html, dist/cut/*.mp4
+// TypeScript를 번들해 index.html 한 파일에 넣는다. 컷씬 영상과 관절 그림만 따로 둔다. 결과: dist/index.html, dist/cut/*.mp4, dist/rig/*
 import { build } from 'esbuild';
 import { cpSync, createReadStream, existsSync, readFileSync, readdirSync, statSync, writeFileSync, mkdirSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -12,6 +12,7 @@ async function make() {
   mkdirSync('dist', { recursive: true });
   writeFileSync('dist/index.html', html);
   cpSync('art-src/cut', 'dist/cut', { recursive: true });
+  cpSync('art-src/rig', 'dist/rig', { recursive: true });
   return html;
 }
 const html = await make();
@@ -25,6 +26,7 @@ if (process.argv.includes('--serve')) {
       s.writeHead(m ? 206 : 200, { 'content-type': 'video/mp4', 'accept-ranges': 'bytes', 'content-length': b - a + 1, ...(m && { 'content-range': `bytes ${a}-${b}/${size}` }) });
       return createReadStream(f, { start: a, end: b }).pipe(s);
     }
+    const rig = /^\/rig\/([\w.]+)$/.exec(q.url ?? ''); if (rig) { const f = 'art-src/rig/' + rig[1]; if (!existsSync(f)) { s.statusCode = 404; return s.end(); } s.setHeader('content-type', f.endsWith('json') ? 'application/json' : 'image/webp'); return createReadStream(f).pipe(s); }
     s.setHeader('content-type', 'text/html; charset=utf-8');
     try { s.end(await make()); } catch (e) { s.end('<pre>' + String(e) + '</pre>'); }
   }).listen(5173, () => console.log('http://localhost:5173  (새로고침하면 다시 빌드)'));

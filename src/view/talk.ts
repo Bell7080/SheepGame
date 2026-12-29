@@ -1,5 +1,6 @@
 // 대사. 글자가 하나씩 찍히고(typeOut), 큰 대사 상자(TalkBox)는 눌러서 넘긴다.
 import { bust } from '../art/portraits';
+import { act } from '../rig/live';
 import { read, type Beat } from '../audio/reading';
 import { calm, clock, el, tween } from './dom';
 
@@ -35,8 +36,8 @@ export function hop(e: Element | null, big = false): void {
 }
 
 export interface Speaker { id: string; name: string; pace: number; voice: Say }
-/** 화면 아래의 큰 대사 상자. 한 번 누르면 문장이 다 나오고, 또 누르면 다음으로 넘어간다 */
-export async function talkBox(scene: HTMLElement, who: Speaker, lines: readonly string[]): Promise<void> {
+/** 화면 아래의 큰 대사 상자. 한 번 누르면 문장이 다 나오고, 또 누르면 다음으로 넘어간다. mood는 말하는 동안의 표정 */
+export async function talkBox(scene: HTMLElement, who: Speaker, lines: readonly string[], mood = 'joy'): Promise<void> {
   if (!clock.speed || !lines.length) return;
   const veil = el('div', 'talk'), box = el('div', 'talk-box'), text = el('p'), face = bust(who.id), next = el('span', 'talk-next');
   box.append(el('b', 'talk-name', who.name), text, next); veil.append(face, box); veil.setAttribute('role', 'dialog'); scene.append(veil);
@@ -44,7 +45,7 @@ export async function talkBox(scene: HTMLElement, who: Speaker, lines: readonly 
   veil.addEventListener('pointerdown', e => { e.stopPropagation(); press(); }); addEventListener('keydown', key);
   tween(box, [{ transform: 'translateY(60px)', opacity: 0 }, { transform: 'none', opacity: 1 }], 200);
   for (const line of lines) {
-    veil.classList.remove('wait'); hop(face, true); let n = 0;
+    veil.classList.remove('wait'); hop(face, true); act(face, mood, 9e6); let n = 0;
     const t = typeOut(text, line, who.pace, beat => { who.voice(beat); if (n++ % 2 === 0) hop(face); });
     press = t.skip; await t.done; veil.classList.add('wait'); await new Promise<void>(r => (press = r));
   }
