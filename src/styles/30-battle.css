@@ -65,7 +65,7 @@
 /* 같은 양 합치기. 들고 있는 양의 짝은 흔들리고, 놓으면 합쳐질 양은 커진다 */
 .unit.twin .portrait{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 12px #ffe27a)}.unit.twin{animation:twin .34s infinite alternate}@keyframes twin{to{translate:0 -7px}}
 .unit.join{scale:1.18;z-index:8}.unit.join::after{content:"합치기";position:absolute;left:50%;top:-26px;translate:-50% 0;z-index:12;padding:0 12px;border:4px solid #1c1418;border-radius:14px;background:#ffe27a;color:#1c1418;font-size:20px;line-height:27px;white-space:nowrap;right:auto;rotate:none}.unit.join::before{content:none}
-.unit.pack>.portrait{--k:min(1.55,var(--fat,1)*var(--big,1));scale:var(--k)}.s-e.unit.pack>.portrait{scale:calc(var(--k)*-1) var(--k)}
+.unit.pack>.portrait{--k:min(1.55,var(--fat,1)*var(--big,1));scale:var(--k)}
 .unit .mate.m1{translate:24px -22px;filter:brightness(.86)}.unit .mate.m2{translate:-24px -24px;filter:brightness(.78)}
 .u-n{position:absolute;left:10px;top:56px;z-index:5;color:#fff;font-size:27px;line-height:28px;-webkit-text-stroke:7px #1c1418;paint-order:stroke fill;pointer-events:none}
 
@@ -83,7 +83,7 @@
 .foe-fan{position:absolute;left:930px;top:14px;width:0;height:0;z-index:4}.foe-fan::before{content:"";position:absolute;left:-100px;top:-6px;width:200px;height:60px}
 .foe-card{position:absolute;left:-29px;top:-38px;width:58px;height:78px;display:grid;place-items:center;overflow:hidden;background:#c2574a;border:5px solid #1c1418;border-radius:12px 9px 13px 8px;box-shadow:0 0 0 2px #fff6e6 inset}
 .foe-card>i{width:26px;height:22px;border-radius:50% 50% 46% 46%;background:radial-gradient(circle at 50% 74%,#fff6e6 8px,#0000 8.5px),radial-gradient(circle at 14% 36%,#fff6e6 4px,#0000 4.5px),radial-gradient(circle at 50% 16%,#fff6e6 4px,#0000 4.5px),radial-gradient(circle at 86% 36%,#fff6e6 4px,#0000 4.5px)}
-.foe-card.up{width:76px;left:-38px;background:#fff6e6}.foe-card.up .portrait{width:74px;height:63px;scale:-1 1}.foe-card.up b{font-weight:400;font-size:17px;line-height:1.1;text-align:center;word-break:keep-all;color:#1c1418}
+.foe-card.up{width:76px;left:-38px;background:#fff6e6}.foe-card.up .portrait{width:74px;height:63px}.foe-card.up b{font-weight:400;font-size:17px;line-height:1.1;text-align:center;word-break:keep-all;color:#1c1418}
 .foe-hold{position:absolute;left:0;top:0;width:0;height:0;z-index:24;pointer-events:none}.foe-hold svg{position:absolute;left:-30px;bottom:-4px;width:78px;height:260px;overflow:visible;z-index:2}
 .aimed :is(.portrait,.face){filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 12px #ff5a50)!important}
 .endturn:disabled{pointer-events:none}

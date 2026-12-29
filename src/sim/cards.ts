@@ -23,7 +23,7 @@ const LIST: CardDef[] = [
 
   { id: 'scarecrow', name: '허수아비', cost: 1, power: 0, hp: 5, sigils: ['watch'], kind: 'thing' },
 
-  // 떼로 몰려나오는 꼬마들. 그림은 어른 것을 작게 줄여 쓴다(portraits.ts의 SMALL)
+  // 떼로 몰려나오는 꼬마들. 그림도 따로 있다
   { id: 'chick', name: '꼬마 까마귀', cost: 1, power: 1, hp: 1, kind: 'beast' },
   { id: 'ferret', name: '꼬마 족제비', cost: 1, power: 1, hp: 1, sigils: ['charge'], kind: 'beast' },
   { id: 'kitten', name: '꼬마 고양이', cost: 1, power: 1, hp: 1, kind: 'beast' },
@@ -41,7 +41,7 @@ const LIST: CardDef[] = [
   { id: 'boar', name: '멧돼지', cost: 4, power: 3, hp: 5, sigils: ['quake'], kind: 'beast' },
   { id: 'owl', name: '올빼미', cost: 4, power: 3, hp: 3, sigils: ['fly', 'chime'], kind: 'beast' },
   { id: 'wolf', name: '늑대', cost: 4, power: 3, hp: 4, sigils: ['lead'], kind: 'beast' },
-  { id: 'cat', name: '다리 긴 고양이', cost: 5, power: 3, hp: 5, sigils: ['fork'], kind: 'beast' },
+  { id: 'cat', name: '고양이', cost: 5, power: 3, hp: 5, sigils: ['fork'], kind: 'beast' },
   { id: 'bear', name: '곰', cost: 6, power: 5, hp: 7, sigils: ['watch', 'pierce'], kind: 'beast' },
 ];
 export const CARDS: Record<string, CardDef> = Object.fromEntries(LIST.map(c => [c.id, c]));

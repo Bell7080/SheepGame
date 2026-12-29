@@ -33,7 +33,6 @@
 .unit{position:absolute;width:126px;height:132px;transform:translate(-50%,-50%);transition:left .22s cubic-bezier(.3,1.3,.5,1),top .4s;touch-action:none}
 .unit .portrait{position:absolute;left:2px;top:2px;width:122px;height:105px;transform-origin:50% 100%;animation:wob 1.7s steps(2) infinite}.unit:nth-child(even) .portrait{animation-delay:-.8s}@keyframes wob{50%{transform:rotate(1.6deg) scale(1.02,.98)}}
 .unit .portrait,.card .mini,.ghost .portrait{scale:var(--fat,1);transform-origin:50% 100%}
-.s-e.unit .portrait{scale:calc(var(--fat,1)*-1) var(--fat,1)}
 /* 먹인 특식 색의 오라 */
 .aura{position:absolute;left:50%;top:44%;width:calc(150px + var(--n)*16px);height:calc(140px + var(--n)*14px);translate:-50% -50%;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,var(--a) 45%,color-mix(in srgb,var(--b) 80%,#0000) 72%,#0000);opacity:calc(.3 + var(--n)*.06);animation:aura 1.5s ease-in-out infinite alternate}@keyframes aura{to{scale:1.12 1.06;filter:brightness(1.15)}}
 .aura i{position:absolute;left:calc(12% + var(--i)*15%);bottom:16%;width:9px;height:9px;border-radius:50%;border:2.500px solid #1c1418;opacity:0;animation:rise 1.9s calc(var(--i)*-.43s) infinite linear}@keyframes rise{15%{opacity:1}to{translate:0 -96px;scale:.4;opacity:0}}

@@ -22,9 +22,7 @@ export function piece(name: string, w: number, flip = false): HTMLCanvasElement 
   return c;
 }
 /** 몸집 차이. 적지 않으면 0.92 */
-const SIZE: Record<string, number> = { lamb: 0.7, kit: 0.72, giant: 1, bear: 1, cat: 1, weasel: 0.84, hedgehog: 0.8, chick: 0.74, ferret: 0.7, kitten: 0.86, hoglet: 0.68, pup: 0.76, piglet: 0.72 };
-/** 꼬마들은 어른 그림을 줄여 쓴다 */
-const SMALL: Record<string, string> = { chick: 'crow', ferret: 'weasel', kitten: 'cat', hoglet: 'hedgehog', pup: 'wolf', piglet: 'boar' };
+const SIZE: Record<string, number> = { lamb: 0.7, giant: 1, bear: 1, wolf: 1, kit: 0.8, chick: 0.7, ferret: 0.7, kitten: 0.7, hoglet: 0.7, pup: 0.7, piglet: 0.7 };
 const cache = new Map<string, HTMLCanvasElement>();
 function draw(key: string, cls: string, w: number, h: number, paint: (g: CanvasRenderingContext2D) => void): HTMLCanvasElement {
   let src = cache.get(key);
@@ -37,7 +35,7 @@ function fit(g: CanvasRenderingContext2D, name: string, w: number, h: number, k:
   const [, , pw, ph] = RECTS[name], s = Math.min((w - pad) / pw, (h - pad) / ph) * k; stamp(g, name, w / 2, h - pad / 2 - (ph * s) / 2, pw * s);
 }
 /** 판 위의 낙서 하수인. 280×240, 발바닥이 아래 가장자리 근처에 온다. */
-export const portrait = (id: string): HTMLCanvasElement => draw('c_' + id, 'portrait', 280, 240, g => fit(g, 'c_' + (SMALL[id] ?? id), 280, 240, SIZE[id] ?? 0.92));
+export const portrait = (id: string): HTMLCanvasElement => draw('c_' + id, 'portrait', 280, 240, g => fit(g, 'c_' + id, 280, 240, SIZE[id] ?? 0.92));
 /** 간식을 먹은 만큼 통째로 커진 낙서. 먹은 간식의 색이 몸에 옅게 밴다 */
 export function plump(id: string, fed: Snacks): HTMLCanvasElement {
   const c = portrait(id), n = total(fed); if (!n) return c;
@@ -50,7 +48,7 @@ export const MEAL_COLOR = ['#ffc23d', '#ff5a66', '#ff7a1c'] as const;
 /** 커지는 배율. 가로세로가 함께 는다(응태). 한 번 먹을 때마다 늘고 1.4에서 멈춘다 */
 export const fatness = (fed: Snacks): number => Math.min(1.4, 1 + total(fed) * 0.08);
 /** 원화. 456×380으로 모두 같은 칸. 원화가 없는 하수인(들짐승, 허수아비)은 낙서를 그대로 쓴다. */
-export const artwork = (id: string): HTMLCanvasElement => (SMALL[id] ? draw('a_' + id, 'artwork plain', 456, 380, g => fit(g, 'c_' + SMALL[id], 456, 348, 0.75)) : has('g_' + id) ? draw('g_' + id, 'artwork', 456, 380, g => fit(g, 'g_' + id, 456, 380, 1, 0)) : draw('a_' + id, 'artwork plain', 456, 380, g => fit(g, 'c_' + id, 456, 348, 1)));
+export const artwork = (id: string): HTMLCanvasElement => has('g_' + id) ? draw('g_' + id, 'artwork', 456, 380, g => fit(g, 'g_' + id, 456, 380, 1, 0)) : draw('a_' + id, 'artwork plain', 456, 380, g => fit(g, 'c_' + id, 456, 348, 1));
 /** 대사 상자에 크게 서는 리더 */
 export const bust = (id: string): HTMLCanvasElement => draw('t_' + id, 'bust', 800, 640, g => fit(g, 'l_' + id, 800, 640, 1, 0));
 /** 리더 얼굴. 450×360, 허리 위. 원화가 없으면(튜토리얼의 허수아비) 낙서를 쓴다 */
