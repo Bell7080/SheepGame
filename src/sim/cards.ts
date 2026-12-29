@@ -82,7 +82,7 @@ export const ITEMS: Record<ItemId, { name: string; tier: Tier; text: string }> =
   whistle: { name: '호루라기', tier: 1, text: '필드에 {아기 양} 2마리를 소환한다.' },
   pouch: { name: '간식 봉지', tier: 0, text: '{고구마} {감자} {옥수수}를 1개씩 받는다.' },
   hourglass: { name: '모래시계', tier: 2, text: '적이 다음 턴에 공격하지 못한다.' },
-  scarecrow: { name: '허수아비', tier: 1, text: '필드에 {허수아비}를 소환한다.<br>{공격력}0 / {체력}5' },
+  scarecrow: { name: '허수아비', tier: 1, text: '필드에 {허수아비}를 소환한다.' },
   salt: { name: '소금 덩이', tier: 1, text: '필드의 모든 아군에게 {공격력}+1을 준다.' },
   yarn: { name: '털실 뭉치', tier: 1, text: '{양} 2마리를 뽑는다.' },
   yams: { name: '고구마 2개', tier: 0, text: '{고구마} 2개를 받는다.' },
