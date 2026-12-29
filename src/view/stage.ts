@@ -49,6 +49,9 @@ export class Stage {
     this.root.append(this.field, this.teller.canvas, hedge, el('div', 'air'), this.scene, this.line, this.bar, this.procs, this.tipBox, ...toneLayers(), this.veil);
     const fit = () => { const k = Math.min(innerWidth / 1280, innerHeight / 720); this.root.style.transform = `translate(-50%,-50%) scale(${k})`; };
     addEventListener('resize', fit); fit();
+    // 양을 끌다가 유물 알림 위에서 놓아도 판이 알아듣게 한다
+    this.root.addEventListener('pointerdown', e => { if (!this.procs.contains(e.target as Node)) this.procs.classList.add('off'); }, true);
+    for (const k of ['pointerup', 'pointercancel']) addEventListener(k, () => this.procs.classList.remove('off'));
     this.root.addEventListener('pointerover', e => {
       const t = e.target as HTMLElement, i = t.closest('[data-tip]') as HTMLElement | null; clearTimeout(this.lag); if (this.tipBox.contains(t)) return;
       // 누를 이름이 든 설명 상자는 손이 건너올 틈을 준다
@@ -76,12 +79,16 @@ export class Stage {
   /** 힘을 낸 유물이 튀어 오른다 */
   flash(r: RelicId): void { const e = this.bar.querySelector(`[data-relic=${r}]`); if (e) void anim(e, [{ transform: 'none' }, { transform: 'scale(1.7) rotate(-8deg)' }, { transform: 'none' }], 460); }
   private readonly procs = el('div', 'procs');
-  /** 유물이 힘을 냈다. 왼쪽에 유물과 설명을 띄웠다가 치운다 */
+  /** 유물이 힘을 냈다. 왼쪽에 유물과 설명을 띄우고 누를 때까지 둔다(응태). 셋까지 보이고 나머지는 앞엣것을 치우면 나온다. 이미 보이는 유물은 제자리에서 들썩인다 */
   proc(r: RelicId): void {
-    this.flash(r); if (!clock.speed) return; const d = RELICS[r]; this.procs.querySelector(`[data-proc=${r}]`)?.remove();
-    const e = el('div', 'proc', `<i class="sticker t${d.tier}">${icon(r)}</i><b>${d.name}</b><p>${rich(d.text)}</p>`); e.dataset.proc = r; this.procs.append(e); while (this.procs.children.length > 3) this.procs.firstElementChild!.remove();
-    void anim(e, [{ transform: 'translateX(-110%)' }, { transform: 'translateX(10px)', offset: 0.08 }, { transform: 'none', offset: 0.12 }, { transform: 'none', opacity: 1, offset: 0.92 }, { transform: 'translateX(-30px)', opacity: 0 }], 3000, { easing: 'linear' }).then(() => e.remove());
+    this.flash(r); if (!clock.speed) return; const d = RELICS[r], old = this.procs.querySelector<HTMLElement>(`[data-proc=${r}]`);
+    if (old?.offsetParent) return void anim(old, [{ transform: 'none' }, { transform: 'scale(1.07) rotate(-2deg)' }, { transform: 'none' }], 320);
+    old?.remove(); const e = el('div', 'proc', `<i class="sticker t${d.tier}">${icon(r)}</i><b>${d.name}</b><p>${rich(d.text)}</p>`); e.dataset.proc = r; e.setAttribute('role', 'button');
+    e.addEventListener('click', () => { e.style.pointerEvents = 'none'; void anim(e, [{ transform: 'none' }, { transform: 'translateX(-120%)' }], 160).then(() => { e.remove(); this.count(); }); });
+    this.procs.append(e); this.count(); void anim(e, [{ transform: 'translateX(-120%)' }, { transform: 'translateX(10px)' }, { transform: 'none' }], 300);
   }
+  /** 셋을 넘어 기다리는 알림의 수 */
+  private count(): void { const more = this.procs.children.length - 3; if (more > 0) this.procs.dataset.more = `+${more}`; else delete this.procs.dataset.more; }
   /** 카드에 올리면 설명이 뜨게 한다. */
   explain(e: HTMLElement, c: Card | Unit): HTMLElement { e.dataset.tip = describe(c); return e; }
 region(i: number): void { const t = REGIONS[i].tint; this.root.dataset.region = t; if (t === 'meadow') this.sky('night'); else { this.now = null; this.field.replaceChildren(); this.field.style.backgroundImage = `url(${BACKDROPS[t]})`; } }
@@ -143,6 +150,7 @@ region(i: number): void { const t = REGIONS[i].tint; this.root.dataset.region = 
   }
   /** 장면을 갈아 끼운다. */
   async swap(cls: string): Promise<HTMLElement> {
+    this.procs.replaceChildren(); this.count();
     this.hint(''); this.veil.classList.add('on'); await anim(this.veil, [{ opacity: 0 }, { opacity: 1 }], 200, { easing: 'linear' });
     this.scene.className = 'scene ' + cls; this.scene.replaceChildren(); this.root.dataset.scene = cls.split(' ')[0] === 'battle' ? 'battle' : cls; if (cls === 'battle') this.say('');
     void anim(this.veil, [{ opacity: 1 }, { opacity: 0 }], 260, { easing: 'linear' }); this.veil.classList.remove('on');
