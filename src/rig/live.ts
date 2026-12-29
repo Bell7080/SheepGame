@@ -13,7 +13,7 @@ interface Book { fit: Record<string, [key: string, s: number, x: number, y: numb
 export interface Spot { s: number; x: number; y: number }
 /** 몸에 밴 색과 진하기 */
 type Wash = [CanvasGradient, number];
-interface Live { cv: HTMLCanvasElement; g: CanvasRenderingContext2D; box: HTMLElement; id: string; spot: Spot; rig: Rig | null; img: ImageBitmap | null; owe: number; asked: boolean; wash: Wash | null; rate: number; seen: number; at: DOMRect | null; atT: number; todo: [act: string, ms: number] | null; /** 되풀이하는 동작을 그만둘 시각 */ until: number }
+interface Live { cv: HTMLCanvasElement; g: CanvasRenderingContext2D; box: HTMLElement; id: string; spot: Spot; rig: Rig | null; img: ImageBitmap | null; owe: number; asked: boolean; wash: Wash | null; rate: number; seen: number; at: DOMRect | null; atT: number; todo: [act: string, ms: number] | null; /** 되풀이하는 동작을 그만둘 시각 */ until: number; stop: number }
 
 let book: Promise<Book | null> | null = null;
 const open = (): Promise<Book | null> => (book ??= fetch('rig/meta.json').then(r => (r.ok ? (r.json() as Promise<Book>) : null)).catch(() => null));
@@ -93,14 +93,17 @@ export const holding = (): boolean => held;
 
 /** 정지 그림이 그려진 캔버스를 살린다. id는 아틀라스 이름, spot은 조각이 놓인 자리 */
 export function wake(box: HTMLElement, cv: HTMLCanvasElement, id: string, spot: Spot, wash: Wash | null = null): void {
-  if (calm()) return; const l: Live = { cv, g: cv.getContext('2d')!, box, id, spot, rig: null, img: null, owe: 0, asked: false, wash, rate: 1, seen: performance.now(), at: null, atT: 0, todo: null, until: 0 }; all.add(l); byBox.set(box, l);
+  if (calm()) return; const l: Live = { cv, g: cv.getContext('2d')!, box, id, spot, rig: null, img: null, owe: 0, asked: false, wash, rate: 1, seen: performance.now(), at: null, atT: 0, todo: null, until: 0, stop: 0 }; all.add(l); byBox.set(box, l);
   if (!running) { running = true; addEventListener('pointermove', e => { eye.x = e.clientX; eye.y = e.clientY; eye.t = performance.now(); }, { passive: true }); requestAnimationFrame(tick); }
 }
 const find = (e: Element | null | undefined): Live | undefined => (e ? byBox.get(e) ?? byBox.get(e.querySelector('.live:not(.mate)') ?? e) : undefined);
+/** act의 ms 자리에 넣으면 되풀이하는 표정을 몇 번만 하고 대기로 돌아간다. 세 번까지, 그 전에 5초를 넘기면 거기까지(적어도 한 번) */
+export const FEW = -1;
+const few = (A: { loop?: [number, number] }, at: number): number => { const [a, b] = A.loop!, d = b - a, n = Math.max(1, Math.min(3, Math.floor((5 - a) / d))); return a + d * (Math.max(0, Math.floor((at - a) / d)) + n); };
 /** 동작을 시킨다. ms를 주면 때리는 순간(hitAt)이 그때 오도록 빠르기를 맞춘다. 되풀이하는 표정(joy, rage, fear)은 그만큼 이어진다 */
 export function act(e: Element | null | undefined, name: string, ms = 0): void {
   const l = find(e); if (!l) return; if (!l.rig) { l.todo = [name, ms]; return; } const A = l.rig.d.acts[name]; if (!A) return;
-  l.until = A.loop ? performance.now() + (ms || 2400) : 0; if (A.loop) { l.rate = 1; if (l.rig.act !== name) l.rig.play(name, true); return; }
+  l.stop = 0; l.until = A.loop ? performance.now() + (ms || 2400) : 0; if (A.loop) { l.rate = 1; if (l.rig.act !== name) l.rig.play(name, true); if (ms === FEW) { l.stop = few(A, l.rig.at); l.until = performance.now() + (l.stop - l.rig.at) * 1300; } return; }
   const hit = A.keys.find(k => k.hitAt)?.t ?? 0.5; l.rate = ms ? hit / (ms / 1000) : 1; l.rig.play(name, true);
 }
 
@@ -136,7 +139,7 @@ function tick(now: number): void {
       if (now - l.atT > 500) { l.at = l.box.getBoundingClientRect(); l.atT = now; } const b = l.at!;
       r.lookT = now - eye.t < 4000 && b.width ? [clamp((eye.x - b.left - b.width / 2) / (b.width * 1.6), -1, 1) * 0.85, clamp((eye.y - b.top - b.height * 0.35) / (b.height * 1.6), -1, 1) * 0.85] : [0, 0];
     }
-    if (l.until && now > l.until) { l.until = 0; r.play('idle', true); }
+    if ((l.until && now > l.until) || (l.stop && r.at >= l.stop)) { l.until = l.stop = 0; r.play('idle', true); }
     r.update(Math.min(0.05, step * l.rate)); if (step * l.rate > 0.05) r.update(Math.min(0.05, step * l.rate - 0.05)); if (r.act === 'idle') l.rate = 1; if (x + w > SIDE) { x = 0; y += row; row = 0; } if (y + h > TALL) { flush(); p.clear(); }
     p.draw(r, l.img!, x, y, w, h); batch.push([l, x, y]); x += w; row = Math.max(row, h);
   }
