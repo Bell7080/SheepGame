@@ -21,6 +21,8 @@ export interface CardDef {
   kind: 'sheep' | 'beast' | 'thing';
   /** 등급. 적지 않으면 일반 */
   tier?: Tier;
+  /** 쓰임새 한 줄. 크게 보기와 도감에 쓴다 */
+  note?: string;
   /** 원화에 붙는 한마디 */
   quip?: string;
 }

@@ -3,7 +3,7 @@ import { FIRE_REST, LEAVE_COST, MAX_ITEMS, MIN_DECK, PRICES, type Run } from '..
 import { CARDS, FEED, ITEMS, MEALS, RELICS, TIERS, tierOf, type SnackId } from '../sim/cards';
 import type { Card, ItemId, NodeKind, RelicId } from '../sim/types';
 import type { Sound } from '../audio/sound';
-import { icon } from '../art/icons';
+import { icon, rich } from '../art/icons';
 import { piece } from '../art/portraits';
 import { anim, button, clock, el, wait, tip } from './dom';
 import { cardEl, describe, itemTag, relicTag } from './card';
@@ -29,8 +29,8 @@ export function options(list: Option[], cls: string, done: (i: number) => void):
 }
 const pickOne = (box: HTMLElement, list: Option[], cls = 'row deal'): Promise<number> => new Promise(done => box.replaceChildren(options(list, cls, done)));
 /** 땅에 놓인 물건: 테두리 없는 아이콘과 팻말. 아이콘을 두른 빛의 색이 등급이다 */
-export const itemFace = (id: ItemId, extra = ''): Option => ({ html: `<i class="disc sticker t${ITEMS[id].tier}">${icon(id)}</i><span class="sign">${itemTag(ITEMS[id].tier)}<b>${ITEMS[id].name}</b><small>${ITEMS[id].text}</small></span>${extra}` });
-export const relicFace = (id: RelicId, extra = ''): Option => ({ html: `<i class="disc sticker t${RELICS[id].tier}">${icon(id)}</i><span class="sign">${relicTag(RELICS[id].tier)}<b>${RELICS[id].name}</b><small>${RELICS[id].text}</small></span>${extra}` });
+export const itemFace = (id: ItemId, extra = ''): Option => ({ html: `<i class="disc sticker t${ITEMS[id].tier}">${icon(id)}</i><span class="sign">${itemTag(ITEMS[id].tier)}<b>${ITEMS[id].name}</b><small>${rich(ITEMS[id].text)}</small></span>${extra}` });
+export const relicFace = (id: RelicId, extra = ''): Option => ({ html: `<i class="disc sticker t${RELICS[id].tier}">${icon(id)}</i><span class="sign">${relicTag(RELICS[id].tier)}<b>${RELICS[id].name}</b><small>${rich(RELICS[id].text)}</small></span>${extra}` });
 async function showOff(st: Stage, box: HTMLElement, c: Card): Promise<void> { const r = el('div', 'row'), e = st.explain(cardEl(c), c); e.classList.add('glad'); r.append(e); box.replaceChildren(r); if (clock.speed) burst(r); await wait(1200); }
 
 /** 네모난 단추 대신 글자와 수치만으로 고르는 자리. 올리면 커지고 밑줄이 그어진다 */
