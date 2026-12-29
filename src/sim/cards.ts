@@ -98,7 +98,7 @@ export const ITEMS: Record<ItemId, { name: string; tier: Tier; text: string }> =
 };
 /** 하수인을 골라서 쓰는 아이템: 적(foe) 또는 내 양(ally) */
 export const TARGET: Partial<Record<ItemId, 'foe' | 'ally'>> = { shears: 'foe', pepper: 'foe', parcel: 'foe', lunch: 'ally', lid: 'ally', coffee: 'ally' };
-/** 글 속의 [3]은 화면에서 점 셋이 찍힌 주사위로 그려진다. 앞에 고구마, 감자, 옥수수라고 쓰면 그 주사위 색, 아니면 하얀색(view/dom.ts의 rich). '눈'이라고 쓰지 않는다(응태) */
+/** 글 속의 [3]은 화면에서 점 셋이 찍힌 주사위로 그려진다. 앞에 고구마, 감자, 옥수수라고 쓰면 그 주사위 색, 아니면 하얀색(view/dom.ts의 rich). [=]는 '같은 눈'이라 나올 수 있는 면이 차례로 바뀐다(응태). '눈'이라고 쓰지 않는다(응태) */
 export const RELICS: Record<RelicId, { name: string; tier: Tier; text: string }> = {
   spoon: { name: '큰 숟가락', tier: 0, text: '{고구마} 주사위가<br>1씩 커진다.<br>[1][2][3]→[2][3][4]' },
   sticks: { name: '나무젓가락', tier: 0, text: '{감자} 주사위가<br>1씩 커진다.<br>[1][2][3]→[2][3][4]' },
@@ -108,14 +108,14 @@ export const RELICS: Record<RelicId, { name: string; tier: Tier; text: string }>
   boot: { name: '낡은 장화', tier: 0, text: '[1]처럼 가장 작은 면이 나오면 그 주사위 하나를 1번 더 굴린다.' },
   crook: { name: '갈고리 지팡이', tier: 1, text: '턴마다 주사위 하나를 골라 1번 더 굴린다.' },
   coin: { name: '구멍 난 동전', tier: 2, text: '주사위를 2번씩 굴린다.' },
-  patch: { name: '해적 안대', tier: 1, text: '같은 [2][2][2]이면 간식을 2배로 받는다.' },
+  patch: { name: '해적 안대', tier: 1, text: '같은 [=][=][=]이면 간식을 2배로 받는다.' },
   popgun: { name: '콩알 딱총', tier: 1, text: '[3] 이상 나온 주사위마다<br>적 리더에게<br>피해를 1 준다.' },
   rainbow: { name: '무지개 주사위', tier: 2, text: '가장 모자란 간식을 주는 주사위가 하나 늘어난다.' },
   woolly: { name: '양 주사위', tier: 1, text: '가끔 {아기 양}이 나오는 주사위가 하나 늘어난다.' },
-  stroller: { name: '쌍둥이 유모차', tier: 2, text: '같은 [2][2]이면<br>{아기 양} 1마리,<br>[2][2][2]이면 2마리를 소환한다.' },
+  stroller: { name: '쌍둥이 유모차', tier: 2, text: '같은 [=][=]이면<br>{아기 양} 1마리,<br>[=][=][=]이면 2마리를 소환한다.' },
   rope: { name: '긴 줄넘기', tier: 1, text: '[1][2][3]처럼 이어지면 {양} 1마리를 더 뽑는다.' },
-  cracker: { name: '생일 폭죽', tier: 1, text: '같은 [2][2]이면<br>적 리더에게 피해를 1,<br>[2][2][2]이면 피해를 3 준다.' },
-  basket: { name: '큰 바구니', tier: 0, text: '간식을 18개까지 담는다. 전투를 시작할 때<br>{고구마} {감자} {옥수수}를 1개씩 받는다.' },
+  cracker: { name: '생일 폭죽', tier: 1, text: '같은 [=][=]이면<br>적 리더에게 피해를 1,<br>[=][=][=]이면 피해를 3 준다.' },
+  basket: { name: '큰 바구니', tier: 0, text: '전투를 시작할 때<br>{고구마} {감자} {옥수수}를<br>1개씩 받는다.' },
   twins: { name: '쌍방울', tier: 2, text: '턴마다 {양}을 2마리씩 뽑는다.' },
   comb: { name: '참빗', tier: 2, text: '{아기 양}이 {공격력}+1, {체력}+1을 얻는다.' },
   blanket: { name: '무릎 담요', tier: 0, text: '승리할 때마다 {체력}3을 회복한다.' },
@@ -132,8 +132,6 @@ export const SNACKS = ['고구마', '감자', '옥수수'] as const;
 export const MEALS = ['매운맛', '든든한 맛', '불맛'] as const;
 export const FEED = [{ power: 1, hp: 0 }, { power: 0, hp: 2 }, { power: 2, hp: -1 }] as const;
 export type SnackId = 0 | 1 | 2;
-/** 주머니에 담아 둘 수 있는 간식 수. 큰 바구니가 있으면 BASKET_MAX */
-export const SNACK_MAX = 12, BASKET_MAX = 18;
 /** 간식을 내고 한 장 더 뽑는 값 */
 export const DRAW_PRICE: Price = { snacks: [0, 0, 0], any: 3 };
 export function priceOf(c: { id: string }): Price { const s = CARDS[c.id].snacks; return s ? { snacks: s, any: 0 } : { snacks: [0, 0, 0], any: CARDS[c.id].any ?? 1 }; }

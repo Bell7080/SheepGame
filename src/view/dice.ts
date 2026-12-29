@@ -132,9 +132,9 @@ export class DiceView {
       }));
       await wait(this.ms(420));
     }
-    const sum = e.dice.reduce((s, d) => s + (d.id === LAMB ? 0 : d.value), 0) * (e.double ? 2 : 1), full = e.got.length < sum;
+    const sum = e.dice.reduce((s, d) => s + (d.id === LAMB ? 0 : d.value), 0) * (e.double ? 2 : 1);
     const name = e.combo.triple ? '트리플!' : e.combo.run ? '줄줄이!' : e.combo.double ? '더블!' : '';
-    this.label.textContent = full ? `주머니 가득! +${e.got.length}` : `${name || '간식'}${e.double ? ' 2배' : ''} +${sum}`; this.el.classList.toggle('jack', e.combo.triple || (!e.only && sum >= 9));
-    this.meter.hidden = true; this.el.classList.remove('dusk'); this.snd.ui('coin'); void anim(this.label, [{ transform: 'none' }, { transform: 'scale(1.18)' }, { transform: 'none' }], 240); await gain(); await wait(this.ms(e.double || full ? 460 : 300));
+    this.label.textContent = `${name || '간식'}${e.double ? ' 2배' : ''} +${sum}`; this.el.classList.toggle('jack', e.combo.triple || (!e.only && sum >= 9));
+    this.meter.hidden = true; this.el.classList.remove('dusk'); this.snd.ui('coin'); void anim(this.label, [{ transform: 'none' }, { transform: 'scale(1.18)' }, { transform: 'none' }], 240); await gain(); await wait(this.ms(e.double ? 460 : 300));
   }
 }

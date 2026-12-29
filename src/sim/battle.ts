@@ -1,5 +1,5 @@
 // 리더 대 리더 전투. 화면을 모른다. 행동을 하면 일어난 일(Ev)을 돌려준다.
-import { BASKET_MAX, CARDS, SNACK_MAX, TARGET, DRAW_PRICE, canPay, costOf, makeCard, newUid, pay, priceOf, total } from './cards';
+import { CARDS, TARGET, DRAW_PRICE, canPay, costOf, makeCard, newUid, pay, priceOf, total } from './cards';
 import { BOY } from './leaders';
 import type { Rng } from './rng';
 import { LAMB, PLAIN, RAINBOW, cast, combo, diceOf, type Die, type Extra, type Rolled } from './dice';
@@ -43,7 +43,6 @@ export class Battle {
   }
   clone(): Battle { return new Battle([], this.foe, this.rng.clone(), this.elite, 0, 0, 0, this.relics, this.extra, this); }
   has(r: RelicId): boolean { return this.relics.includes(r); }
-  get snackMax(): number { return this.has('basket') ? BASKET_MAX : SNACK_MAX; }
   camp(s: Side): Camp { return s === 'p' ? this.p : this.e; }
   find(uid: number): Unit | undefined { return this.p.board.find(u => u.uid === uid) ?? this.e.board.find(u => u.uid === uid); }
   powerOf(u: Unit): number {
@@ -103,7 +102,7 @@ export class Battle {
     if (u.n > 1) return '합친 양은 되돌릴 수 없다.';
     if (!u.paid || !u.card) return '이번 턴에 소환한 양만 되돌릴 수 있다.';
     if (u.card.sigils.some(k => ENTERS.includes(k))) return '소환될 때 특기를 쓴 양은 되돌릴 수 없다.';
-    return m.hand.length >= MAX_HAND ? '손패가 가득 찼다.' : total(m.snacks) + total(u.paid) > this.snackMax ? '간식 주머니에 돌려받을 자리가 없다.' : '';
+    return m.hand.length >= MAX_HAND ? '손패가 가득 찼다.' : '';
   }
   /** 돌격하기 전에, 이번 차례에 낸 양을 손으로 되돌리고 낸 간식을 그대로 돌려받는다(응태) */
   takeBack(uid: number): Ev[] {
@@ -145,7 +144,6 @@ export class Battle {
     if ((id === 'whistle' || id === 'scarecrow') && this.p.board.length >= MAX_BOARD) return '필드가 가득 찼다.';
     if (id === 'salt' && !this.p.board.length) return '필드에 아군이 없다.';
     if (id === 'bandage' && this.p.hp >= this.p.maxHp) return '체력이 이미 최대다.';
-    if (['yams', 'spuds', 'cobs', 'pouch', 'token'].includes(id) && total(this.p.snacks) >= this.snackMax) return '간식 주머니가 가득 찼다.';
     return '';
   }
   /** target은 TARGET에 따라 고른 하수인 */
@@ -221,8 +219,8 @@ export class Battle {
     this.settle();
   }
   private pocket(got?: number[]): void { this.ev.push({ t: 'snack', now: [...this.p.snacks], got }); }
-  /** 주머니에 들어가는 만큼만 받고, 실제로 받은 것을 돌려준다 */
-  private gather(list: readonly number[]): number[] { const m = this.p, got: number[] = []; for (const k of list) if (total(m.snacks) < this.snackMax) { m.snacks[k]++; got.push(k); } return got; }
+  /** 간식을 받고, 받은 것을 돌려준다. 모아 둘 수 있는 수에는 한도가 없다(응태) */
+  private gather(list: readonly number[]): number[] { const m = this.p, got: number[] = []; for (const k of list) { m.snacks[k]++; got.push(k); } return got; }
   private earn(list: readonly number[]): void { const got = this.gather(list); this.pocket(got); }
   /** 주사위를 굴려 나온 눈만큼 받는다. only면 쟁반의 다른 주사위는 그대로 둔다 */
   private toss(dice: readonly Die[], only = false): Rolled[] {
