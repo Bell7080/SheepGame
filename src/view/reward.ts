@@ -13,7 +13,7 @@ interface Row { id: IconId; name: string; text: string; got?: string; take: () =
 export function rewards(st: Stage, run: Run, loot: Loot, snd: Sound): Promise<void> {
   return new Promise(done => {
     st.drawable = () => run.deck; const veil = el('div', 'spoils'), sheet = el('div', 'sheet'), list = el('div', 'spoil-list'), over = el('div', 'spoil-pick'), box = el('div', 'box'), title = el('h2'); let busy = false;
-    over.append(title, box); over.hidden = true;
+    over.append(title, box); st.backdrop(over); over.hidden = true;
     /** 고르는 창을 열고, 끝나면 목록으로 돌아온다 */
     const open = async <T>(text: string, fn: () => Promise<T>): Promise<T> => { title.textContent = text; sheet.hidden = true; over.hidden = false; const r = await fn(); over.hidden = true; sheet.hidden = false; box.replaceChildren(); st.hint(''); return r; };
     /** 하나를 고르거나 back을 누른다. back이면 -1 */

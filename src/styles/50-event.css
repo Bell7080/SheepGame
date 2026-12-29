@@ -38,7 +38,7 @@ img.campfire{background:radial-gradient(400px 162px at 450px 442px,#ff9a4a4d,#ff
 .sheet h2{margin-top:-52px;font-size:62px;-webkit-text-stroke:14px #1c1418}.spoil-list{display:grid;gap:12px;width:100%}
 .spoil{display:flex;align-items:center;gap:16px;width:100%;padding:9px 16px;text-align:left;background:#fff6e6;animation:deal .35s calc(var(--i)*80ms) backwards cubic-bezier(.3,1.4,.5,1)}.spoil i{flex:none;display:grid;place-items:center;width:58px;height:54px}.spoil .ic{width:54px;height:54px}.spoil span{display:grid;gap:1px}.spoil b{font-weight:400;font-size:28px;line-height:1.15}.spoil small{font-size:20px;opacity:.8}
 .spoil:disabled{opacity:1;background:#d8c4b4;box-shadow:none}.spoil:disabled small{opacity:1}
-.spoil-pick h2{position:absolute;left:0;right:0;top:92px;text-align:center;font-size:36px}.spoil-pick .box{top:150px}.spoil-pick .box:has(.flock){left:60px;right:60px}.spoil-pick .box>.row{margin-top:auto}.spoil-pick .sign{color:var(--ink)}
+.spoil-pick{position:absolute;inset:0;background:50% 100%/cover}.spoil-pick>:not(.scenery){z-index:1}.spoil-pick .scenery{filter:brightness(.62) saturate(.8) blur(2px)}.spoil-pick::before{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(70% 62% at 50% 52%,#160b1f59,#160b1fc7)}.spoil-pick h2{position:absolute;left:0;right:0;top:92px;text-align:center;font-size:36px}.spoil-pick .box{top:150px}.spoil-pick .box:has(.flock){left:60px;right:60px}.spoil-pick .box>.row{margin-top:auto}.spoil-pick .sign{color:var(--ink)}
 .drew{display:flex;align-items:center;gap:8px;margin:-8px 0 -6px;font-size:19px;color:var(--ink)}.drew .ic{width:28px;height:28px}
 .sign .tier{justify-self:center;margin-top:-20px}
 /* 먹이기: 가운데 양, 아래에 그림과 수치. 네모난 단추 없이 글자가 커지고 밑줄이 그어진다 */
