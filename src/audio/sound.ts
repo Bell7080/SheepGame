@@ -11,7 +11,7 @@ import { Mouth, unpack } from './speech';
 import type { Beat } from './reading';
 import { soundPanel } from './panel';
 
-export type UiSound = 'tick' | 'pick' | 'snip' | 'no' | 'up' | 'coin' | 'baa' | 'bell' | 'step' | 'munch' | 'flame' | 'lose' | 'ting';
+export type UiSound = 'tick' | 'charge' | 'pick' | 'snip' | 'no' | 'up' | 'coin' | 'baa' | 'bell' | 'step' | 'munch' | 'flame' | 'lose' | 'ting';
 export type SceneName = 'title' | 'map' | 'win' | 'lose' | NodeKind;
 export interface Mix { music: number; sfx: number; mute: boolean }
 
@@ -78,6 +78,8 @@ export class Sound {
     const s = this.s; if (!s) return;
     switch (k) {
       case 'tick': s.blip('sine', 700, 500, 0.05, 0.12); break;
+      // 게이지가 차오르고 내려가는 소리. n은 0~10
+      case 'charge': s.blip('triangle', 260 + n * 62, 300 + n * 66, 0.05, 0.09 + n * 0.006); break;
       case 'ting': { const f = 1320 * 2 ** ([0, 4, 7, 9, 12][n % 5] / 12); s.puff(1800, 700, 0.03, 0.3); s.chime(f, 0.2); s.chime(f * 2.01, 0.07); break; }
       case 'pick': this.rustle({ pan: 0, gain: 0.8 }, 0.2); s.baa(1.25 + Math.random() * 0.2, 0.14, 0.13); break;
       case 'snip': s.puff(5000, 2500, 0.06, 0.25); s.puff(5000, 2500, 0.06, 0.25, undefined, 0.08); break;

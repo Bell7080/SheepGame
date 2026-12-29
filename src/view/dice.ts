@@ -4,6 +4,7 @@ import { LAMB, RAINBOW, type Die, type Rolled } from '../sim/dice';
 import type { Ev } from '../sim/types';
 import type { Sound } from '../audio/sound';
 import { dieFace } from '../art/dice';
+import { gauge, sheepButton } from '../art/gauge';
 import { icon } from '../art/icons';
 import { piece } from '../art/portraits';
 import { SNACKS, type SnackId } from '../sim/cards';
@@ -15,8 +16,10 @@ const TURN = [[0, 0], [0, 180], [0, -90], [0, 90], [-90, 0], [90, 0]] as const;
 const HALF = 29, W = 560, H = 377;
 /** 주사위 하나가 멈추고 다음 것이 멈출 때까지의 사이 */
 const BEAT = 560;
-/** 게이지의 노란 칸(0~1), 끝에서 끝까지 가는 시간. 덤이 너무 쉬우면 칸을 줄인다 */
-const PERFECT = [0.86, 0.95] as const, SWEEP = 1150;
+/** 게이지의 노란 칸(0~1), 가득 차는 데 걸리는 시간. 덤이 너무 쉬우면 칸을 줄인다. TAP보다 짧게 누르면 던지지 않는다 */
+const PERFECT = [0.86, 0.95] as const, SWEEP = 1200, TAP = 140;
+/** 누른 지 ms가 지났을 때 게이지. 찼다 줄었다 하고, 가득 찰수록 빨라진다 */
+const level = (ms: number): number => { const k = (ms / SWEEP) % 2; return (k < 1 ? k : 2 - k) ** 1.3; };
 const NAMES = [...SNACKS, '무지개', '양'];
 /** 주사위 수마다 멈추는 자리(판 가운데가 0, 0) */
 const SPOTS: Record<number, readonly (readonly [number, number])[]> = {
@@ -30,8 +33,8 @@ export class DiceView {
   /** 작게 놓여 있을 때만 뜨는 설명 */
   private about = '';
   private open = false; private rush = false; private dice: { e: HTMLElement; spot: Spot }[] = [];
-  /** 게이지. 노란 칸(PERFECT)에 멈추면 덤이 있고, 셀수록 주사위가 높이 튀고 오래 구른다 */
-  private readonly meter = el('button', 'meter', `<b>눌러서 던지기!</b><span class="track"><i class="sweet" style="left:${PERFECT[0] * 100}%;width:${(PERFECT[1] - PERFECT[0]) * 100}%"></i><i class="pin"></i></span><small><span>약하게</span><span>세게</span><span>딱! 간식 +1</span></small>`);
+  /** 게이지. 노란 칸(PERFECT)에서 떼면 덤이 있고, 셀수록 주사위가 높이 튀고 오래 구른다 */
+  private readonly meter = el('button', 'meter', gauge(PERFECT, piece('c_lamb', 264).toDataURL()) + sheepButton() + '<b></b>');
   private force = 0.5; private cut: (() => void) | null = null;
   onHook: (kind: SnackId) => void = () => {};
 
@@ -61,23 +64,31 @@ export class DiceView {
   }
   private spot(i: number, count: number): Spot { const [x, y] = SPOTS[count][i], r = (n: number) => (Math.random() - 0.5) * n; return { x: x + r(34), y: y + r(44), angle: r(76) }; }
   private lay(dice: readonly Rolled[]): void {
-    this.about = tip('간식 주사위', `차례마다 한 번 던진다. 게이지를 노란 칸에 멈추면 간식 하나 더.${dice.map(d => `</p><p>${NAMES[d.id]} ${d.id === LAMB ? '아기 양이 나온다' : [...d.faces].sort((a, b) => a - b).join(' ')}`).join('')}`);
+    this.about = tip('간식 주사위', `차례마다 한 번 던진다. 게이지를 꾹 누르다 노란 칸에서 떼면 간식 하나 더.${dice.map(d => `</p><p>${NAMES[d.id]} ${d.id === LAMB ? '아기 양이 나온다' : [...d.faces].sort((a, b) => a - b).join(' ')}`).join('')}`);
     for (const x of this.dice) x.e.remove(); this.dice = dice.map((d, i) => { const spot = this.spot(i, dice.length); return { spot, e: this.make(d, spot) }; }); this.board.append(...this.dice.map(x => x.e)); if (!this.open) this.el.dataset.tip = this.about;
   }
   private async show(): Promise<void> { if (this.open) return; this.open = true; delete this.el.dataset.tip; this.rush = false; this.hookable(false); this.el.classList.add('big'); await wait(180); }
-  /** 게이지를 띄우고 누를 때까지 기다린다. 나올 눈은 바뀌지 않고, 노란 칸에 멈췄으면 true */
+  /** 게이지를 띄우고 꾹 눌렀다 뗄 때까지 기다린다. 누르는 동안 찼다 줄었다 한다. 나올 눈은 바뀌지 않고, 노란 칸에서 뗐으면 true */
   async aim(): Promise<boolean> {
-    this.force = 0.5; if (!clock.speed) return false; await this.show(); this.label.textContent = '간식 주사위'; for (const x of this.dice) x.e.style.opacity = '0';
-    const pin = this.meter.querySelector<HTMLElement>('.pin')!; let at = 0, live = true; this.meter.hidden = false; this.meter.disabled = false; this.meter.className = 'meter';
-    const t0 = performance.now(), tick = (t: number) => { if (!live || !this.el.isConnected) return; const k = (Math.max(0, t - t0) / SWEEP) % 2; at = k < 1 ? k : 2 - k; pin.style.left = at * 100 + '%'; requestAnimationFrame(tick); }; requestAnimationFrame(tick);
-    const hit = await new Promise<boolean>(done => {
-      const stop = (ok: boolean) => { if (!live) return; live = false; this.cut = null; removeEventListener('keydown', key); this.meter.onpointerdown = this.meter.onclick = null; done(ok); };
-      const key = (e: KeyboardEvent) => { if (e.repeat || e.key !== ' ' && e.key !== 'Enter') return; e.preventDefault(); stop(true); }; addEventListener('keydown', key);
-      this.meter.onpointerdown = e => { e.stopPropagation(); stop(true); }; this.meter.onclick = () => stop(true); this.cut = () => stop(false);
+    this.force = 0.5; if (!clock.speed) return false; await this.show(); for (const x of this.dice) x.e.style.opacity = '0';
+    const m = this.meter, say = this.label, idle = '꾹 눌렀다 떼면 던져요!'; let t0 = 0, notch = 0;
+    const paint = (at: number) => m.style.setProperty('--at', at.toFixed(3)); paint(0); say.textContent = idle; m.querySelector('b')!.textContent = '꾹!'; m.setAttribute('aria-label', idle); m.hidden = false; m.disabled = false; m.className = 'meter';
+    const at = await new Promise<number>(done => {
+      const off = new AbortController(), on = { signal: off.signal }, end = (v: number) => { t0 = 0; this.cut = null; off.abort(); done(v); };
+      const tick = () => { if (!t0 || !this.el.isConnected) return; const v = level(performance.now() - t0), n = Math.floor(v * 10); paint(v); if (n !== notch) { notch = n; this.snd.ui('charge', n); } requestAnimationFrame(tick); };
+      const press = () => { if (t0) return; t0 = performance.now(); notch = 0; m.classList.add('held'); say.textContent = '지금 떼면 던져요!'; requestAnimationFrame(tick); };
+      const rest = (text: string) => { t0 = 0; paint(0); m.classList.remove('held'); say.textContent = text; };
+      // 톡 누르기만 하면 던지지 않고 다시 알려 준다
+      const free = () => { if (!t0) return; const ms = performance.now() - t0; if (ms < TAP) { rest('꾹 누르고 있어 봐요!'); void anim(m, [{ rotate: '0deg' }, { rotate: '-2deg' }, { rotate: '2deg' }, { rotate: '0deg' }], 220); } else { paint(level(ms)); end(level(ms)); } };
+      const fire = (e: KeyboardEvent) => e.key === ' ' || e.key === 'Enter';
+      this.el.addEventListener('pointerdown', e => { e.stopPropagation(); if (e.button || !e.isPrimary) return; this.el.setPointerCapture(e.pointerId); press(); }, on);
+      this.el.addEventListener('pointerup', e => { if (e.isPrimary) free(); }, on); this.el.addEventListener('pointercancel', () => rest(idle), on); this.el.addEventListener('contextmenu', e => e.preventDefault(), on);
+      addEventListener('keydown', e => { if (!fire(e)) return; e.preventDefault(); if (!e.repeat) press(); }, on); addEventListener('keyup', e => { if (!fire(e)) return; e.preventDefault(); free(); }, on); addEventListener('blur', () => rest(idle), on);
+      this.cut = () => end(-1);
     });
-    this.meter.disabled = true; if (!hit) { this.meter.hidden = true; return false; }
-    const good = at >= PERFECT[0] && at <= PERFECT[1]; this.force = at; this.meter.classList.add(good ? 'good' : 'done'); this.label.textContent = good ? '딱 좋아!' : at > PERFECT[1] ? '너무 셌다!' : at > 0.5 ? '세게!' : at > 0.2 ? '살살!' : '톡…'; this.snd.ui(good ? 'up' : 'tick');
-    void anim(this.label, [{ transform: 'scale(1.35)' }, { transform: 'none' }], 260); await wait(good ? 420 : 260); this.meter.hidden = true; return good;
+    m.disabled = true; m.classList.remove('held'); if (at < 0) { m.hidden = true; return false; }
+    const good = at >= PERFECT[0] && at <= PERFECT[1]; this.force = at; m.classList.add(good ? 'good' : 'done'); say.textContent = good ? '딱 좋아!' : at > PERFECT[1] ? '너무 셌다!' : at > 0.5 ? '세게!' : at > 0.2 ? '살살!' : '톡…'; this.snd.ui(good ? 'up' : 'tick');
+    void anim(this.label, [{ transform: 'scale(1.35)' }, { transform: 'none' }], 260); await wait(good ? 460 : 300); m.hidden = true; return good;
   }
   /** 기다리던 게이지를 치운다 */
   drop(): void { this.cut?.(); }
