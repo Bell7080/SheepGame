@@ -3,7 +3,7 @@
 .logo{text-align:center}.logo h1{font-weight:400;font-size:92px;line-height:1.1;color:#fff3e2;-webkit-text-stroke:18px var(--ink);paint-order:stroke fill}.logo p{font-size:26px;color:var(--gold)}
 /* 시작 화면: 양 한 마리가 들짐승 앞에서 버틴다. 단추는 가운데 빈 풀밭에 글자로만 놓는다 */
 #stage[data-scene=title] :is(.teller,.hedge,.air,.line){display:none}
-.yard{position:absolute;inset:0;background-size:cover;background-position:50% 100%}
+.yard{position:absolute;inset:0}.actor{position:absolute;translate:-50% -100%;transform-origin:50% 100%}.actor .portrait{width:126px;height:109px}
 .title .logo{position:absolute;left:0;right:0;top:44px;display:grid;justify-items:center}.title .logo .piece{filter:drop-shadow(0 8px 0 #2a2f4a66);transform-origin:50% 100%;animation:puffy 2.6s infinite ease-in-out}@keyframes puffy{0%,100%{transform:none}50%{transform:scale(1.015,.975)}}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .title .logo p{margin-top:12px;font-size:27px;color:#fff6e6;-webkit-text-stroke:8px #2c2342;paint-order:stroke fill}
 .scene.title .menu{position:absolute;left:440px;width:330px;bottom:40px;flex-direction:column;gap:6px;z-index:2}.title .btn{padding:2px 12px;background:none;border:0;box-shadow:none;font-size:25px;color:#fff6e6;-webkit-text-stroke:8px #2c2342;paint-order:stroke fill;transition:scale .12s}.title .btn.start{font-size:42px;color:#ffe27a;-webkit-text-stroke-width:11px}.title .btn:hover,.title .btn:focus-visible{scale:1.12;color:#ffd23f;filter:none}
@@ -11,7 +11,7 @@
 .start{font-size:32px;padding:14px 44px}
 .herd{display:flex;justify-content:center;width:1200px}.herd .portrait{flex:0 1 122px;width:122px;height:105px;margin:-6px -8px;animation:hop .5s var(--d) infinite alternate}.dark .herd .portrait{animation:none;filter:brightness(.45) saturate(.6)}
 .stats{display:flex;gap:14px}.stats span{display:grid;justify-items:center;padding:9px 22px;border-radius:16px;background:#24122fd9;font-size:16px}.stats b{font-weight:400;font-size:24px;color:var(--gold)}
-#stage[data-scene="ending dawn"] .field{filter:brightness(1.12) sepia(.45) saturate(1.5) hue-rotate(-12deg)}#stage[data-scene="ending dawn"] .teller{filter:none}#stage[data-scene="ending dawn"] .tone.mul{opacity:.35}
+#stage[data-scene="ending dawn"] .field{filter:none}#stage[data-scene="ending dawn"] .teller{filter:none}#stage[data-scene="ending dawn"] .tone.mul{opacity:.35}
 #stage[data-scene="ending dark"] .field{filter:brightness(.42)}
 .aside{font-size:17px;opacity:.8}
 .review{padding:8px 22px;border-radius:16px;background:#fff3e2;border:3px solid var(--ink);color:var(--ink);font-size:20px}.review b{font-weight:400;color:#e08a00;letter-spacing:2px}

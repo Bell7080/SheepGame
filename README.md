@@ -49,6 +49,7 @@ AI로 고칠 때도 같은 설정을 쓰면 시킨 사람 이름으로 남습니
 | 대사 | `src/view/lines.ts`, `src/view/foes.ts` |
 | 화면 배치와 색 | `src/styles/` |
 | 초원 전투판의 풀 자리, 바람, 비네트와 톤 | `art-src/board/layout.json` (유니티용은 `unity/meadow/`) |
+| 시작 화면, 들판, 상점의 배경 | `art-src/bg/` (같은 이름의 PNG로 덮어쓰면 된다) |
 | 그림 원본 | `art-src/` (넣은 뒤 `python3 tools/atlas.py`) |
 | 소리 | `src/audio/` |
 | 시작과 엔딩 컷씬 영상 | `art-src/cut/` (같은 이름의 mp4로 바꾸면 된다) |

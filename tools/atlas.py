@@ -5,7 +5,7 @@ from PIL import Image, ImageDraw, ImageFilter
 from scipy import ndimage
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); SRC = os.path.join(ROOT, 'art-src')
 # 시안1에서 가져오는 조각(이야기꾼, 지도 소품)
-PARTS = 'p_tree1 p_tree2 p_tree2_far p_bush p_rock0 p_rock1 p_flower p_grass p_shroom p_fence p_hay h_lantern x_star'.split()
+PARTS = 'p_tree2_far p_shroom p_fence h_lantern x_star'.split()
 # 원화 화풍: '-rough'는 삐뚤빼뚤 낙서풍(B, 지금 쓰는 것), ''는 매끈한 풍(A). 두 벌 모두 art-src에 있다
 STYLE = '-rough'
 # 시트: 파일 → (열, 행, 앞글자, 담을 크기, 이름들). 그림은 칸 안에서 가장 많이 걸친 칸의 것으로 본다
@@ -18,6 +18,7 @@ SHEETS = {
   'icons-marks.png': (5, 4, 'o_', (100, 100), 'watch pierce charge fly thick thorn venom fork grow lead brave chime call lull flock poke bomb split quake dream'.split()),
   f'art-leaders-1{STYLE}.png': (3, 2, 'l_', (340, 340), 'boy crow weasel cat fox snake'.split()),
   f'art-leaders-2{STYLE}.png': (3, 2, 'l_', (340, 340), 'boar mary bear gate manager king'.split()),
+  'props.png': (4, 2, 'p_', (300, 300), 'tree1 tree2 bush hay rock0 rock1 logs sign'.split()),  # 들판과 지도의 낙서 소품. 바탕은 자홍
   'items.png': (6, 3, 'o_', (200, 200), 'shears pebble whistle pouch hourglass scarecrow salt yarn yams spuds cobs token lunch lid coffee pepper parcel bandage'.split()),
   'relics.png': (5, 4, 'o_', (200, 200), 'spoon sticks honey marker clover boot crook coin patch popgun rainbow woolly stroller rope cracker basket twins comb blanket gift'.split()),
   # 적 리더의 손(위에서 내려오는 팔. 리더 원화의 손을 그대로 따른다)과 적 손패의 뒷면, 앞면. 프롬프트는 art-src/hands/in
@@ -53,8 +54,10 @@ TEAM_ART = {'dazed': (202, 0, 640), 'lamb': (291, -40, 690), 'bomber': (290, 0, 
 LEAD = (700, 560)
 TEAM_LEAD = {'team/l_boy.png': ('l_boy', 376, 0, 640), 'leader-crow.png': ('l_crow', 441, 2, 700), 'team/leader-boar.png': ('l_boar', 340, 0, 600), 'team/leader-snake.png': ('l_snake', 343, 0, 660), 'team/leader-bear.png': ('l_bear', 302, 0, 660), 'team/leader-hyena.png': ('l_manager', 303, 0, 660)}
 # 배경은 화면 크기로 줄여 src/art/backdrops.ts에 따로 넣는다
-BACKDROPS = {'meadow': 'bg-meadow.png', 'forest': 'bg-forest.png', 'snow': 'bg-snow.png', 'board-meadow': 'board-meadow.png', 'board-forest': 'board-forest.png', 'board-snow': 'board-snow.png', 'shop': 'shop-rug.png', 'title': 'title-bg.png'}
+BACKDROPS = {'forest': 'bg-forest.png', 'snow': 'bg-snow.png', 'board-meadow': 'board-meadow.png', 'board-forest': 'board-forest.png', 'board-snow': 'board-snow.png'}
 def key(im, blue=False):
+    if blue == 'pink':
+        from bg import key as pink; return pink(np.asarray(im.convert('RGB')))
     if blue:  # 파랑과 초록을 바꿔 뺀 다음 되돌린다
         r, g, b = im.convert('RGB').split(); c = key(Image.merge('RGB', (r, b, g))); return c[..., [0, 2, 1, 3]]
     a = np.asarray(im.convert('RGB')).astype(np.float32); g = a[..., 1] - np.maximum(a[..., 0], a[..., 2])
@@ -76,6 +79,12 @@ def cells(rgba, cols, rows):
         if not m.any(): yield None; continue
         m2 = ndimage.binary_dilation(m, iterations=2) & ((who == k) | (lab == 0) | (own[lab] < 0)); c = rgba.copy(); c[..., 3] = np.where(m2, c[..., 3], 0)
         ys, xs = np.where(m2 & (c[..., 3] > 20)); yield Image.fromarray(c[ys.min():ys.max() + 1, xs.min():xs.max() + 1], 'RGBA')
+def foot(c):
+    """밑이 자로 자른 듯 끊긴 소품에 손으로 그은 땅 선을 그어 준다"""
+    o = Image.new('RGBA', (c.width + 24, c.height + 12)); o.paste(c, (12, 0)); xs = np.where(np.asarray(c)[-10:, :, 3].max(0) > 40)[0]; x0, x1 = xs.min() + 4, xs.max() + 20
+    pts = [(x, c.height - 1 + 2.2 * np.sin((x - x0) / 17) + 1.4 * np.sin((x - x0) / 7.3)) for x in np.linspace(x0, x1, 60)]; d = ImageDraw.Draw(o)
+    for x, y in pts: d.ellipse((x - 3.2, y - 3.2, x + 3.2, y + 3.2), fill=(28, 20, 24, 255))
+    d.line(pts, fill=(28, 20, 24, 255), width=6); return o
 out = {}
 base = Image.open(os.path.join(SRC, 'parts.webp')).convert('RGBA'); rects = json.load(open(os.path.join(SRC, 'parts.json')))
 for n in PARTS: x, y, w, h = rects[n]; out[n] = base.crop((x, y, x + w, y + h))
@@ -84,9 +93,11 @@ for f, (cols, rows, pre, box, names) in SHEETS.items():
     if not os.path.exists(p): print('없음', f); continue
     art = Image.open(p).convert('RGB')
     if f == 'title-logo.png': ImageDraw.Draw(art).ellipse((1122, 438, 1171, 475), fill=(58, 24, 36))  # 양 얼굴의 입은 뚫지 않는다
-    for n, c in zip(names, cells(key(art, f in BLUE), cols, rows)):
+    for n, c in zip(names, cells(key(art, 'pink' if f == 'props.png' else f in BLUE), cols, rows)):
         if c is None: print('빈 칸', f, n); continue
+        if n in ('tree1', 'tree2', 'rock0', 'rock1', 'sign'): c = foot(c)
         k = 1 if n == 'gift' else min(1, box[0] / c.width, box[1] / c.height); out[pre + n] = c.resize((round(c.width * k), round(c.height * k)), Image.LANCZOS)
+for n, f in (('p_grass', 'tuft-1'), ('p_flower', 'flower-0')): c = Image.open(os.path.join(SRC, 'board/meadow', f + '.webp')).convert('RGBA'); out[n] = c.crop(c.getbbox())
 for f, (n, area, box) in SOLO.items():
     c = Image.open(os.path.join(SRC, f)).convert('RGBA').crop(area); c = c.crop(c.getbbox()); k = min(1, box[0] / c.width, box[1] / c.height); out[n] = c.resize((round(c.width * k), round(c.height * k)), Image.LANCZOS)
 def window(f, cx, top, h, cell):
@@ -118,7 +129,6 @@ for n, f in BACKDROPS.items():
     if not os.path.exists(p): print('없음', f); continue
     im = Image.open(p).convert('RGB'); r = 1280 / 720
     if n.startswith('board'): k = round(im.width / r); y0 = min(im.height - k, round(im.height * .497 - k * 297 / 720)); im = im.crop((0, y0, im.width, y0 + k))  # 가운데 길이 두 줄 사이(y 297)에 오게
-    elif n == 'shop': pass  # 네 귀퉁이 매듭이 다 보이게 자르지 않고 줄인다
     elif im.width / im.height > r: k = round(im.height * r); im = im.crop(((im.width - k) // 2, 0, (im.width + k) // 2, im.height))
     im = im.resize((1280, 720), Image.LANCZOS); t = io.BytesIO(); im.save(t, 'WEBP', quality=88, method=6); b[n] = 'data:image/webp;base64,' + base64.b64encode(t.getvalue()).decode(); print(n, len(t.getvalue()) // 1024, 'KB')
 with open(os.path.join(ROOT, 'src/art/backdrops.ts'), 'w') as f:

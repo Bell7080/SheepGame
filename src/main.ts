@@ -22,7 +22,7 @@ async function main(): Promise<void> {
   const st = new Stage(), snd = new Sound(); st.ready(); st.onSay = beat => snd.murmur('sheep', beat);
   for (const e of ['pointerdown', 'pointerup', 'keydown']) addEventListener(e, () => snd.unlock());
   st.root.append(snd.panel());
-  const dbg: Record<string, unknown> = { st, snd, clock, Run, BattleView, playEvent, rewards, showMap, still, talkBox, meadowStill }; (window as unknown as Record<string, unknown>).__game = dbg;
+  const dbg: Record<string, unknown> = { st, snd, clock, Run, BattleView, playEvent, rewards, showMap, still, talkBox, meadowStill, ending }; (window as unknown as Record<string, unknown>).__game = dbg;
   let told = false; loadCut('intro');
   let trip = 1; const known = loadOpen();
   // 튜토리얼 판. 처음 나설 때 한 번 거치고, 시작 화면에서 다시 할 수 있다. 모험과는 이어지지 않는다

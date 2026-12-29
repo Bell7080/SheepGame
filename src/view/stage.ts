@@ -9,6 +9,7 @@ import { anim, button, clock, el, tip } from './dom';
 import { cardEl, describe, itemTag, relicTag } from './card';
 import { typeOut, type Say, type Typing } from './talk';
 import { toneLayers } from './tone';
+import { scenery, type Sky } from './scenery';
 import { Teller, type Mood } from './teller';
 import type { Card, RelicId, Unit } from '../sim/types';
 
@@ -65,7 +66,10 @@ export class Stage {
   flash(r: RelicId): void { const e = this.bar.querySelector(`[data-relic=${r}]`); if (e) void anim(e, [{ transform: 'none' }, { transform: 'scale(1.7) rotate(-8deg)' }, { transform: 'none' }], 460); }
   /** 카드에 올리면 설명이 뜨게 한다. */
   explain(e: HTMLElement, c: Card | Unit): HTMLElement { e.dataset.tip = describe(c); return e; }
-  region(i: number): void { if (this.root.dataset.region === REGIONS[i].tint) return; this.root.dataset.region = REGIONS[i].tint; this.field.style.backgroundImage = `url(${BACKDROPS[REGIONS[i].tint]})`; }
+region(i: number): void { const t = REGIONS[i].tint; this.root.dataset.region = t; if (t === 'meadow') this.sky('night'); else { this.now = null; this.field.replaceChildren(); this.field.style.backgroundImage = `url(${BACKDROPS[t]})`; } }
+  private now: Sky | null = null;
+  /** 여러 장을 겹친 배경으로 바꾼다. 다음에 바꿀 때까지 이어진다 */
+  sky(name: Sky): void { if (this.now === name) return; this.now = name; this.field.style.backgroundImage = ''; this.field.replaceChildren(scenery(name)); }
   /** lesson이면 튜토리얼이라 소모 아이템 칸만 보여 준다 */
   hud(run: Run | null, lesson = false): void {
     this.bar.replaceChildren(); if (!run) { this.seen = { hay: 0, hp: 0, deck: 0 }; return; }
@@ -101,7 +105,7 @@ export class Stage {
   deckView(deck: readonly Card[]): void {
     const o = el('div', 'overlay pen'), g = herd(deck.length, 1180, 392), close = () => { o.remove(); removeEventListener('keydown', key); }, key = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
     for (const c of deck) g.append(this.explain(cardEl(c), c));
-    o.style.backgroundImage = this.field.style.backgroundImage;
+    if (this.now) o.append(scenery(this.now)); else o.style.backgroundImage = this.field.style.backgroundImage;
     const rail = (cls: string) => { const r = el('div', 'rail ' + cls); for (let i = 0; i < 9; i++) r.append(piece('p_fence', 150)); return r; };
     o.append(el('h2', '', `내 양 떼 ${deck.length}마리`), rail('back'), g, rail('front'), button('닫기', '', close)); addEventListener('keydown', key); this.root.append(o);
   }
