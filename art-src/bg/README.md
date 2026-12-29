@@ -7,7 +7,7 @@
 | `night` | 모닥불, 배낭, 도시락, 졌을 때, 양 떼 보기 | `back` 하늘과 언덕, `moon` 달, `ground` 풀밭, `front` 덤불 |
 | `dawn` | 배달 완료(엔딩) | `back`, `ground`, `front` |
 | `title` | 시작 화면 | `back`, `moon`, `ground` 길과 울타리, `front` |
-| `shop` | 퀵 보따리상 | `back` 잔디, `cloth` 보자기 |
+| (따로) | 퀵 보따리상 | `art-src/board`의 전투판 잔디 위에 보자기를 깐다. `python3 tools/shopcloth.py` |
 
 - 층의 순서와 흔들리는 풀의 자리(1280×720, 왼쪽 위가 0, x·y는 발 자리)는 `scenes.json`에 있습니다. 층을 더하려면 `layers`에 이름을 더합니다.
 - `front`와 풀은 팀 그림(`art-src/board/meadow`)입니다.

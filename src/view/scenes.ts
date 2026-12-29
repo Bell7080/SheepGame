@@ -5,7 +5,7 @@ import { piece, portrait, shadow } from '../art/portraits';
 import { drawn } from '../art/ui';
 import { campfire } from './campfire';
 import { el } from './dom';
-import { scenery } from './scenery';
+import { grow } from './meadow';
 
 /** 들판 위 소품. 좌표는 무대(1280×720) 그대로, y는 소품이 땅에 닿는 선이다. 양이 서는 가운데(발치 y 500 안팎)는 비워 둔다. */
 export function diorama(kind: NodeKind, region: number): HTMLElement {
@@ -17,7 +17,7 @@ export function diorama(kind: NodeKind, region: number): HTMLElement {
     case 'fire':
       d.append(campfire()); put(tree, 180, 140, 410, 'tree away'); put(low, 130 * S, 1150, 420, 'away'); break;
     case 'feast': put(tree, 180, 150, 420, 'tree'); put(low, 130 * S, 1120, 440); put('p_hay', 120, 1090, 640); d.append(at(drawn('bento', 190), 180, 648)); break;
-    case 'shop': { const rug = el('div', 'rug'); rug.append(scenery('shop')); d.append(rug); const f = shadow('giant'); f.classList.add('under'); d.append(at(f, 186, 680)); put('q_ride', 330, 186, 672, 'courier', true); break; }
+    case 'shop': { const rug = el('div', 'rug'); grow(rug, true); d.append(rug); const f = shadow('giant'); f.classList.add('under'); d.append(at(f, 186, 680)); put('q_ride', 330, 186, 672, 'courier', true); break; }
     case 'gift': put(tree, 200, 1080, 420, 'tree'); put(tree, 160, 220, 400, 'tree', true); put(low, 110 * S, 900, 325); put('p_grass', 66, 470, 470); put(small, 46 * S + 8, 800, 480); break;
     default: put(low, 120 * S, 200, 420);
   }

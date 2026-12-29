@@ -4,7 +4,7 @@
 #include "UnityCG.cginc"
 
 float _MeadowTime, _Gust, _CloudSpeed;   // MeadowBoard.cs가 전역으로 넣는다
-float4 _CloudColor;
+float4 _CloudColor, _FoldColor;
 
 struct appdata { float4 vertex : POSITION; float2 uv : TEXCOORD0; float4 color : COLOR; };
 struct v2f { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; float2 p : TEXCOORD1; float4 color : COLOR; };
