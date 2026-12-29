@@ -12,10 +12,10 @@ import type { Stage } from './stage';
 const ICON: Record<NodeKind, string> = { battle: 'n_battle', elite: 'n_elite', boss: 'n_boss', fire: 'n_fire', shop: 'n_shop', mystery: 'n_mystery', feast: 'n_feast', gift: 'o_gift' };
 const BIG: Partial<Record<NodeKind, number>> = { battle: 68, elite: 90, boss: 170, mystery: 52 };
 export const NODE: Record<NodeKind, { name: string; text: string }> = {
-  battle: { name: '적 리더', text: '한판 붙는다.' }, elite: { name: '사나운 리더', text: '더 세다. 이기면 유물.' }, boss: { name: '우두머리', text: '이 지역의 주인.' },
-  fire: { name: '모닥불', text: '쉬거나, 양을 먹인다.' }, feast: { name: '버려진 도시락', text: '양 한 마리를 먹인다.' },
-  shop: { name: '퀵 보따리상', text: '짚으로 물건을 산다.' }, gift: { name: '버려진 배낭', text: '유물을 하나 줍는다.' },
-  mystery: { name: '미지', text: '가 봐야 안다.' },
+  battle: { name: '적 리더', text: '적 리더와 전투한다.' }, elite: { name: '정예', text: '강한 적 리더. 승리하면 유물을 얻는다.' }, boss: { name: '보스', text: '이 지역의 마지막 적.' },
+  fire: { name: '모닥불', text: '휴식하거나 양을 강화한다.' }, feast: { name: '버려진 도시락', text: '양 1마리를 강화한다.' },
+  shop: { name: '퀵 보따리상', text: '짚으로 양, 유물, 소모 아이템을 산다.' }, gift: { name: '버려진 배낭', text: '유물 1개를 얻는다.' },
+  mystery: { name: '미지', text: '무엇이 나올지 모른다.' },
 };
 const mark = (k: NodeKind, w: number): Element => piece(ICON[k], w);
 /** 지도 종이의 크기. 화면보다 길어서 위아래로 굴려 본다 */

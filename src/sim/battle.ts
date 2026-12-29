@@ -61,8 +61,8 @@ export class Battle {
   canStack(c: Card, onto?: Unit): boolean { return !this.over && this.side === 'p' && this.afford('p', priceOf(c), costOf(c)) && this.p.board.some(u => u.id === c.id && (!onto || u === onto)); }
   /** 간식으로 양 떼에서 한 장 더 뽑을 수 없는 까닭. 되면 빈 글 */
   get fetchBlock(): string {
-    const m = this.p; if (this.over || this.side !== 'p') return '내 차례가 아니다.';
-    return !canPay(m.snacks, DRAW_PRICE) ? '간식이 모자란다.' : m.hand.length >= MAX_HAND ? '손이 가득 찼다.' : !m.deck.length && !m.gone.length ? '남은 양이 없다.' : '';
+    const m = this.p; if (this.over || this.side !== 'p') return '내 턴이 아니다.';
+    return !canPay(m.snacks, DRAW_PRICE) ? '간식이 부족하다.' : m.hand.length >= MAX_HAND ? '손패가 가득 찼다.' : !m.deck.length && !m.gone.length ? '남은 양이 없다.' : '';
   }
   /** 돌격할 때 들이받을 상대: 막아서는 하수인, 없으면 맨 왼쪽 하수인, 그마저 없으면 리더 */
   aim(u: Unit): number {
@@ -99,11 +99,11 @@ export class Battle {
   }
   /** 이번 차례에 낸 양을 손으로 되돌릴 수 없는 까닭. 되면 빈 글 */
   takeBlock(uid: number): string {
-    const m = this.p, u = m.board.find(x => x.uid === uid); if (this.over || this.side !== 'p' || !u) return '내 차례가 아니다.';
+    const m = this.p, u = m.board.find(x => x.uid === uid); if (this.over || this.side !== 'p' || !u) return '내 턴이 아니다.';
     if (u.n > 1) return '합친 양은 되돌릴 수 없다.';
-    if (!u.paid || !u.card) return '이번 차례에 손에서 낸 양만 되돌린다.';
-    if (u.card.sigils.some(k => ENTERS.includes(k))) return '나설 때 특기를 쓴 양은 되돌릴 수 없다.';
-    return m.hand.length >= MAX_HAND ? '손이 가득 찼다.' : total(m.snacks) + total(u.paid) > this.snackMax ? '간식 주머니에 돌려받을 자리가 없다.' : '';
+    if (!u.paid || !u.card) return '이번 턴에 소환한 양만 되돌릴 수 있다.';
+    if (u.card.sigils.some(k => ENTERS.includes(k))) return '소환될 때 특기를 쓴 양은 되돌릴 수 없다.';
+    return m.hand.length >= MAX_HAND ? '손패가 가득 찼다.' : total(m.snacks) + total(u.paid) > this.snackMax ? '간식 주머니에 돌려받을 자리가 없다.' : '';
   }
   /** 돌격하기 전에, 이번 차례에 낸 양을 손으로 되돌리고 낸 간식을 그대로 돌려받는다(응태) */
   takeBack(uid: number): Ev[] {
@@ -141,10 +141,10 @@ export class Battle {
   /** 지금 이 아이템을 못 쓰는 까닭. 쓸 수 있으면 빈 글 */
   itemBlock(id: ItemId): string {
     if (TARGET[id] === 'foe' && !this.e.board.length) return '고를 적 하수인이 없다.';
-    if (TARGET[id] === 'ally' && !this.p.board.length) return '먼저 양을 판에 세운다.';
-    if ((id === 'whistle' || id === 'scarecrow') && this.p.board.length >= MAX_BOARD) return '판이 가득 찼다.';
-    if (id === 'salt' && !this.p.board.length) return '먼저 양을 판에 세운다.';
-    if (id === 'bandage' && this.p.hp >= this.p.maxHp) return '체력이 가득하다.';
+    if (TARGET[id] === 'ally' && !this.p.board.length) return '필드에 아군이 없다.';
+    if ((id === 'whistle' || id === 'scarecrow') && this.p.board.length >= MAX_BOARD) return '필드가 가득 찼다.';
+    if (id === 'salt' && !this.p.board.length) return '필드에 아군이 없다.';
+    if (id === 'bandage' && this.p.hp >= this.p.maxHp) return '체력이 이미 최대다.';
     if (['yams', 'spuds', 'cobs', 'pouch', 'token'].includes(id) && total(this.p.snacks) >= this.snackMax) return '간식 주머니가 가득 찼다.';
     return '';
   }

@@ -4,7 +4,7 @@ import type { Card, Price, Tier, Unit } from '../sim/types';
 import { icon } from '../art/icons';
 import { artwork, fatness, plump, shadow } from '../art/portraits';
 import { bit, flames } from '../art/aura';
-import { el, tip } from './dom';
+import { el, rich, tip } from './dom';
 
 const badges = (c: Card | Unit, power = c.power): HTMLElement[] => { const d = CARDS[c.id], p = el('div', 'c-pow', String(power)), h = el('div', 'c-hp', String(Math.max(0, c.hp))); p.classList.toggle('up', power > d.power); h.classList.toggle('up', c.hp > d.hp); for (const n of [p, h]) n.classList.toggle('two', n.textContent!.length > 1); return [p, h]; };
 const marks = (c: Card | Unit): HTMLElement => { const e = el('div', 'c-sig', c.sigils.map(s => `<i>${icon(s)}</i>`).join('')); e.classList.toggle('many', c.sigils.length > 2); return e; };
@@ -64,7 +64,7 @@ export function peekEl(c: Card | Unit, power = c.power): HTMLElement {
   pic.append(...badges(c, power)); if (!('side' in c)) pic.append(cost(c));
   const title = d.name + ('n' in c && c.n > 1 ? ` ×${c.n}` : ''), name = el('div', 'c-name', title); name.classList.toggle('long', title.length > 6); e.append(pic, name);
   const text = el('div', 'peek-text'); e.append(text);
-  if (c.sigils.length) text.append(el('ul', '', c.sigils.map(s => `<li>${icon(s)}<span><b>${SIGILS[s].name}</b> ${SIGILS[s].text}</span></li>`).join('')));
+  if (c.sigils.length) text.append(el('ul', '', c.sigils.map(s => `<li>${icon(s)}<span><b>${SIGILS[s].name}</b> ${rich(SIGILS[s].text)}</span></li>`).join('')));
   if (total(c.fed)) text.append(el('div', 'fed', fedText(c))); if (d.quip && c.sigils.length < 2 && !total(c.fed)) text.append(el('p', '', `“${d.quip}”`)); return e;
 }
 /** 설명 문장. 화면 아래 설명칸에 쓴다. */

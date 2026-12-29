@@ -23,7 +23,7 @@ export class Rival {
   private get haste(): number { return 1 / (1 + Math.max(0, this.did - 1) * 0.35); }
   fresh(): void { this.did = 0; }
 
-  set(food: number): void { this.food = food; this.bones.innerHTML = `${icon('food')}<b>${food}</b>`; this.bones.dataset.tip = tip('상대의 먹이', '하수인을 데려올 때 쓴다.'); }
+  set(food: number): void { this.food = food; this.bones.innerHTML = `${icon('food')}<b>${food}</b>`; this.bones.dataset.tip = tip('적의 간식', '하수인을 소환할 때 쓴다.'); }
   /** 먹이를 하나씩 받는다 */
   async earn(n: number): Promise<void> { for (let i = 0; i < n; i++) { this.set(this.food + 1); this.tick(); await anim(this.bones, [{ translate: '0 -14px', scale: '1.3' }, { translate: '0 0', scale: '1' }], n > 4 ? 70 : 110); } }
   private pay(cost: number): void { this.set(Math.max(0, this.food - cost)); if (cost) void anim(this.bones, [{ scale: '1' }, { scale: '.7' }, { scale: '1' }], 180); }

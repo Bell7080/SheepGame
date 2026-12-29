@@ -1,4 +1,5 @@
 // 화면 공용 도구.
+import { PAINTED, icon, type IconId } from '../art/icons';
 export const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', html = ''): HTMLElementTagNameMap[K] => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
 /** 점검할 때 0으로 두면 연출을 건너뛴다. */
 export const clock = { speed: 1 };
@@ -75,11 +76,20 @@ export class Fx {
 const PIPS: readonly (readonly [number, number][])[] = [[], [[12, 12]], [[8, 16], [16, 8]], [[7.2, 16.8], [12, 12], [16.8, 7.2]], [[8, 8], [16, 8], [8, 16], [16, 16]], [[7.4, 7.4], [16.6, 7.4], [12, 12], [7.4, 16.6], [16.6, 16.6]], [[8, 7], [16, 7], [8, 12], [16, 12], [8, 17], [16, 17]]];
 const pipDie = (n: number, kind: string): string => `<svg class="pd${kind}" viewBox="0 0 24 24" role="img" aria-label="${n}"><rect x="2" y="2" width="20" height="20" rx="5.5"/>${PIPS[n].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${n === 1 ? 3.2 : n > 4 ? 2.1 : 2.5}"/>`).join('')}</svg>`;
 const DYE: Record<string, string> = { 고구마: ' d0', 감자: ' d1', 옥수수: ' d2' };
+/** 글 속에서 아이콘으로 바뀌는 말 */
+const SIGN: Record<string, IconId> = { 공격력: 'power', 체력: 'hp', 고구마: 'snack0', 감자: 'snack1', 옥수수: 'snack2' };
+/** 누르면 카드가 뜨는 이름과 그 하수인. '양'은 무엇이 나올지 몰라 뽑을 수 있는 양을 모두 보여 준다(ANY). 그림은 portraits의 paintIcons가 오려 둔다 */
+export const ANY = '*';
+const WHO: Record<string, { id: string; face: string }> = { 양: { id: ANY, face: 'dazed' }, '아기 양': { id: 'lamb', face: 'lamb' }, 허수아비: { id: 'scarecrow', face: 'scarecrow' } };
+const who = (name: string): string => { const w = WHO[name]; return `<span class="who" data-show="${w.id}" role="button"><img src="${PAINTED.get('u_' + w.face) ?? ''}" alt="" draggable="false">${name}</span>`; };
 /** 글 속의 [3]을 주사위 그림으로 바꾼다. 같은 문단에서 앞서 어느 간식 주사위인지 말했으면 그 주사위 색으로, 아니면 하얗게. 붙어 있는 주사위와 조사는 줄이 갈리지 않게 묶는다 */
 export function rich(text: string): string {
-  let kind = ''; return text.replace(/(고구마|감자|옥수수)|<\/p>|\[[1-6]\][^\s<]*/g, (w, name?: string) => {
-    if (name) { kind = DYE[name]; return w; } if (w === '</p>') { kind = ''; return w; }
+  let kind = ''; return text.replace(/\{([^}]+)\}((?: ?[+-]?\d+)?[^\s<{]*)|(피해를 \d+(?: 더)? 준다\.?)|(\d+)(?=마리|개|번|장|배|씩|,<br>)|<\/p>|\[[1-6]\][^\s<]*/g, (w, name?: string, rest?: string, hit?: string, n?: string) => {
+    if (hit) return `<span class="wi">${hit.replace(/\d+/, x => `<span class="n">${x}</span>`)}</span>`; if (n) return `<span class="n">${n}</span>`; if (w === '</p>') { kind = ''; return w; }
+    if (name) { kind = DYE[name] ?? kind; const tail = rest!.replace(/[+-]?\d+/, x => `<span class="n">${x}</span>`); return `<span class="wi">${WHO[name] ? who(name) : `<i class="sg" role="img" aria-label="${name}">${icon(SIGN[name])}</i>`}${tail}</span>`; }
     return `<span class="pds">${w.replace(/\[([1-6])\]/g, (_, n) => pipDie(+n, kind))}</span>`;
   });
 }
+/** 그림을 넣을 수 없는 자리에 쓰는 글 */
+export const plain = (text: string): string => text.replace(/[{}[\]]/g, '');
 export const tip = (name: string, text = '', tag = ''): string => `<b>${name}</b>${tag}${text ? `<p>${rich(text)}</p>` : ''}`;

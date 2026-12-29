@@ -53,7 +53,7 @@ export class BattleView {
   private readonly rival: Rival; private extra = 0; private waves = 0; private next: Ev[] = [];
   private readonly speech = el('div', 'speech'); private readonly intent = el('div', 'intent'); private readonly banner = el('div', 'banner');
   /** 이번 차례에 낸 양을 끌 때 손 자리에 뜨는 표시, 지금 그 위에 있는지 */
-  private readonly home = el('div', 'homezone', '손으로 되돌리기'); private homing = false;
+  private readonly home = el('div', 'homezone', '손패로 되돌리기'); private homing = false;
   /** 내 차례의 첫 주사위는 직접 던진다. lucky는 딱 맞춘 덤이 남았는지 */
   private toThrow = false; private lucky = false;
   private readonly gap = el('div', 'gap'); private readonly ghost = el('div', 'ghost');
@@ -74,18 +74,18 @@ export class BattleView {
 
   constructor(private readonly st: Stage, private readonly run: Run, readonly b: Battle, private readonly snd: Sound, private readonly coach: Coach | null = null) {
     this.tray = new DiceView(b.dice, snd);
-    this.rival = new Rival(() => this.st.scene, b.foe.id, () => snd.ui('tick')); snd.foe = b.foe.id; this.hp = { p: b.p.hp, e: b.e.hp }; this.bell = button('차례 마치기', 'endturn', () => void this.end());
+    this.rival = new Rival(() => this.st.scene, b.foe.id, () => snd.ui('tick')); snd.foe = b.foe.id; this.hp = { p: b.p.hp, e: b.e.hp }; this.bell = button('턴 종료', 'endturn', () => void this.end());
   }
 
   async play(): Promise<void> {
-    const s = await this.st.swap('battle'), fin = new Promise<void>(r => (this.done = r)); this.st.hud(this.run, !!this.coach);
+    const s = await this.st.swap('battle'), fin = new Promise<void>(r => (this.done = r)); this.st.drawable = () => { const { deck, gone } = this.b.p; return [...(deck.length ? deck : gone)].sort((a, c) => a.id.localeCompare(c.id)); }; this.st.hud(this.run, !!this.coach);
     for (const k of ['e', 'p'] as const) {
       const h = el('div', `leader s-${k}`), id = k === 'e' ? this.b.foe.id : 'boy';
       h.dataset.uid = String(LEADER[k]); h.append(face(id), el('div', 'l-hp', String(this.hp[k]))); h.style.left = HERO[k].x + 'px'; h.style.top = HERO[k].y + 'px';
       if (k === 'e') h.append(el('div', 'l-name', this.b.foe.name));
       this.heroes[k] = h; this.els.set(LEADER[k], h);
     }
-    this.more.innerHTML = `<b>한 장 더</b>${priceTag(DRAW_PRICE)}`; this.more.dataset.tip = tip('한 장 더', `아무 간식 ${DRAW_PRICE.any}: 양 떼에서 한 장 더 뽑는다.`);
+    this.more.innerHTML = `<b>한 장 더</b>${priceTag(DRAW_PRICE)}`; this.more.dataset.tip = tip('한 장 더', `아무 간식 ${DRAW_PRICE.any}개를 내고 {양} 1마리를 뽑는다.`);
     this.arrow.setAttribute('class', 'arrow'); this.arrow.setAttribute('viewBox', '0 0 1280 720');
     const lawn = board(this.run.region); if (lawn.classList.contains('t-meadow')) grow(lawn);
     s.append(lawn, this.ground, this.heroes.e, this.heroes.p, this.rival.bones, this.pocket, this.gate.el, this.more, this.bell, this.gap, this.home, this.hand, this.arrow, this.ghost, this.tray.el, this.fx.el, this.intent, this.speech, this.banner);
@@ -120,17 +120,17 @@ export class BattleView {
   }
   private snacks(now: Snacks): void {
     this.pocket.innerHTML = now.map((n, i) => `<i class="${n ? '' : 'used'}">${icon(`snack${i as 0 | 1 | 2}`)}<b>${n}</b></i>`).join('');
-    this.pocket.dataset.tip = tip(`간식 ${total(now)}/${this.b.snackMax}`, '양을 부를 때 준다. 남으면 모인다.');
+    this.pocket.dataset.tip = tip(`간식 ${total(now)}/${this.b.snackMax}`, '양을 소환할 때 쓴다. 남은 간식은 다음 턴에도 쓴다.');
   }
   private pile(): void {
-    const n = this.b.p.deck.length; this.gate.set(n); this.gate.el.dataset.tip = tip(`남은 양 ${n}마리`, `차례마다 ${this.b.has('twins') ? '두' : '한'} 마리씩 온다.`);
+    const n = this.b.p.deck.length; this.gate.set(n); this.gate.el.dataset.tip = tip(`남은 양 ${n}마리`, `턴마다 {양}을 ${this.b.has('twins') ? 2 : 1}마리씩 뽑는다.`);
   }
   /** 이어질 정해진 행동이 세울 하수인들 */
   private brought(): Unit[] { const out: Unit[] = []; for (const x of this.next) { if (x.t === 'draw' || x.t === 'play' || x.t === 'rush') break; if (x.t === 'summon' && x.side === 'e') out.push(x.unit); } return out; }
   /** 적 리더가 다음 차례에 할 일을 옆에 띄운다 */
   private tell(on: boolean): void {
     this.intent.classList.toggle('on', on); if (!on) return; const w = this.b.plan;
-    const does = [w.units ? `${w.units.map(id => CARDS[id].name).join(', ')} 등장.` : '', w.cheer ? `적 모두 힘 +${w.cheer[0]}${w.cheer[1] ? `, 체력 +${w.cheer[1]}` : ''}.` : '', w.heal ? `체력 +${w.heal}.` : '', w.draw ? '다음에 데려올 하수인을 하나 더 고른다.' : ''].filter(Boolean).join(' ');
+    const does = [w.units ? `${w.units.map(id => CARDS[id].name).join(', ')} 소환.` : '', w.cheer ? `모든 적 하수인이 {공격력}+${w.cheer[0]}${w.cheer[1] ? `, {체력}+${w.cheer[1]}` : ''}을 얻는다.` : '', w.heal ? `적 리더가 {체력}${w.heal}${w.heal === 3 ? '을' : '를'} 회복한다.` : '', w.draw ? '다음에 소환할 하수인을 하나 더 준비한다.' : ''].filter(Boolean).join(' ');
     this.intent.innerHTML = '<small>다음</small>'; this.intent.append(...(w.units ?? []).map(id => portrait(id))); if (w.cheer) this.intent.insertAdjacentHTML('beforeend', `<u class="star"></u><b>+${w.cheer[0]}</b>`); if (w.heal) this.intent.insertAdjacentHTML('beforeend', `${icon('hp')}<b>+${w.heal}</b>`); this.intent.append(w.name); this.intent.dataset.tip = tip(w.name, does);
   }
   /** 연출이 끝나면 규칙의 상태와 똑같이 맞춘다 */
@@ -158,14 +158,14 @@ export class BattleView {
     const more = mine && !this.b.fetchBlock && this.may('fetch'); any ||= more; this.more.disabled = !more;
     // 돌격할 차례를 미리 보여 준다
     if (mine) for (const u of this.b.p.board) if (u.acts > 0 && this.b.powerOf(u) > 0) this.els.get(u.uid)!.dataset.no = String(++no);
-    this.bell.disabled = !mine || !this.may('end'); this.bell.classList.toggle('charge', mine && no > 0); this.bell.classList.toggle('idle', !this.bell.disabled && !any); this.bell.innerHTML = mine ? `<b>${no ? '돌격!' : '차례 마치기'}</b>` : this.st.root.dataset.turn === 'e' ? '<b>상대 차례</b><small>누르고 있으면 빨리</small>' : '<b>…</b>';
+    this.bell.disabled = !mine || !this.may('end'); this.bell.classList.toggle('charge', mine && no > 0); this.bell.classList.toggle('idle', !this.bell.disabled && !any); this.bell.innerHTML = mine ? `<b>${no ? '돌격!' : '턴 종료'}</b>` : this.st.root.dataset.turn === 'e' ? '<b>적의 턴</b><small>누르고 있으면 빨리</small>' : '<b>…</b>';
     this.st.root.classList.toggle('placing', h?.k === 'card'); if (h?.k !== 'card') this.gap.classList.remove('on');
     if (h?.k !== 'item') this.arrow.replaceChildren();
   }
 
   // ───── 입력 ─────
   private listen(s: HTMLElement): void {
-    // 상대 차례에 누르고 있으면 연출이 빨라진다
+    // 적의 턴에 누르고 있으면 연출이 빨라진다
     const slow = () => { if (clock.speed === FAST) clock.speed = 1; }; s.addEventListener('pointerdown', () => { if (this.busy && this.st.root.dataset.turn === 'e' && clock.speed === 1) clock.speed = FAST; });
     for (const k of ['pointerup', 'pointercancel', 'blur']) addEventListener(k, slow); this.quiet = () => { slow(); for (const k of ['pointerup', 'pointercancel', 'blur']) removeEventListener(k, slow); };
     const of = (e: Event, q: string) => (e.target as HTMLElement).closest<HTMLElement>(q);
@@ -173,7 +173,7 @@ export class BattleView {
       if (this.busy || e.button) return; const p = this.stagePt(e), c = of(e, '.hcard'), u = of(e, '.unit,.leader');
       if (c) { const card = this.cards.find(x => x.uid === Number(c.dataset.uid))!; this.look(0); const twice = this.tap.uid === card.uid && e.timeStamp - this.tap.at < TWICE; this.tap = { uid: card.uid, at: e.timeStamp };
         if (this.held?.k === 'card' && this.held.card === card) { if (!twice) return this.drop(); this.drag = { ...p, moved: false, twice }; return; }
-        if (!this.b.canPlay(card) && !this.b.canStack(card)) { this.snd.ui('no'); void anim(c, [{ translate: '0 0' }, { translate: '-7px 0' }, { translate: '7px 0' }, { translate: '0 0' }], 200); this.st.hint(canPay(this.b.p.snacks, priceOf(card)) ? '판이 가득 찼다. 같은 양끼리 합치면 자리가 난다.' : '좋아하는 간식이 모자란다.'); return this.drop(); }
+        if (!this.b.canPlay(card) && !this.b.canStack(card)) { this.snd.ui('no'); void anim(c, [{ translate: '0 0' }, { translate: '-7px 0' }, { translate: '7px 0' }, { translate: '0 0' }], 200); this.st.hint(canPay(this.b.p.snacks, priceOf(card)) ? '필드가 가득 찼다. 같은 양끼리 합치면 자리가 난다.' : '간식이 부족하다.'); return this.drop(); }
         if (!this.mayUse(card)) { this.snd.ui('no'); return this.drop(); }
         this.held = { k: 'card', card }; this.drag = { ...p, moved: false }; this.snd.ui('pick'); this.glow(); return; }
       if (u) { const uid = Number(u.dataset.uid); if (u.classList.contains('target')) return void this.hit(uid);
@@ -267,7 +267,7 @@ export class BattleView {
     if (this.held?.k === 'item' && this.held.slot === slot) return this.drop();
     if (!this.may('item')) { this.snd.ui('no'); return; }
     const why = this.b.itemBlock(id); if (why) { this.drop(); this.snd.ui('no'); this.st.hint(why); return; }
-    if (TARGET[id]) { this.drop(); this.held = { k: 'item', id, slot }; this.snd.ui('tick'); this.glow(); this.st.hint(`<b>${ITEMS[id].name}</b> ${TARGET[id] === 'foe' ? '적 하수인을' : '내 양을'} 하나 고른다.`); this.coach?.did('item'); this.coach?.point(); return; }
+    if (TARGET[id]) { this.drop(); this.held = { k: 'item', id, slot }; this.snd.ui('tick'); this.glow(); this.st.hint(`<b>${ITEMS[id].name}</b> ${TARGET[id] === 'foe' ? '적 하수인을' : '아군을'} 하나 고른다.`); this.coach?.did('item'); this.coach?.point(); return; }
     this.held = null; void this.spendItem(slot);
   }
   private async spendItem(slot: number, target?: number): Promise<void> { const [id] = this.run.items.splice(slot, 1); this.coach?.did('target'); this.st.hud(this.run, !!this.coach); this.st.hint(''); await this.show(this.b.useItem(id, target)); }
@@ -330,7 +330,7 @@ export class BattleView {
   private async step(e: Ev): Promise<void> {
     const node = 'uid' in e ? this.els.get(e.uid) : undefined, at = 'uid' in e ? this.pos(e.uid) : { x: 640, y: 300 };
     switch (e.t) {
-      case 'turn': this.toThrow = this.hooking = e.side === 'p'; this.st.root.dataset.turn = e.side; this.glow(); await this.call(e.side === 'p' ? '내 차례' : '상대 차례', 'b-' + e.side); break;
+      case 'turn': this.toThrow = this.hooking = e.side === 'p'; this.st.root.dataset.turn = e.side; this.glow(); await this.call(e.side === 'p' ? '내 턴' : '적의 턴', 'b-' + e.side); break;
       case 'snack': {
         if (!e.got?.length) { this.snacks(e.now); break; }
         // 받은 간식을 하나씩 주머니에 넣는다
@@ -352,7 +352,7 @@ export class BattleView {
         const rest = this.next.findIndex(x => x.t !== 'draw' || x.side !== 'p'); this.coming = rest < 0 ? this.next.length : rest;
         this.count.p++; this.cards.push(e.card); this.layout(); const land = this.leap(e.card), more = this.coming; this.coming = 0; await (more ? wait(330) : land.then(() => { void this.gate.close(); })); break;
       }
-      case 'burn': if (e.side === 'p') { this.st.hint(`손이 가득 차서 ${CARDS[e.card.id].name}이 돌아갔다.`); await wait(300); } break;
+      case 'burn': if (e.side === 'p') { this.st.hint(`손패가 가득 차서 ${CARDS[e.card.id].name}이 돌아갔다.`); await wait(300); } break;
       case 'recycle': if (e.side === 'p') { await this.gate.open(); this.gate.bump(); this.num({ x: GATE.x - 30, y: GATE.y - 96 }, '돌아왔다!', 'good'); await wait(260); } break;
       case 'play': case 'summon': {
         const u: Unit = { ...e.unit, sigils: [...e.unit.sigils] }; let from: Pt = { x: this.pos(LEADER[e.side]).x, y: HERO[e.side].y };
@@ -445,8 +445,8 @@ export class BattleView {
     await anim(h, [{ transform: 'translate(-50%,-50%)' }, { transform: 'translate(-50%,-50%) rotate(-14deg) scale(1.15)', offset: 0.3 }, { transform: 'translate(-50%,60%) rotate(40deg) scale(.4)', opacity: 0 }], 900, { easing: 'ease-in', fill: 'forwards' });
     this.st.onItem = null; this.quiet();
     // 보상이 남았으면 이긴 것만 짧게 알리고 보상 창(reward.ts)으로 넘긴다
-    if (win && !(this.b.foe.trick && this.run.region + 1 >= PLAY_REGIONS)) { await this.call('이겼다!', 'b-p'); return this.done(); }
+    if (win && !(this.b.foe.trick && this.run.region + 1 >= PLAY_REGIONS)) { await this.call('승리!', 'b-p'); return this.done(); }
     const o = el('div', 'result ' + (win ? 'win' : 'lose')), herd = el('div', 'cheer'); for (const id of (win ? this.b.p.board : this.b.e.board).slice(0, 6).map(u => u.id)) herd.append(stand(id));
-    o.append(el('h2', '', win ? '이겼다!' : '졌다…'), herd, el('p', '', win ? `${this.b.foe.name}이 도망쳤다. 이제 고객님 댁이다.` : '양치기가 쓰러졌다. 오늘 밤은 여기까지.'), button(win ? '배달 마치기' : '끝내기', '', () => this.done())); this.st.scene.append(o);
+    o.append(el('h2', '', win ? '승리!' : '패배'), herd, el('p', '', win ? `${this.b.foe.name}이 도망쳤다. 이제 고객님 댁이다.` : '양치기 소년이 쓰러졌다. 오늘 밤은 여기까지.'), button(win ? '배달 마치기' : '끝내기', '', () => this.done())); this.st.scene.append(o);
   }
 }

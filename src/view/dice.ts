@@ -39,7 +39,7 @@ export class DiceView {
   private force = 0.5; private cut: (() => void) | null = null;
   /** 하나 더 굴릴 주사위를 고르는 중일 때, 고른 것을 받는다 */
   private pick: ((kind: SnackId | null) => void) | null = null;
-  private readonly skip = button('그냥 두기', 'small dice-skip', () => this.pick?.(null));
+  private readonly skip = button('건너뛰기', 'small dice-skip', () => this.pick?.(null));
 
   constructor(dice: readonly Die[], private readonly snd: Sound) {
     const scene = el('div', 'dice-scene'); this.board.append(piece('b_tray', W)); scene.append(this.board); this.meter.type = 'button'; this.meter.hidden = true; this.skip.hidden = true; this.el.append(scene, this.label, this.meter, this.skip);
@@ -72,7 +72,7 @@ export class DiceView {
   }
   private spot(i: number, count: number): Spot { const [x, y] = SPOTS[count][i], r = (n: number) => (Math.random() - 0.5) * n; return { x: x + r(34), y: y + r(44), angle: r(76) }; }
   private lay(dice: readonly Rolled[]): void {
-    this.about = tip('간식 주사위', `차례마다 한 번 던진다. 게이지를 꾹 누르다 노란 칸에서 떼면 간식 하나 더.${dice.map(d => `</p><p>${NAMES[d.id]} ${d.id === LAMB ? '아기 양이 나온다' : [...d.faces].sort((a, b) => a - b).map(v => `[${v}]`).join('')}`).join('')}`);
+    this.about = tip('간식 주사위', `턴마다 1번 굴린다. 게이지를 꾹 누르다 노란 칸에서 떼면 간식을 1개 더 받는다.${dice.map(d => `</p><p>${NAMES[d.id]} ${d.id === LAMB ? '아기 양이 나온다' : [...d.faces].sort((a, b) => a - b).map(v => `[${v}]`).join('')}`).join('')}`);
     for (const x of this.dice) x.e.remove(); this.dice = dice.map((d, i) => { const spot = this.spot(i, dice.length); return { spot, e: this.make(d, spot) }; }); this.board.append(...this.dice.map(x => x.e)); if (!this.open) this.el.dataset.tip = this.about;
   }
   private async show(): Promise<void> { if (this.open) return; this.open = true; delete this.el.dataset.tip; this.rush = false; this.el.classList.add('big'); await wait(180); }

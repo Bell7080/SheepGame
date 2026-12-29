@@ -30,6 +30,6 @@ export async function ending(st: Stage, run: Run): Promise<void> {
   const board = el('div', 'stats', stat(run.deck.length + '마리', win ? '배달한 양' : '기다리는 양') + stat(fed + '번', '먹인 특식') + stat(run.trip + '번째', win ? '만에 도착' : '배달에서 꺾임'));
   const note = win ? [el('p', 'review', `<b>${'★'.repeat(stars)}${'☆'.repeat(5 - stars)}</b> ${review(fed)}`)] : [];
   const left = UNLOCKS.filter(u => !run.known.has(u.id)), hint = left[run.trip % Math.max(1, left.length)];
-  const news = run.opened.length ? el('p', 'review', `새로 열린 양: ${run.opened.map(id => CARDS[id].name).join(', ')}`) : hint ? el('p', 'aside', `아직 못 만난 양이 있다: ${hint.text}`) : '';
+  const news = run.opened.length ? el('p', 'review', `새로 해금한 양: ${run.opened.map(id => CARDS[id].name).join(', ')}`) : hint ? el('p', 'aside', `해금 조건: ${hint.text}`) : '';
   return new Promise(done => s.append(el('div', 'logo', `<h1>${win ? '배달 완료' : '꺾였다'}</h1>`), herd, ...note, news, board, button(win ? '다음 배달' : '그래도 다시 일어난다', 'start', done)));
 }

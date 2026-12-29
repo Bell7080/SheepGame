@@ -18,14 +18,14 @@ interface Step { text: string; at: string; side: 'up' | 'left' | 'right' | 'down
   /** 함께 짚어 줄 곳 */
   also?: string }
 const STEPS: readonly Step[] = [
-  { side: 'up', at: '.purse.g-p', text: '주사위로 받은 간식이에요. 이걸로 양을 불러요!' },
+  { side: 'up', at: '.purse.g-p', text: '주사위로 받은 간식이에요. 이걸로 양을 소환해요!' },
   { side: 'up', at: '.hcard.can', want: 'play', card: 'dazed', text: '양은 고구마 2개예요. 반짝이는 자리로 끌어 보세요! 두 번 눌러도 돼요.' },
-  { side: 'left', at: '.endturn', want: 'end', text: '돌격을 눌러 주세요! 앞을 막은 까마귀부터 들이받아요.' },
+  { side: 'left', at: '.endturn', want: 'end', text: '돌격을 눌러 주세요! 앞을 막은 까마귀부터 공격해요.' },
   { side: 'up', at: '.hcard.can', also: '.unit.s-p', want: 'stack', card: 'dazed', text: '똑같은 양이 왔어요! 위에 포개 보세요.' },
-  { side: 'right', at: '.unit.s-p', text: '합체! 힘은 더하고, 체력은 큰 쪽만 남아요.' },
+  { side: 'right', at: '.unit.s-p', text: '합체! 공격력은 더하고, 체력은 큰 쪽만 남아요.' },
   { side: 'right', at: '.more', want: 'fetch', text: `간식이 남았네요? ${DRAW_PRICE.any}개로 한 장 더 뽑아요!` },
   { side: 'up', at: '.hcard.can', want: 'play', card: 'lamb', text: `저는 아무 간식 ${priceOf({ id: 'lamb' }).any}개면 돼요. 저도 내보내 주세요!` },
-  { side: 'down', at: '.potion.item', want: 'item', text: '두꺼비가 막아서네요? 이럴 땐 소모 아이템! 큰 가위를 눌러 주세요.' },
+  { side: 'down', at: '.potion.item', want: 'item', text: '두꺼비가 도발하네요? 이럴 땐 소모 아이템! 큰 가위를 눌러 주세요.' },
   { side: 'right', at: '.unit.s-e', want: 'target', text: '두꺼비를 싹둑! 소모 아이템은 한 번 쓰면 사라져요.' },
   { side: 'left', at: '.endturn', want: 'end', text: '앞이 비었어요! 리더 하트가 0이면 이겨요. 돌격!' },
 ];
