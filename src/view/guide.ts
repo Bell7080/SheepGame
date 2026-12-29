@@ -19,7 +19,7 @@ interface Step { text: string; at: string; side: 'up' | 'left' | 'right' | 'down
   also?: string }
 const STEPS: readonly Step[] = [
   { side: 'up', at: '.purse.g-p', text: '주사위로 받은 간식이에요. 이걸로 양을 불러요!' },
-  { side: 'up', at: '.hcard.can', want: 'play', card: 'dazed', text: '양은 고구마 2개예요. 반짝이는 자리로 끌어 보세요!' },
+  { side: 'up', at: '.hcard.can', want: 'play', card: 'dazed', text: '양은 고구마 2개예요. 반짝이는 자리로 끌어 보세요! 두 번 눌러도 돼요.' },
   { side: 'left', at: '.endturn', want: 'end', text: '돌격을 눌러 주세요! 앞을 막은 까마귀부터 들이받아요.' },
   { side: 'up', at: '.hcard.can', also: '.unit.s-p', want: 'stack', card: 'dazed', text: '똑같은 양이 왔어요! 위에 포개 보세요.' },
   { side: 'right', at: '.unit.s-p', text: '합체! 힘은 더하고, 체력은 큰 쪽만 남아요.' },
