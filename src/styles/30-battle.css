@@ -42,7 +42,9 @@
 .cheer{display:flex}.cheer .portrait{width:140px;height:120px;animation:hop .3s infinite alternate}.cheer .portrait:nth-child(even){animation-delay:-.15s}
 /* 간식 주사위 판. 크게 열렸을 때가 제 크기이고 평소에는 줄여 둔다. 주사위 한 변은 --d */
 .tray{--d:58px;position:absolute;left:22px;bottom:26px;width:560px;height:377px;transform:scale(.4);transform-origin:left bottom;z-index:5;color:#fff;transition:transform .22s cubic-bezier(.3,1.3,.5,1)}
-.tray.big{transform:translate(396px,-196px) scale(.8);z-index:29}.tray.hookable{transform:scale(.56);z-index:20}
+.tray.big{transform:translate(396px,-196px) scale(.8);z-index:29}.tray.big.aim{transform:translate(396px,-262px) scale(.8)}.tray.hookable{transform:scale(.56);z-index:20}
+.tray::before{content:'';position:absolute;inset:-1200px;background:#160b1f;opacity:0;transition:opacity .2s;pointer-events:none}.tray.dusk::before{opacity:.5}
+.tray.charge .die{animation:rattle .09s infinite alternate}.tray.charge .die:nth-child(odd){animation-delay:-.05s}@keyframes rattle{from{translate:calc(var(--at,0)*-4px) calc(var(--at,0)*2px)}to{translate:calc(var(--at,0)*4px) calc(var(--at,0)*-3px) calc(var(--at,0)*10px)}}
 .tray-label{position:absolute;left:-60px;right:-60px;top:-34px;text-align:center;font-size:48px;line-height:1.2;white-space:nowrap;-webkit-text-stroke:13px #1c1418;paint-order:stroke fill;pointer-events:none}.tray.big .tray-label{top:-40px;font-size:46px;-webkit-text-stroke:11px #1c1418}.tray.hookable .tray-label{font-size:40px;color:#ffe27a}
 .dice-scene{position:absolute;inset:0;perspective:1150px;perspective-origin:50% 38%}
 .board{position:absolute;left:0;top:0;width:560px;height:377px;transform:rotateX(20deg);transform-style:preserve-3d}
@@ -90,7 +92,7 @@
 /* 이번 차례에 낸 양을 손으로 되돌리는 자리 */
 .homezone{position:absolute;left:262px;right:150px;top:574px;height:134px;display:flex;align-items:center;padding-left:26px;z-index:21;border:6px dashed #fff6e6;border-radius:34px 28px 36px 26px;background:#160b1f8c;color:#fff;font-size:30px;-webkit-text-stroke:8px #1c1418;paint-order:stroke fill;opacity:0;transition:opacity .12s;pointer-events:none}.homezone.on{opacity:1}.homezone.hot{border-color:#ffd23f;background:#7a4a12b0;color:#ffe27a}
 /* 주사위를 던지는 게이지 */
-.meter{position:absolute;left:50%;top:44px;width:480px;height:300px;margin-left:-240px;padding:0;border:0;background:none;color:#fff;font:inherit;cursor:pointer}.meter[hidden]{display:none}.meter:disabled{cursor:default;color:#fff}.tray.big{touch-action:none}
+.meter{position:absolute;left:50%;top:376px;width:480px;height:300px;margin-left:-240px;padding:0;border:0;background:none;color:#fff;font:inherit;cursor:pointer}.meter[hidden]{display:none}.meter:disabled{cursor:default;color:#fff}.tray.big{touch-action:none}
 .meter .arch{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.meter .fill{stroke-dasharray:calc(var(--at,0)*100) 200}.meter .sweet{transform-box:fill-box;transform-origin:50%}.meter.good .sweet{animation:sway .16s 3 alternate}
 .meter .runner{transform:rotate(calc(var(--at,0)*2*var(--spread) - var(--spread)))}.meter .hop{transform-box:fill-box;transform-origin:50% 90%}.meter.held .hop{animation:hop .2s infinite alternate ease-out}.meter.good .hop{animation:hop .12s 4 alternate}@keyframes hop{to{transform:translateY(-9px) rotate(-7deg)}}@keyframes sway{to{transform:scale(1.18) rotate(4deg)}}
 .meter text{font-size:34px;text-anchor:middle;dominant-baseline:middle;fill:#ffcf3f;stroke:#1c1418;stroke-width:9px;paint-order:stroke;stroke-linejoin:round}
