@@ -2,7 +2,7 @@
 import { Battle } from './battle';
 import { makeCard } from './cards';
 import { Rng } from './rng';
-import type { Leader } from './types';
+import type { ItemId, Leader } from './types';
 
 /** 늘 고구마 2, 감자 2, 옥수수 1이 나오는 주사위 */
 class Loaded extends Rng {
@@ -13,9 +13,11 @@ class Loaded extends Rng {
 }
 const DUMMY: Leader = {
   id: 'scarecrow', name: '연습용 허수아비', bulk: 0, gang: ['chick'], style: '', deck: [], hello: '',
-  open: ['chick'], heavy: 'chick', plan: [{ name: '까악', units: ['chick'] }],
+  open: ['chick'], heavy: 'chick', plan: [{ name: '떡하니', units: ['toad'] }],
 };
-/** 첫 차례에는 앞을 막은 까마귀만 쓰러뜨리고, 둘째 차례에 합친 양 6과 아기 양 1로 끝낸다 */
+/** 튜토리얼에서 쥐고 있는 소모 아이템. 첫 배달에 들고 나서는 것과 같다 */
+export const LESSON_ITEMS: readonly ItemId[] = ['shears'];
+/** 첫 차례에는 앞을 막은 까마귀만 쓰러뜨린다. 둘째 차례에는 새로 막아선 두꺼비를 큰 가위로 치우고 합친 양 6과 아기 양 1로 끝낸다 */
 const DUMMY_HP = 7;
 
 export function lesson(): Battle {
