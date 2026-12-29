@@ -10,12 +10,13 @@ import { face, has, plump, portrait, stand } from '../art/portraits';
 import { board } from '../art/scenes';
 import { grow } from './meadow';
 import { Fx, anim, button, clock, el, wait, tip } from './dom';
-import { handEl, peekEl, priceTag, refreshUnit, unitEl } from './card';
+import { PEEK_W, fitPeek, handEl, peekEl, priceTag, refreshUnit, unitEl } from './card';
 import { DiceView } from './dice';
 import type { Stage } from './stage';
 import { FOE_LINES, type Cue } from './foes';
 import type { Coach, Deed } from './guide';
 import { Rival } from './rival';
+import { Gate } from './gate';
 import { finisher } from './finisher';
 import { act, warm } from '../rig/live';
 import { hop, talkBox, typeOut, type Say, type Typing } from './talk';
@@ -23,11 +24,11 @@ import { hop, talkBox, typeOut, type Say, type Typing } from './talk';
 interface Pt { x: number; y: number }
 /** 무대(1280×720) 좌표. 줄은 하수인 한가운데 y */
 const ROW: Record<Side, number> = { e: 218, p: 372 }, HERO: Record<Side, Pt> = { e: { x: 640, y: 82 }, p: { x: 640, y: 498 } }, GAP = 150;
-const HAND_Y = 644, DECK: Record<Side, Pt> = { p: { x: 1196, y: 640 }, e: { x: 1196, y: 60 } };
+const HAND_Y = 644, GATE: Pt = { x: 1184, y: 630 };
 /** 리더마다 한 글자를 말하는 시간. 적지 않으면 52 */
 const PACE: Record<string, number> = { rookie: 68, weasel: 66, cat: 108, king: 100, crow: 76, fox: 94, bear: 104, manager: 90, snake: 90 };
 /** 싸우는 중의 한마디 사이에 두는 시간, 내 차례에 이만큼 가만히 있으면 말을 건다 */
-const MOOD: Partial<Record<Cue, string>> = { draw: 'joy', fuse: 'joy', greed: 'joy', idle: 'joy', fat: 'fear', low: 'rage' };
+const MOOD: Partial<Record<Cue, string>> = { fuse: 'joy', greed: 'joy', idle: 'joy', fat: 'fear', low: 'rage' };
 const FAST = 3, QUIET = 5000, IDLE = 25000;
 /** 끌던 양을 이보다 아래에 놓으면 손으로 되돌린다 */
 const HOME_Y = 570;
@@ -44,9 +45,10 @@ export class BattleView {
   private readonly ground = el('div', 'ground2'); private readonly hand = el('div', 'hand');
   private readonly heroes = {} as Record<Side, HTMLElement>;
   private readonly pocket = el('div', 'purse g-p');
-  private readonly heap = el('div', 'herdpile h-p');
-  /** 적 리더의 패와 앞발. extra는 이번 차례의 정해진 행동에 드는 먹이, waves는 그 행동으로 낼 패의 수 */
-  private readonly rival: Rival; private extra = 0; private waves = 0; private drew = 0; private next: Ev[] = [];
+  /** 내 양 떼(덱)의 문. coming은 이어서 문을 나설 양의 수로, 손의 자리를 미리 비워 둔다 */
+  private readonly gate = new Gate(); private coming = 0;
+  /** 적 리더의 손과 먹이. extra는 이번 차례의 정해진 행동에 드는 먹이, waves는 그 행동으로 놓을 하수인의 수 */
+  private readonly rival: Rival; private extra = 0; private waves = 0; private next: Ev[] = [];
   private readonly speech = el('div', 'speech'); private readonly intent = el('div', 'intent'); private readonly banner = el('div', 'banner');
   /** 이번 차례에 낸 양을 끌 때 손 자리에 뜨는 표시, 지금 그 위에 있는지 */
   private readonly home = el('div', 'homezone', '손으로 되돌리기'); private homing = false;
@@ -84,8 +86,8 @@ export class BattleView {
     this.more.innerHTML = `<b>한 장 더</b>${priceTag(DRAW_PRICE)}`; this.more.dataset.tip = tip('한 장 더', `아무 간식 ${DRAW_PRICE.any}: 양 떼에서 한 장 더 뽑는다.`);
     this.arrow.setAttribute('class', 'arrow'); this.arrow.setAttribute('viewBox', '0 0 1280 720');
     const lawn = board(this.run.region); if (lawn.classList.contains('t-meadow')) grow(lawn);
-    s.append(lawn, this.ground, this.heroes.e, this.heroes.p, this.rival.bones, this.rival.fan, this.pocket, this.heap, this.more, this.bell, this.gap, this.home, this.hand, this.arrow, this.ghost, this.tray.el, this.fx.el, this.intent, this.speech, this.banner);
-    this.listen(s); this.st.onItem = i => this.useItem(i); this.snacks([0, 0, 0]); this.rival.set(0, 0); this.pile();
+    s.append(lawn, this.ground, this.heroes.e, this.heroes.p, this.rival.bones, this.pocket, this.gate.el, this.more, this.bell, this.gap, this.home, this.hand, this.arrow, this.ghost, this.tray.el, this.fx.el, this.intent, this.speech, this.banner);
+    this.listen(s); this.st.onItem = i => this.useItem(i); this.snacks([0, 0, 0]); this.rival.set(0); this.pile();
     if (this.coach) { this.coach.onNext = () => this.glow(); this.coach.slot = () => ({ x: this.rows.p.length ? this.xOf('p', this.rows.p.length) : 640, y: ROW.p }); s.append(button('튜토리얼 건너뛰기', 'small skip', () => this.leave())); }
     void anim(this.heroes.e, [{ transform: 'translate(-50%,-50%) scale(2.2)', opacity: 0 }, { transform: 'translate(-50%,-50%)', opacity: 1 }], 520);
     await wait(420); await this.speak(FOE_LINES[this.b.foe.id]?.hello ?? (this.b.foe.hello ? [this.b.foe.hello] : []));
@@ -111,7 +113,7 @@ export class BattleView {
   // ───── 그리기 ─────
   private layout(): void {
     for (const s of ['p', 'e'] as const) this.rows[s].forEach((u, i) => { const e = this.els.get(u.uid); if (!e) return; e.style.left = this.xOf(s, i) + 'px'; e.style.top = ROW[s] + 'px'; refreshUnit(e, u, this.power(u)); });
-    const n = this.cards.length, step = Math.min(108, 700 / Math.max(1, n));
+    const n = this.cards.length + this.coming, step = Math.min(108, 700 / Math.max(1, n));
     this.cards.forEach((c, i) => { let e = this.faces.get(c.uid); if (!e) { e = handEl(c); this.faces.set(c.uid, e); this.hand.append(e); } const o = i - (n - 1) / 2; e.style.left = 640 + o * step + 'px'; e.style.top = HAND_Y + Math.abs(o) * 3 + 'px'; e.style.setProperty('--r', o * 1.6 + 'deg'); e.style.zIndex = String(i + 1); });
   }
   private snacks(now: Snacks): void {
@@ -119,24 +121,21 @@ export class BattleView {
     this.pocket.dataset.tip = tip(`간식 ${total(now)}/${this.b.snackMax}`, '양을 부를 때 준다. 남으면 모인다.');
   }
   private pile(): void {
-    const p = this.b.p; this.heap.innerHTML = `<b>${p.deck.length}</b><small>양 떼</small>`; this.heap.dataset.tip = tip(`남은 양 ${p.deck.length}마리`, `차례마다 ${this.b.has('twins') ? '두' : '한'} 마리씩 온다.`);
-    if (!this.heap.querySelector('.portrait')) this.heap.prepend(stand('dazed'));
+    const n = this.b.p.deck.length; this.gate.set(n); this.gate.el.dataset.tip = tip(`남은 양 ${n}마리`, `차례마다 ${this.b.has('twins') ? '두' : '한'} 마리씩 온다.`);
   }
-  /** 다음 차례의 정해진 행동에 쓰려고 미리 쥐고 있는 패의 수 */
-  private get reserve(): number { return this.b.over ? 0 : this.b.plan.units?.length ?? 1; }
   /** 이어질 정해진 행동이 세울 하수인들 */
   private brought(): Unit[] { const out: Unit[] = []; for (const x of this.next) { if (x.t === 'draw' || x.t === 'play' || x.t === 'rush') break; if (x.t === 'summon' && x.side === 'e') out.push(x.unit); } return out; }
   /** 적 리더가 다음 차례에 할 일을 옆에 띄운다 */
   private tell(on: boolean): void {
     this.intent.classList.toggle('on', on); if (!on) return; const w = this.b.plan;
-    const does = [w.units ? `${w.units.map(id => CARDS[id].name).join(', ')} 등장.` : '', w.cheer ? `적 모두 힘 +${w.cheer[0]}${w.cheer[1] ? `, 체력 +${w.cheer[1]}` : ''}.` : '', w.heal ? `체력 +${w.heal}.` : '', w.draw ? '한 장 더 뽑는다.' : ''].filter(Boolean).join(' ');
+    const does = [w.units ? `${w.units.map(id => CARDS[id].name).join(', ')} 등장.` : '', w.cheer ? `적 모두 힘 +${w.cheer[0]}${w.cheer[1] ? `, 체력 +${w.cheer[1]}` : ''}.` : '', w.heal ? `체력 +${w.heal}.` : '', w.draw ? '다음에 데려올 하수인을 하나 더 고른다.' : ''].filter(Boolean).join(' ');
     this.intent.innerHTML = '<small>다음</small>'; this.intent.append(...(w.units ?? []).map(id => portrait(id))); if (w.cheer) this.intent.insertAdjacentHTML('beforeend', `<u class="star"></u><b>+${w.cheer[0]}</b>`); if (w.heal) this.intent.insertAdjacentHTML('beforeend', `${icon('hp')}<b>+${w.heal}</b>`); this.intent.append(w.name); this.intent.dataset.tip = tip(w.name, does);
   }
   /** 연출이 끝나면 규칙의 상태와 똑같이 맞춘다 */
   private sync(): void {
     const copy = (u: Unit): Unit => ({ ...u, sigils: [...u.sigils] });
     for (const s of ['p', 'e'] as const) { this.rows[s] = this.b.camp(s).board.map(copy); this.hp[s] = this.b.camp(s).hp; this.count[s] = this.b.camp(s).hand.length; this.heroes[s].querySelector('.l-hp')!.textContent = String(Math.max(0, this.hp[s])); }
-    this.snacks(this.b.p.snacks); this.rival.set(this.b.e.hand.length + this.reserve, this.b.e.food);
+    this.snacks(this.b.p.snacks); this.rival.set(this.b.e.food);
     const live = new Set([...this.rows.p, ...this.rows.e].map(u => u.uid));
     for (const [uid, e] of this.els) if (uid > 0 && !live.has(uid)) { e.remove(); this.els.delete(uid); }
     for (const u of [...this.rows.p, ...this.rows.e]) if (!this.els.has(u.uid)) this.addUnit(u);
@@ -239,8 +238,8 @@ export class BattleView {
     if (uid === this.peekFor || this.coach || inHand && this.busy) return; // 튜토리얼의 말과 구르는 주사위를 가리지 않는다
     this.peekFor = uid; this.peek?.remove(); this.peek = null; if (!uid) return;
     const c = inHand ? this.cards.find(x => x.uid === uid) : this.unit(uid); if (!c) return; const e = peekEl(c, inHand ? c.power : this.power(c as Unit)); e.style.visibility = 'hidden'; this.st.scene.append(e); this.peek = e;
-    const x = inHand ? parseFloat(this.faces.get(uid)!.style.left) : this.pos(uid).x, w = 272;
-    if (inHand) { e.style.left = Math.max(10, Math.min(1270 - w, x - w / 2)) + 'px'; e.style.bottom = '150px'; } else { e.style.left = (x > 700 ? x - w - 84 : x + 84) + 'px'; e.style.top = Math.max(12, Math.min(708 - e.offsetHeight, this.pos(uid).y - e.offsetHeight / 2)) + 'px'; e.classList.add('slow'); }
+    const x = inHand ? parseFloat(this.faces.get(uid)!.style.left) : this.pos(uid).x, w = PEEK_W; fitPeek(e);
+    if (inHand) { e.style.left = Math.max(10, Math.min(1270 - w, x - w / 2)) + 'px'; e.style.bottom = '158px'; } else { e.style.left = (x > 700 ? x - w - 84 : x + 84) + 'px'; e.style.top = Math.max(56, Math.min(708 - e.offsetHeight, this.pos(uid).y - e.offsetHeight / 2)) + 'px'; e.classList.add('slow'); }
     e.style.visibility = '';
   }
 
@@ -291,14 +290,14 @@ export class BattleView {
   }
   private num(p: Pt, text: string, cls: string): void { if (!clock.speed) return; const e = el('div', 'num ' + cls, text); e.style.left = p.x + 'px'; e.style.top = p.y + 'px'; this.st.scene.append(e); void anim(e, [{ transform: 'translate(-50%,-50%) scale(.4)' }, { transform: 'translate(-50%,-50%) scale(1.25)', offset: 0.2 }, { transform: 'translate(-50%,-50%) scale(1)', offset: 0.7, opacity: 1 }, { transform: 'translate(-50%,-90%)', opacity: 0 }], 900, { easing: 'ease-out' }).then(() => e.remove()); }
   private async show(evs: Ev[]): Promise<void> {
-    this.busy = true; this.coach?.hide(); this.drew = 0; this.waves = 0; this.extra = 0; this.rival.fresh(); clearTimeout(this.boring); this.look(0); this.glow(); this.layout(); if (evs.some(e => e.t === 'turn')) this.tell(false);
+    this.busy = true; this.coach?.hide(); this.waves = 0; this.extra = 0; this.rival.fresh(); clearTimeout(this.boring); this.look(0); this.glow(); this.layout(); if (evs.some(e => e.t === 'turn')) this.tell(false);
     for (let i = 0; !this.left; i++) {
       if (this.hooking && (i >= evs.length || AFTER_DICE.includes(evs[i].t)) && !evs.slice(i).some(x => x.t === 'roll')) { await this.again(evs, i); if (this.left) return; }
       if (i >= evs.length) break;
       const e = evs[i], _ = (this.next = evs.slice(i + 1)), soft = (x?: Ev) => x?.t === 'hurt' || x?.t === 'shield' || x?.t === 'buff'; this.snd.play(e); if (['turn', 'draw', 'recycle', 'over', 'burn'].includes(e.t)) await this.tray.close(); await this.step(e); if (this.lucky && e.t === 'roll') this.bonus(evs, i); if (soft(e) && !soft(evs[i + 1])) await wait(280);
     }
     if (this.left) return; await this.tray.close();
-    this.busy = false; this.sync(); this.tell(!this.b.over); if (!this.b.over) { this.coach?.point(); this.boring = window.setTimeout(() => { if (this.speech.isConnected && !this.busy) this.quip('idle'); }, IDLE); }
+    void this.gate.close(); this.busy = false; this.sync(); this.tell(!this.b.over); if (!this.b.over) { this.coach?.point(); this.boring = window.setTimeout(() => { if (this.speech.isConnected && !this.busy) this.quip('idle'); }, IDLE); }
     if (this.b.over) { this.busy = true; this.glow(); await this.finale(); }
   }
   /** 갈고리 지팡이: 이번 차례에 구를 것이 다 구른 뒤, 그 자리에서 하나 더 굴릴 주사위를 고른다. 고르면 그 일을 at번째에 끼워 넣는다 */
@@ -310,6 +309,15 @@ export class BattleView {
   private bonus(evs: Ev[], from: number): void {
     this.lucky = false; const more = this.b.luck(); if (!more.some(x => x.t === 'snack' && x.got?.length)) return;
     let at = from; evs.forEach((x, k) => { if (k > at && x.t === 'roll') at = k; }); evs.splice(at + 1, 0, ...more); this.num({ x: 640, y: 128 }, '딱 맞췄다! 간식 +1', 'name');
+  }
+  /** 문이 열리고 양이 슉 튀어나와, 손에 닿는 순간 카드가 된다 */
+  private async leap(c: Card): Promise<void> {
+    const f = this.faces.get(c.uid)!; if (!clock.speed) return; f.style.opacity = '0'; await this.gate.open();
+    const x = parseFloat(f.style.left), dx = GATE.x - x, dy = GATE.y + 14 - HAND_Y, m = el('div', 'leaper'), at = (tx: number, ty: number, more: string): string => `translate(calc(-50% + ${tx}px),calc(-50% + ${ty}px)) ${more}`;
+    m.append(plump(c.id, c.fed)); m.style.left = x + 'px'; m.style.top = HAND_Y + 'px'; this.st.scene.append(m); this.gate.bump(); this.snd.ui('tick');
+    if (clock.speed) this.fx.puff(GATE.x - 10, GATE.y + 52, 7, '#fff3e2', { flat: 0.4, up: 14, r: 10 });
+    await anim(m, [{ transform: at(dx, dy, 'scale(.4)'), easing: 'ease-out' }, { transform: at(dx - 14, dy + 12, 'scale(1.15,.82)'), offset: 0.24, easing: 'ease-out' }, { transform: at(dx * 0.5, Math.min(dy, 0) - 118, 'scale(.96,1.08) rotate(-13deg)'), offset: 0.62, easing: 'ease-in' }, { transform: at(0, 0, 'scale(1.05,.95) rotate(4deg)') }], 470, { easing: 'linear' });
+    m.remove(); f.style.opacity = ''; this.fx.puff(x, HAND_Y + 20, 6, '#fff', { r: 9 }); await anim(f, [{ scale: '.6' }, { scale: '1.1', offset: 0.55 }, { scale: '1' }], 200);
   }
   private async step(e: Ev): Promise<void> {
     const node = 'uid' in e ? this.els.get(e.uid) : undefined, at = 'uid' in e ? this.pos(e.uid) : { x: 640, y: 300 };
@@ -327,33 +335,30 @@ export class BattleView {
       case 'food': {
         if (!this.waves && this.next.some(x => x.t === 'wave')) {
           // 차례 처음: 정해진 행동에 드는 만큼을 얹어 한꺼번에 받는 것처럼 보여 준다
-          const w = this.brought(); this.waves = w.length; this.extra = w.reduce((n, u) => n + CARDS[u.id].cost, 0) || 1; this.rival.set(this.rival.cards, 0); await this.rival.earn(Math.min(12, e.now + this.extra));
-        } else this.rival.set(this.rival.cards, e.now + this.extra);
+          const w = this.brought(); this.waves = w.length; this.extra = w.reduce((n, u) => n + CARDS[u.id].cost, 0) || 1; this.rival.set(0); await this.rival.earn(Math.min(12, e.now + this.extra));
+        } else this.rival.set(e.now + this.extra);
         break;
       }
       case 'draw': {
-        if (e.side === 'e') {
-          // 다음 차례에 낼 패까지 이때 함께 뽑는다
-          const more = this.drew++ ? 1 : 1 + this.reserve; if (this.drew > 1 && this.st.root.dataset.turn === 'e') this.quip('draw', 2200); else if (more > 2) this.quip('draw'); await this.rival.draw(more); break;
-        }
-        this.count.p++;
-        this.cards.push(e.card); this.layout(); const x = this.faces.get(e.card.uid)!; await anim(x, [{ translate: `${DECK.p.x - parseFloat(x.style.left)}px ${DECK.p.y - HAND_Y}px`, scale: '.3', opacity: 0 }, { translate: '0 0', scale: '1', opacity: 1 }], 300); break;
+        if (e.side === 'e') break; // 적은 패를 쥐지 않는다. 무엇을 데려올지는 규칙만 안다
+        const rest = this.next.findIndex(x => x.t !== 'draw' || x.side !== 'p'); this.coming = rest < 0 ? this.next.length : rest;
+        this.count.p++; this.cards.push(e.card); this.layout(); const land = this.leap(e.card), more = this.coming; this.coming = 0; await (more ? wait(330) : land.then(() => { void this.gate.close(); })); break;
       }
       case 'burn': if (e.side === 'p') { this.st.hint(`손이 가득 차서 ${CARDS[e.card.id].name}이 돌아갔다.`); await wait(300); } break;
-      case 'recycle': if (e.side === 'p') { this.num(DECK.p, '돌아왔다!', 'good'); await wait(260); } break;
+      case 'recycle': if (e.side === 'p') { await this.gate.open(); this.gate.bump(); this.num({ x: GATE.x - 30, y: GATE.y - 96 }, '돌아왔다!', 'good'); await wait(260); } break;
       case 'play': case 'summon': {
         const u: Unit = { ...e.unit, sigils: [...e.unit.sigils] }; let from: Pt = { x: this.pos(LEADER[e.side]).x, y: HERO[e.side].y };
         const foe = e.side === 'e' && (e.t === 'play' || this.waves > 0), low = CARDS[u.id].cost;
-        if (foe) { const w = e.t === 'summon', n = this.rows.e.length; if (w) { this.waves--; this.extra -= low; } hop(this.heroes.e.querySelector('.face')); await this.rival.put({ x: this.xOf('e', e.at, n + 1), y: ROW.e }, portrait(u.id), w ? low : 0, u.power >= 3); }
+        if (foe) { const w = e.t === 'summon', n = this.rows.e.length; if (w) { this.waves--; this.extra -= low; } hop(this.heroes.e.querySelector('.face')); await this.rival.put({ x: this.xOf('e', e.at, n + 1), y: ROW.e - 11 }, portrait(u.id), w ? low : 0, u.power >= 5); }
         if (e.t === 'play') { this.count[e.side]--; if (e.side === 'p') { const f = this.faces.get(e.card.uid); if (f) from = { x: parseFloat(f.style.left), y: HAND_Y }; f?.remove(); this.faces.delete(e.card.uid); this.cards = this.cards.filter(c => c.uid !== e.card.uid); } this.pile(); }
         this.rows[e.side].splice(e.at, 0, u); const x = this.addUnit(u); this.layout(); const p = this.pos(u.uid), big = u.power >= 5;
-        if (foe) { this.fx.puff(p.x, p.y + 46, big ? 16 : 10, '#fff3e2', { flat: 0.35, up: 10 }); this.shake(big ? 8 : 3); await anim(x, [{ transform: 'translate(-50%,-50%) scale(1.3,.6)' }, { transform: 'translate(-50%,-62%) scale(.9,1.18)' }, { transform: 'translate(-50%,-50%)' }], 230); break; }
+        if (foe) { this.fx.puff(p.x, p.y + 46, big ? 16 : 10, '#fff3e2', { flat: 0.35, up: 10 }); this.shake(big ? 8 : 2); void anim(x, [{ transform: 'translate(-50%,-50%) scale(1.3,.6)' }, { transform: 'translate(-50%,-62%) scale(.9,1.18)' }, { transform: 'translate(-50%,-50%)' }], 230); await wait(big ? 200 : 90); break; }
         await anim(x, [{ transform: `translate(calc(-50% + ${from.x - p.x}px),calc(-50% + ${from.y - p.y}px)) scale(.5)`, opacity: 0.3 }, { transform: 'translate(-50%,-85%) scale(1.25)', opacity: 1, offset: 0.65 }, { transform: 'translate(-50%,-50%) scale(1.16,.8)', offset: 0.85 }, { transform: 'translate(-50%,-50%)' }], e.t === 'summon' ? 300 : 420, { easing: 'ease-in-out' });
         this.fx.puff(p.x, p.y + 46, big ? 14 : 8, '#fff3e2', { flat: 0.35, up: 10 }); if (big) this.shake(7); await wait(e.t === 'summon' ? 50 : 140); break;
       }
       case 'wave': if (!this.told.wave || Math.random() < 0.4) this.quip('wave'); {
-        // 하수인을 세우지 않는 행동도 패 한 장을 내는 것으로 보여 준다
-        if (!this.brought().length) { const f = el('b', '', e.name); this.extra = 0; await this.rival.put({ x: 640, y: 214 }, f, 1, true); }
+        // 하수인을 세우지 않는 행동은 손으로 판을 톡톡 두드린다
+        if (!this.brought().length) { this.extra = 0; await this.rival.put({ x: 775, y: 196 }, null, 1); }
         act(this.heroes.e, 'attack', 260); this.num({ x: 640, y: 158 }, e.name.replace(/!$/, '') + '!', 'name'); void anim(this.heroes.e, [{ transform: 'translate(-50%,-50%)' }, { transform: 'translate(-50%,-50%) scale(1.16)' }, { transform: 'translate(-50%,-50%)' }], 320); await wait(320); break;
       }
       case 'rush': act(this.heroes[e.side], e.side === 'p' ? 'attack' : 'rage', e.side === 'p' ? 500 : 1300); await this.call('돌격!', 'b-' + e.side); break;
@@ -410,7 +415,7 @@ export class BattleView {
         if (e.undo) { node.remove(); this.count.p++; this.cards.push(e.card!); this.layout(); await anim(this.faces.get(e.card!.uid)!, [{ scale: '.6' }, { scale: '1.08', offset: 0.6 }, { scale: '1' }], 220); break; }
         this.num(at, '반송!', 'name');
         await anim(node, [{ transform: 'translate(-50%,-50%)' }, { transform: 'translate(-50%,-70%) scale(1.15)', offset: 0.35 }, { transform: `translate(calc(-50% + ${640 - at.x}px),calc(-50% + ${HERO[e.side].y - at.y}px)) scale(.3)`, opacity: 0 }], 520, { easing: 'ease-in' });
-        node.remove(); if (e.kept && e.card) { this.count[e.side]++; if (e.side === 'p') this.cards.push(e.card); else this.rival.set(this.rival.cards + 1, this.rival.food); } this.layout(); this.pile(); break;
+        node.remove(); if (e.kept && e.card) { this.count[e.side]++; if (e.side === 'p') this.cards.push(e.card); } this.layout(); this.pile(); break;
       }
       case 'back': this.count.p++; this.cards.push(e.card); this.layout(); break;
       case 'item': this.striker = ''; act(this.heroes.p, 'joy', 1400); this.num({ x: 640, y: 300 }, ITEMS[e.id].name, 'name'); await wait(380); break;

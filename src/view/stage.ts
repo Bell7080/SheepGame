@@ -16,6 +16,8 @@ import type { Card, RelicId, Unit } from '../sim/types';
 /** 배차 담당 양이 한 글자를 말하는 시간 */
 const CHAR = 68;
 
+/** 농장 울타리에 걸린 팻말. 누르면 양 떼를 본다 */
+function farmSign(n: number, on: () => void): HTMLButtonElement { const b = el('button', 'farm', `<b>내 양 ${n}</b>`); b.type = 'button'; b.addEventListener('click', on); return b; }
 /** 양들이 모여 서는 자리(w×h). 다 들어가는 가장 큰 크기로 맞춘다. */
 export function herd(n: number, w: number, h: number): HTMLElement {
   const g = el('div', 'flock'); let z = 1.2;
@@ -84,7 +86,7 @@ region(i: number): void { const t = REGIONS[i].tint; this.root.dataset.region = 
     const life = el('span', 'life', `${icon('hp')}<b>${run.hp}</b><small>/${run.maxHp}</small>`); life.dataset.tip = tip('체력', '0이 되면 끝. 다음 전투까지 이어진다.'); life.classList.toggle('low', run.hp <= run.maxHp * 0.35);
     const dh = this.seen.deck ? run.hp - this.seen.hp : 0; if (dh) life.append(el('em', dh > 0 ? 'gain' : 'gain down', (dh > 0 ? '+' : '') + dh));
     const hay = el('span', 'hay', `${icon('hay')}<b>${run.hay}</b>`); hay.dataset.tip = tip('짚', '퀵 보따리상에게 쓰는 돈.');
-    const deck = button(`내 양 떼 ${run.deck.length}`, 'small', () => this.deckView(run.deck)), left = el('div', 'bar-l');
+    const deck = farmSign(run.deck.length, () => this.deckView(run.deck)), left = el('div', 'bar-l');
     // 전투에서는 양치기 옆 하트가 체력을 보여 주므로 위쪽에는 적지 않는다
     if (this.root.dataset.scene !== 'battle') left.append(life);
     left.append(hay, this.pack(run)); this.bar.append(left, deck);
@@ -114,7 +116,7 @@ region(i: number): void { const t = REGIONS[i].tint; this.root.dataset.region = 
     for (const c of deck) g.append(this.explain(cardEl(c), c));
     if (this.now) o.append(scenery(this.now)); else o.style.backgroundImage = this.field.style.backgroundImage;
     const rail = (cls: string) => { const r = el('div', 'rail ' + cls); for (let i = 0; i < 9; i++) r.append(piece('p_fence', 150)); return r; };
-    o.append(el('h2', '', `내 양 떼 ${deck.length}마리`), rail('back'), g, rail('front'), button('닫기', '', close)); addEventListener('keydown', key); this.root.append(o);
+    o.append(el('h2', '', `내 양 ${deck.length}마리`), rail('back'), g, rail('front'), button('닫기', '', close)); addEventListener('keydown', key); this.root.append(o);
   }
   /** 지역에 들어설 때 뜨는 장 제목. 누르면 바로 넘어간다. */
   async chapter(small: string, big: string): Promise<void> {

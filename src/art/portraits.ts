@@ -11,12 +11,12 @@ export async function loadAtlas(): Promise<void> { const i = new Image(); i.src 
 /** 물건 그림(o_)을 icon()이 쓸 정사각 그림으로 오려 둔다 */
 function paintIcons(): void {
   for (const n in RECTS) if (n.startsWith('o_')) { const c = document.createElement('canvas'); c.width = c.height = OBJ; const [, , w, h] = RECTS[n]; stamp(c.getContext('2d')!, n, OBJ / 2, OBJ / 2, w * Math.min(OBJ / w, OBJ / h)); PAINTED.set(n.slice(2), c.toDataURL()); }
-  // 적 손패의 뒷면과 앞면
-  for (const id of ['back', 'front']) { const [, , w, h] = RECTS['k_' + id], c = document.createElement('canvas'); c.width = w; c.height = h; stamp(c.getContext('2d')!, 'k_' + id, w / 2, h / 2, w); document.documentElement.style.setProperty(`--k-${id}`, `url(${c.toDataURL()})`); }
-  // 카드와 리더의 숫자 뒤에 깔리는 별과 심장
+  // 카드와 리더의 숫자 뒤에 깔리는 칼과 심장
   for (const id of ['power', 'hp']) document.documentElement.style.setProperty(`--i-${id}`, `url(${PAINTED.get(id)})`);
 }
 const OBJ = 200;
+/** 정사각 아이콘에서 물건 아래에 남는 빈틈의 비율. 물건을 설명판에 딱 붙여 세울 때 쓴다 */
+export const air = (id: string): number => { const r = RECTS['o_' + id]; return r ? (1 - r[3] / Math.max(r[2], r[3])) / 2 : 0; };
 
 export const has = (name: string): boolean => name in RECTS;
 export function stamp(g: CanvasRenderingContext2D, name: string, cx: number, cy: number, w: number, o: { rot?: number; flip?: boolean; filter?: string } = {}): void {

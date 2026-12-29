@@ -53,14 +53,19 @@ export function refreshUnit(e: HTMLElement, u: Unit, power: number): void {
   e.querySelector('.c-pow')!.replaceWith(p); e.querySelector('.c-hp')!.replaceWith(h); e.querySelector('.c-sig')!.replaceWith(marks(u));
   e.classList.toggle('wall', u.sigils.includes('watch')); e.classList.toggle('shielded', u.shield);
 }
-/** 크게 보기: 등급 색 그림 칸의 원화, 판 위의 실물, 양털 이름표, 특기, 한마디 */
+/** 크게 보기 카드의 너비. 특기가 있든 없든 모두 같은 크기다(styles/20-card.css의 .peek) */
+export const PEEK_W = 226;
+/** 글이 길면 카드를 늘리지 않고 글자를 줄여 맞춘다. 화면에 붙인 뒤 부른다 */
+export function fitPeek(e: HTMLElement): void { const t = e.querySelector<HTMLElement>('.peek-text')!; for (let z = 1; z > 0.6 && t.scrollHeight > t.clientHeight + 1; z -= 0.04) t.style.setProperty('--z', z.toFixed(2)); }
+/** 크게 보기: 등급 색 그림 칸 위로 튀어나온 원화, 판 위의 실물, 양털 이름표, 특기. 자리가 남는 양만 한마디를 한다 */
 export function peekEl(c: Card | Unit, power = c.power): HTMLElement {
   const d = CARDS[c.id], e = el('div', `peek k-${d.kind} t${tierOf(c.id)}`), pic = el('div', 'peek-pic'); pic.append(artwork(c.id));
   if (d.kind === 'sheep') { const m = plump(c.id, c.fed); m.classList.add('mini'); pic.append(m); pic.insertAdjacentHTML('beforeend', tierTag(tierOf(c.id))); }
   pic.append(...badges(c, power)); if (!('side' in c)) pic.append(cost(c));
   const title = d.name + ('n' in c && c.n > 1 ? ` ×${c.n}` : ''), name = el('div', 'c-name', title); name.classList.toggle('long', title.length > 6); e.append(pic, name);
-  if (c.sigils.length) e.append(el('ul', '', c.sigils.map(s => `<li>${icon(s)}<span><b>${SIGILS[s].name}</b> ${SIGILS[s].text}</span></li>`).join('')));
-  if (total(c.fed)) e.append(el('div', 'fed', fedText(c))); if (d.quip) e.append(el('p', '', `“${d.quip}”`)); return e;
+  const text = el('div', 'peek-text'); e.append(text);
+  if (c.sigils.length) text.append(el('ul', '', c.sigils.map(s => `<li>${icon(s)}<span><b>${SIGILS[s].name}</b> ${SIGILS[s].text}</span></li>`).join('')));
+  if (total(c.fed)) text.append(el('div', 'fed', fedText(c))); if (d.quip && c.sigils.length < 2 && !total(c.fed)) text.append(el('p', '', `“${d.quip}”`)); return e;
 }
 /** 설명 문장. 화면 아래 설명칸에 쓴다. */
 export function describe(c: Card | Unit): string {
