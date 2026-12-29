@@ -9,7 +9,7 @@ import { LOST, WON, AGAIN, ENTER, mapLine, pick } from './lines';
 import type { Stage } from './stage';
 
 /** 칸 그림과 지도 위의 크기. 테두리 없이 그림만 놓는다. 도시락은 미지였던 칸이다 */
-const ICON: Record<NodeKind, string> = { battle: 'n_battle', elite: 'n_elite', boss: 'n_boss', fire: 'n_fire', shop: 'n_shop', mystery: 'n_mystery', feast: 'n_mystery', gift: 'o_gift' };
+const ICON: Record<NodeKind, string> = { battle: 'n_battle', elite: 'n_elite', boss: 'n_boss', fire: 'n_fire', shop: 'n_shop', mystery: 'n_mystery', feast: 'n_feast', gift: 'o_gift' };
 const BIG: Partial<Record<NodeKind, number>> = { battle: 68, elite: 90, boss: 170, mystery: 52 };
 export const NODE: Record<NodeKind, { name: string; text: string }> = {
   battle: { name: '적 리더', text: '한판 붙는다.' }, elite: { name: '사나운 리더', text: '더 세다. 이기면 유물.' }, boss: { name: '우두머리', text: '이 지역의 주인.' },
