@@ -2,9 +2,15 @@
 import { total } from '../sim/cards';
 import type { Snacks } from '../sim/types';
 import { ATLAS, RECTS } from './atlas';
+import { PAINTED } from './icons';
 
 let sheet: HTMLImageElement | null = null;
-export async function loadAtlas(): Promise<void> { const i = new Image(); i.src = ATLAS; await i.decode(); sheet = i; }
+export async function loadAtlas(): Promise<void> { const i = new Image(); i.src = ATLAS; await i.decode(); sheet = i; paintIcons(); }
+/** 물건 그림(o_)을 icon()이 쓸 정사각 그림으로 오려 둔다 */
+function paintIcons(): void {
+  for (const n in RECTS) if (n.startsWith('o_')) { const c = document.createElement('canvas'); c.width = c.height = OBJ; fit(c.getContext('2d')!, n, OBJ, OBJ, 1, 0, true); PAINTED.set(n.slice(2), c.toDataURL()); }
+}
+const OBJ = 200;
 
 export const has = (name: string): boolean => name in RECTS;
 export function stamp(g: CanvasRenderingContext2D, name: string, cx: number, cy: number, w: number, o: { rot?: number; flip?: boolean; filter?: string } = {}): void {
@@ -30,9 +36,9 @@ function draw(key: string, cls: string, w: number, h: number, paint: (g: CanvasR
   const c = document.createElement('canvas'); c.width = w; c.height = h; c.className = cls; c.getContext('2d')!.drawImage(src, 0, 0); return c;
 }
 /** 조각을 w×h 안에 아래 가장자리에 맞춰 넣는다 */
-function fit(g: CanvasRenderingContext2D, name: string, w: number, h: number, k: number, pad = 8): void {
+function fit(g: CanvasRenderingContext2D, name: string, w: number, h: number, k: number, pad = 8, middle = false): void {
   if (!has(name)) return;
-  const [, , pw, ph] = RECTS[name], s = Math.min((w - pad) / pw, (h - pad) / ph) * k; stamp(g, name, w / 2, h - pad / 2 - (ph * s) / 2, pw * s);
+  const [, , pw, ph] = RECTS[name], s = Math.min((w - pad) / pw, (h - pad) / ph) * k; stamp(g, name, w / 2, middle ? h / 2 : h - pad / 2 - (ph * s) / 2, pw * s);
 }
 /** 판 위의 낙서 하수인. 280×240, 발바닥이 아래 가장자리 근처에 온다. */
 export const portrait = (id: string): HTMLCanvasElement => draw('c_' + id, 'portrait', 280, 240, g => fit(g, 'c_' + id, 280, 240, SIZE[id] ?? 0.92));

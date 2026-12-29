@@ -9,7 +9,7 @@ import { LOST, WON, AGAIN, ENTER, mapLine, pick } from './lines';
 import type { Stage } from './stage';
 
 /** 칸 그림과 지도 위의 크기. 테두리 없이 그림만 놓는다. 도시락은 미지였던 칸이다 */
-const ICON: Record<NodeKind, string> = { battle: 'n_battle', elite: 'n_elite', boss: 'n_boss', fire: 'n_fire', shop: 'n_shop', mystery: 'n_mystery', feast: 'n_mystery', gift: '' };
+const ICON: Record<NodeKind, string> = { battle: 'n_battle', elite: 'n_elite', boss: 'n_boss', fire: 'n_fire', shop: 'n_shop', mystery: 'n_mystery', feast: 'n_mystery', gift: 'o_gift' };
 const BIG: Partial<Record<NodeKind, number>> = { battle: 68, elite: 90, boss: 170, mystery: 52 };
 export const NODE: Record<NodeKind, { name: string; text: string }> = {
   battle: { name: '적 리더', text: '한판 붙는다.' }, elite: { name: '사나운 리더', text: '더 세다. 이기면 유물.' }, boss: { name: '우두머리', text: '이 지역의 주인.' },
@@ -17,9 +17,7 @@ export const NODE: Record<NodeKind, { name: string; text: string }> = {
   shop: { name: '퀵 보따리상', text: '짚으로 물건을 산다.' }, gift: { name: '버려진 배낭', text: '유물을 하나 줍는다.' },
   mystery: { name: '미지', text: '가 봐야 안다.' },
 };
-/** 배낭 낙서. 다른 칸 그림처럼 흔들리는 검은 선에 색은 하나만 쓴다 */
-const BAG = '<path d="M27 25C26 4 63 2 64 24" fill="none" stroke-width="7"/><path d="M19 38C22 17 70 15 74 37c4 14 6 34 3 48-14 6-47 7-61 1-4-13-1-33 3-48z" fill="#fffaf2"/><path d="M18 40c-2 15 9 22 29 22 21 0 31-9 28-24-4-22-52-21-57 2z" fill="#f0913a"/><path d="M29 66c9 3 27 3 36-1l1 17c-10 4-28 4-36 1z" fill="#fffaf2"/><path d="M41 54l12-1 1 15-12 1z" fill="#ffd23f"/><path d="M16 60c-9 2-10 17-2 20M79 58c9 2 10 17 1 21" fill="none"/>';
-const mark = (k: NodeKind, w: number): Element => k !== 'gift' ? piece(ICON[k], w) : el('i', 'piece bag', `<svg viewBox="0 0 94 94" width="${w}" height="${w}" stroke="#1c1418" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">${BAG}</svg>`);
+const mark = (k: NodeKind, w: number): Element => piece(ICON[k], w);
 /** 지도 종이의 크기. 화면보다 길어서 위아래로 굴려 본다 */
 const W = 1280, STEP = 142, H = STEP * (ROWS - 1) + 480, VIEW = 720;
 /** 칸이 놓이는 가로 범위. 왼쪽은 배차 담당 양과 길잡이의 자리다 */
