@@ -4,7 +4,7 @@ import type { Run } from '../sim/run';
 import type { NodeKind } from '../sim/types';
 import { LEADERS, REGIONS } from '../sim/leaders';
 import { piece, plump } from '../art/portraits';
-import { anim, button, clock, el, tip } from './dom';
+import { anim, button, clock, el, tip, wait } from './dom';
 import { LOST, WON, AGAIN, ENTER, mapLine, pick } from './lines';
 import type { Stage } from './stage';
 
@@ -54,8 +54,6 @@ export async function showMap(st: Stage, run: Run): Promise<number> {
 
   const here = run.at < 0 ? start : pos.get(run.at)!, flock = new Flock(run, sheet, night); flock.stand(here);
   const look = (y: number) => Math.max(0, Math.min(H - VIEW, y - VIEW * 0.62)); view.scrollTop = look(here.y); dragScroll(view);
-  // 새 지역에서는 우두머리부터 훑어 내려온다
-  if (fresh && clock.speed) glide(view, 0, look(here.y), 2200 / clock.speed);
   return new Promise(done => {
     for (const n of run.map) {
       const open = run.open.includes(n.id), p = pos.get(n.id)!, info = NODE[n.kind] ?? { name: '낯선 곳', text: '' };
@@ -67,6 +65,8 @@ export async function showMap(st: Stage, run: Run): Promise<number> {
       b.dataset.kind = n.kind; b.dataset.tip = tip(info.name, info.text); b.setAttribute('aria-label', info.name);
       sheet.append(b);
     }
+    // 새 지역에서는 우두머리를 보여 주고 제자리로 돌아온다(응태)
+    if (fresh && clock.speed) void tour(view, look(here.y), sheet.querySelector<HTMLElement>('.n-boss')!);
     let gone = false;
     const go = async (id: number): Promise<void> => {
       if (gone) return; gone = true; memo.trail.push(id); st.say('');
@@ -77,6 +77,15 @@ export async function showMap(st: Stage, run: Run): Promise<number> {
   });
 }
 
+/** 내 자리에서 우두머리까지 올라가 잠깐 비추고 돌아온다. 누르면 바로 돌아오고, 굴리면 그 자리에서 멈춘다 */
+async function tour(view: HTMLElement, home: number, boss: HTMLElement): Promise<void> {
+  let how: '' | 'skip' | 'stop' = ''; const skip = () => { how ||= 'skip'; }, stop = () => { how ||= 'stop'; }, pause = async (ms: number) => { for (let t = 0; t < ms && !how; t += 50) await wait(50); };
+  view.addEventListener('pointerdown', skip, { once: true }); view.addEventListener('wheel', stop, { once: true, passive: true });
+  await pause(500); if (!how) { glide(view, home, 0, 1700 / clock.speed); await pause(1700); }
+  if (!how) { boss.classList.add('shown'); await pause(1300); boss.classList.remove('shown'); }
+  view.removeEventListener('pointerdown', skip); view.removeEventListener('wheel', stop);
+  if ((how as string) !== 'stop' && view.isConnected) glide(view, view.scrollTop, home, (how ? 380 : 1500) / clock.speed);
+}
 /** 종이를 부드럽게 굴린다. 손으로 굴리면 멈춘다 */
 function glide(view: HTMLElement, from: number, to: number, ms: number): void {
   let stop = false; const t0 = performance.now(), off = () => { stop = true; }; view.addEventListener('wheel', off, { once: true, passive: true }); view.addEventListener('pointerdown', off, { once: true }); view.scrollTop = from;

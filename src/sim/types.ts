@@ -35,6 +35,8 @@ export interface Unit { uid: number; id: string; power: number; hp: number; maxH
   acts: number;
   /** 쓰러지면 owner의 양 떼로 돌아갈 카드. 불려 나온 아기 양 등은 없다 */
   card?: Card; owner: Side;
+  /** 이번 차례에 손에서 내면서 치른 간식. 돌격하면 지워진다 */
+  paid?: Snacks;
   /** 합친 마리 수. 합치지 않았으면 1 */
   n: number;
   /** 합칠 때 들어온 양들의 카드. 쓰러지면 card와 함께 돌아간다 */
@@ -42,12 +44,12 @@ export interface Unit { uid: number; id: string; power: number; hp: number; maxH
 /** 리더도 공격 대상이라 번호를 갖는다 */
 export const LEADER: Record<Side, number> = { p: -1, e: -2 };
 
-/** 사용 아이템. 전투에서 한 번 쓰면 사라진다 */
+/** 소모 아이템. 전투에서 한 번 쓰면 사라진다 */
 export type ItemId = 'shears' | 'pebble' | 'whistle' | 'pouch' | 'hourglass' | 'scarecrow' | 'salt' | 'yarn' | 'yams' | 'spuds' | 'cobs' | 'token'
   | 'lunch' | 'lid' | 'coffee' | 'pepper' | 'parcel' | 'bandage';
 /** 유물. 갖고만 있어도 배달이 끝날 때까지 힘을 낸다 */
 export type RelicId = 'coin' | 'spoon' | 'sticks' | 'patch' | 'marker' | 'clover' | 'honey' | 'boot' | 'crook' | 'popgun' | 'basket' | 'twins' | 'comb' | 'blanket' | 'rainbow' | 'woolly' | 'stroller' | 'rope' | 'cracker';
-/** 등급: 0 일반, 1 고급, 2 희귀. 양, 유물, 사용 아이템이 함께 쓴다 */
+/** 등급: 0 일반, 1 고급, 2 희귀. 양, 유물, 소모 아이템이 함께 쓴다 */
 export type Tier = 0 | 1 | 2;
 /** 보스가 체력 절반 밑으로 내려가면 한 번 쓰는 비장의 수 */
 export type TrickId = 'steal' | 'roar' | 'pack';
@@ -105,7 +107,7 @@ export type Ev =
   | { t: 'die'; uid: number; side: Side }
   | { t: 'back'; uid: number; card: Card }
   /** 하수인이 주인(side)의 손으로 돌아간다. 손이 차 있거나 카드가 없으면 kept가 false */
-  | { t: 'return'; uid: number; side: Side; card?: Card; kept: boolean }
+  | { t: 'return'; uid: number; side: Side; card?: Card; kept: boolean; /** 내가 내기를 무른 것 */ undo?: boolean }
   | { t: 'item'; id: ItemId }
   | { t: 'freeze' }
   | { t: 'phase'; id: TrickId; line: string }

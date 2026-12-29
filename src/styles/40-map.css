@@ -19,6 +19,7 @@
 .node{--edge:#fff6e6;position:absolute;width:78px;height:78px;margin:-39px 0 0 -39px;padding:0;border:0;background:none;box-shadow:none;display:grid;place-items:center;z-index:2;transition:transform .13s}
 .node>*{filter:drop-shadow(2px 0 0 var(--edge)) drop-shadow(-2px 0 0 var(--edge)) drop-shadow(0 2px 0 var(--edge)) drop-shadow(0 -2px 0 var(--edge)) drop-shadow(0 4px 0 #1f102a55)}
 .node:disabled{opacity:1}.node.n-boss{width:180px;height:196px;margin:-98px 0 0 -90px}.node.n-elite{width:96px;margin-left:-48px}
+.node.n-boss.shown{--edge:#ffd23f;z-index:6;animation:bossup .55s 2 alternate ease-out}@keyframes bossup{to{transform:scale(1.22)}}
 .node.past{opacity:.3}.node.been{opacity:.6}.node.here{opacity:1}.node.here>*{opacity:0}
 .node.open{--edge:#ffd23f;z-index:4;animation:hop .6s infinite alternate}.node.open .piece{scale:1.18}.node.open:hover{animation:none;transform:scale(1.2)}
 .walker{position:absolute;transform:translate(-50%,-100%);margin-top:22px;z-index:3;pointer-events:none}.walker .portrait{display:block;width:50px;height:43px}
