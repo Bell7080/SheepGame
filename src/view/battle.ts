@@ -3,7 +3,7 @@ import { CARDS, ITEMS, RELICS, DRAW_PRICE, TARGET, canPay, priceOf, total } from
 import type { Battle } from '../sim/battle';
 import type { Run } from '../sim/run';
 import { PLAY_REGIONS } from '../sim/leaders';
-import { LEADER, type Card, type Ev, type ItemId, type Side, type Snacks, type Unit } from '../sim/types';
+import { LEADER, type Card, type Ev, type ItemId, type RelicId, type Side, type Snacks, type Unit } from '../sim/types';
 import type { Sound } from '../audio/sound';
 import { icon } from '../art/icons';
 import { face, has, plump, portrait, stand } from '../art/portraits';
@@ -39,6 +39,8 @@ const HOME_Y = 570;
 const AFTER_DICE: readonly Ev['t'][] = ['draw', 'recycle', 'burn', 'quake', 'cold', 'over'];
 type Held = { k: 'card'; card: Card } | { k: 'unit'; uid: number } | { k: 'item'; id: ItemId; slot: number } | null;
 
+/** 효과가 판 위에서 일어나는 유물. 주사위 판이 가리지 않게 먼저 접고, 효과가 보일 때 알림을 띄운다(응태) */
+const ON_FIELD: readonly RelicId[] = ['popgun', 'cracker', 'rope', 'stroller', 'woolly', 'twins'];
 export class BattleView {
   /** 화면이 알고 있는 하수인. 연출 중에는 규칙보다 늦게 따라간다 */
   private readonly rows: Record<Side, Unit[]> = { p: [], e: [] };
@@ -323,7 +325,7 @@ export class BattleView {
     for (let i = 0; !this.left; i++) {
       if (this.hooking && (i >= evs.length || AFTER_DICE.includes(evs[i].t)) && !evs.slice(i).some(x => x.t === 'roll')) { await this.again(evs, i); if (this.left) return; }
       if (i >= evs.length) break;
-      const e = evs[i], _ = (this.next = evs.slice(i + 1)), soft = (x?: Ev) => x?.t === 'hurt' || x?.t === 'shield' || x?.t === 'buff'; this.snd.play(e); if (['turn', 'draw', 'recycle', 'over', 'burn'].includes(e.t) || (e.t === 'summon' && e.side === 'p')) await this.tray.close(); await this.step(e); if (this.lucky && e.t === 'roll') this.bonus(evs, i); if (soft(e) && !soft(evs[i + 1])) await wait(280);
+      const e = evs[i], _ = (this.next = evs.slice(i + 1)), soft = (x?: Ev) => x?.t === 'hurt' || x?.t === 'shield' || x?.t === 'buff'; this.snd.play(e); if (['turn', 'draw', 'recycle', 'over', 'burn'].includes(e.t) || (e.t === 'summon' && e.side === 'p') || (e.t === 'relic' && ON_FIELD.includes(e.id))) await this.tray.close(); await this.step(e); if (this.lucky && e.t === 'roll') this.bonus(evs, i); if (soft(e) && !soft(evs[i + 1])) await wait(280);
     }
     if (this.left) return; await this.tray.close();
     void this.gate.close(); this.busy = false; this.sync(); this.tell(!this.b.over); if (!this.b.over) { this.coach?.point(); this.boring = window.setTimeout(() => { if (this.speech.isConnected && !this.busy) this.quip('idle'); }, IDLE); }
@@ -331,7 +333,7 @@ export class BattleView {
   }
   /** 갈고리 지팡이: 이번 차례에 구를 것이 다 구른 뒤, 그 자리에서 하나 더 굴릴 주사위를 고른다. 고르면 그 일을 at번째에 끼워 넣는다 */
   private async again(evs: Ev[], at: number): Promise<void> {
-    this.hooking = false; if (!this.b.canHook()) return; const kind = await this.tray.choose(); if (this.left) return; this.st.letGo('crook'); if (kind === null) { this.b.passHook(); return; }
+    this.hooking = false; if (!this.b.canHook()) return; this.st.proc('crook', true); this.snd.ui('pop'); const kind = await this.tray.choose(); if (this.left) return; this.st.letGo('crook', kind === null); if (kind === null) { this.b.passHook(); return; }
     const more = this.b.hook(kind); if (this.b.over) evs.length = at; evs.splice(at, 0, ...more);
   }
   /** 딱 맞춰 던진 덤을 마지막 주사위 뒤에 끼워 넣는다 */
@@ -365,7 +367,7 @@ export class BattleView {
         for (const k of e.got) { now[k]++; this.snacks(now); this.snd.ui('tick'); await anim(this.pocket.children[k], [{ translate: '0 -34px', scale: '1.5' }, { translate: '0 0', scale: '1' }], 170); }
         break;
       }
-      case 'roll': if (this.toThrow) { this.toThrow = false; this.lucky = await this.tray.aim(); if (this.left) return; if (this.hooking && this.b.canHook()) this.st.proc('crook', true); } await this.tray.roll(e, () => this.harvest(e)); break;
+      case 'roll': if (this.toThrow) { this.toThrow = false; this.lucky = await this.tray.aim(); if (this.left) return; } await this.tray.roll(e, () => this.harvest(e)); break;
       case 'relic': {
         // 알림이 뽁 하고 부푼 다음에 힘을 낸다. 간식을 주는 유물이면 그 알림에서 간식이 날아간다(응태)
         if (e.id === 'crook') break; if (this.next.some(x => x.t === 'turn' && x.side === 'p')) await wait(450); // 전투를 여는 유물은 판이 다 깔린 것을 본 다음, 손대기 전에(응태)
