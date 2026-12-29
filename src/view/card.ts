@@ -6,7 +6,7 @@ import { artwork, fatness, plump, shadow } from '../art/portraits';
 import { bit, flames } from '../art/aura';
 import { el, tip } from './dom';
 
-const badges = (c: Card | Unit, power = c.power): HTMLElement[] => { const d = CARDS[c.id], p = el('div', 'c-pow', String(power)), h = el('div', 'c-hp', String(Math.max(0, c.hp))); p.classList.toggle('up', power > d.power); h.classList.toggle('up', c.hp > d.hp); return [p, h]; };
+const badges = (c: Card | Unit, power = c.power): HTMLElement[] => { const d = CARDS[c.id], p = el('div', 'c-pow', String(power)), h = el('div', 'c-hp', String(Math.max(0, c.hp))); p.classList.toggle('up', power > d.power); h.classList.toggle('up', c.hp > d.hp); for (const n of [p, h]) n.classList.toggle('two', n.textContent!.length > 1); return [p, h]; };
 const marks = (c: Card | Unit): HTMLElement => { const e = el('div', 'c-sig', c.sigils.map(s => `<i>${icon(s)}</i>`).join('')); e.classList.toggle('many', c.sigils.length > 2); return e; };
 const chip = (kind: string, id: 'snack' | `snack${SnackId}`, n: number): string => `<i data-snack="${kind}">${icon(id)}<b>${n}</b></i>`;
 /** 부르는 데 드는 간식. data-snack은 전투에서 모자란 간식을 표시할 때 찾는다 */

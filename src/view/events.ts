@@ -75,7 +75,7 @@ async function shop(st: Stage, run: Run, box: HTMLElement, snd: Sound, talk: () 
       const said = await buy(); if (said === undefined) return; run.spend(cost); snd.ui('coin'); e.classList.add('gone'); st.hud(run); st.say(said || '좋은 물건이에요. 환불은 안 돼요.'); st.hint(''); fresh();
     })());
   };
-  const flock = el('div', 'wares sheep'), relics = el('div', 'wares', '<span class="kind">유물</span>'), items = el('div', 'wares', '<span class="kind">소모 아이템</span>'), art = (cls: string, id: ItemId | RelicId) => el('i', `disc sticker ${cls}`, icon(id));
+  const flock = el('div', 'wares sheep', '<span class="kind">양</span>'), relics = el('div', 'wares', '<span class="kind">유물</span>'), items = el('div', 'wares', '<span class="kind">소모 아이템</span>'), art = (cls: string, id: ItemId | RelicId) => el('i', `disc sticker ${cls}`, icon(id));
   for (const c of stock.sheep) { const card = cardEl(c); put(flock, [card], PRICES.sheep[tierOf(c.id)], describe(c), () => { run.recruit(c); snd.ui('baa'); return tierOf(c.id) ? '귀한 양이에요. 흔들리지 않게 모셔 가요.' : '튼튼한 양이에요. 많이 먹어요.'; }); }
   for (const id of stock.relics) put(relics, [art(`t${RELICS[id].tier}`, id), RELICS[id].name], PRICES.relic[RELICS[id].tier], tip(RELICS[id].name, RELICS[id].text, relicTag(RELICS[id].tier)), () => run.addRelic(id));
   for (const id of stock.items) put(items, [art(`t${ITEMS[id].tier}`, id), ITEMS[id].name], PRICES.item[ITEMS[id].tier], tip(ITEMS[id].name, ITEMS[id].text, itemTag(ITEMS[id].tier)), () => { run.addItem(id); return ''; }, () => (run.items.length >= MAX_ITEMS ? '소모 아이템 칸이 가득 찼다.' : ''));
