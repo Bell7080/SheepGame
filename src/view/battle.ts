@@ -438,15 +438,15 @@ export class BattleView {
         await anim(node, [{ transform: put(-ux * 25, -uy * 25 + 9, 'scale(1.25,.7)') }, { transform: put(dx * 0.6, dy * 0.6, `scale(.84,1.24) rotate(${lean}deg)`), offset: 0.6 }, { transform: put(dx, dy, `scale(.95,1.1) rotate(${lean}deg)`) }], many ? 110 : 140, { easing: 'ease-in' });
         if (this.next.slice(0, Math.max(0, this.next.findIndex(x => x.t === 'attack' || x.t === 'over')) || 99).some(x => x.t === 'hurt' && x.uid === e.target && e.target < 0 && x.hp <= 0)) await this.finish(e.target === LEADER.e);
         const cx = t.x - ux * 30, cy = t.y - uy * 30, big = power >= 6, word = power <= 2 ? '콩!' : big ? '쾅!' : '퍽!';
-        this.fx.boom(cx, cy, big ? 84 : power <= 2 ? 44 : 60, big ? '#ffb03a' : '#ffe45c'); this.fx.clash(cx, cy, big ? 74 : 50, big ? 12 : 8); this.pow({ x: cx + (at.x <= t.x ? -1 : 1) * (big ? 76 : 60), y: cy - 34 }, word, big); if (big) this.shake(10); else if (power > 2) this.shake(4);
+        this.fx.boom(cx, cy, big ? 106 : power <= 2 ? 58 : 78); this.pow({ x: cx + (at.x <= t.x ? -1 : 1) * (big ? 76 : 60), y: cy - 34 }, word, big); if (big) this.shake(10); else if (power > 2) this.shake(4);
         void anim(node, [{ transform: put(dx, dy, `scale(1.22,.78) rotate(${lean}deg)`), easing: 'linear' }, { transform: put(dx, dy, `scale(1.16,.84) rotate(${lean}deg)`), offset: 0.24, easing: 'ease-out' }, { transform: put(dx * 0.4, dy * 0.4 - 26, `scale(.94,1.08) rotate(${-lean}deg)`), offset: 0.62, easing: 'ease-in' }, { transform: put(0, 0, 'scale(1.14,.86)'), offset: 0.86 }, { transform: put(0, 0) }], 380).then(() => { node.style.zIndex = ''; }); break;
       }
       case 'poke': { act(node, 'attack', 160); this.striker = this.unit(e.uid)?.id ?? ''; const t = this.pos(e.target), d = el('div', 'spit'); this.st.scene.append(d); await anim(d, [{ left: at.x + 'px', top: at.y + 'px' }, { left: (at.x + t.x) / 2 + 'px', top: Math.min(at.y, t.y) - 40 + 'px' }, { left: t.x + 'px', top: t.y + 'px' }], 300, { easing: 'linear' }); d.remove(); break; }
       case 'quake': {
         if (!node) break; act(node, 'attack', 460); void anim(node, [{ transform: 'translate(-50%,-50%)' }, { transform: 'translate(-50%,-105%) scale(.94,1.1)', offset: 0.55, easing: 'ease-in' }, { transform: 'translate(-50%,-46%) scale(1.18,.8)', offset: 0.75 }, { transform: 'translate(-50%,-50%)' }], 620); this.num({ x: at.x, y: at.y - 60 }, '쿵!', 'name'); await wait(460);
-        const row = this.unit(e.uid)?.side === 'e' ? 'p' : 'e'; this.shake(12); for (const u of this.rows[row]) { const t = this.pos(u.uid); this.fx.boom(t.x, t.y + 34, 40, '#c98e62'); } await wait(120); break;
+        const row = this.unit(e.uid)?.side === 'e' ? 'p' : 'e'; this.shake(12); for (const u of this.rows[row]) { const t = this.pos(u.uid); this.fx.boom(t.x, t.y + 34, 56); } await wait(120); break;
       }
-      case 'burst': this.fx.boom(640, 305, 150, '#ffb25c'); this.shake(12); await wait(160); break;
+      case 'burst': this.fx.boom(640, 305, 190); this.shake(12); await wait(160); break;
       case 'hurt': {
         if (e.uid < 0 && e.hp <= 0) await this.finish(e.uid === LEADER.e); act(e.uid < 0 ? this.heroes[e.uid === LEADER.p ? 'p' : 'e'] : node, 'hit');
         const u = this.unit(e.uid); if (u) { u.hp = e.hp; if (node) refreshUnit(node, u, this.power(u)); } else { const s: Side = e.uid === LEADER.p ? 'p' : 'e'; this.hp[s] = e.hp; this.heroes[s].querySelector('.l-hp')!.textContent = String(Math.max(0, e.hp)); this.shake(Math.min(12, 3 + e.dmg)); if (s === 'e' && e.hp > 0) { if (!this.told.low && e.hp <= this.b.e.maxHp * 0.35) this.quip('low'); else if (Math.random() < 0.6) this.quip('hurt'); } }
@@ -483,7 +483,7 @@ export class BattleView {
   private shake(n: number): void { const k = n + 'px'; void anim(this.st.scene, [{ translate: '0 0' }, { translate: `${k} -${k}` }, { translate: `-${k} ${k}` }, { translate: `${k} 0` }, { translate: '0 0' }], 240, { easing: 'linear' }); }
   private async finale(): Promise<void> {
     this.hush(); const says = FOE_LINES[this.b.foe.id]?.[this.b.over!.win ? 'lose' : 'win']; if (says) { await wait(350); await this.speak(says, this.b.over!.win ? 'fear' : 'joy'); }
-    const win = this.b.over!.win, h = this.heroes[win ? 'e' : 'p'], p = HERO[win ? 'e' : 'p']; this.st.root.classList.remove('rage'); this.fx.boom(p.x, p.y, 120); this.fx.stars(p.x, p.y, 18); this.shake(14);
+    const win = this.b.over!.win, h = this.heroes[win ? 'e' : 'p'], p = HERO[win ? 'e' : 'p']; this.st.root.classList.remove('rage'); this.fx.boom(p.x, p.y, 150); this.fx.stars(p.x, p.y, 18); this.shake(14);
     await anim(h, [{ transform: 'translate(-50%,-50%)' }, { transform: 'translate(-50%,-50%) rotate(-14deg) scale(1.15)', offset: 0.3 }, { transform: 'translate(-50%,60%) rotate(40deg) scale(.4)', opacity: 0 }], 900, { easing: 'ease-in', fill: 'forwards' });
     this.st.onItem = null; this.quiet();
     // 보상이 남았으면 이긴 것만 짧게 알리고 보상 창(reward.ts)으로 넘긴다

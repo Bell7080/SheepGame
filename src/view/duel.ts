@@ -2,7 +2,8 @@
 // 시작 컷씬의 마지막 장면처럼 화면이 부딪힌 자리에서 갈라져 오른쪽은 호랑이왕의 붉은 땅이 된다.
 // 배경 층 사이에 끼운다: 뒤 배경 → 붉은 땅 → 두 사람(캔버스) → 앞 덤불.
 import { clamp, lerp, type Act, type Rig } from '../rig/engine.js';
-import { drawFx, ink, star } from '../rig/fx.js';
+import { drawFx } from '../rig/fx.js';
+import { drawHit, hitBit, hitFrame, warmHit } from '../rig/hit.js';
 import { drop, holding, paint, puppet, type Puppet } from '../rig/live';
 import { piece } from '../art/portraits';
 import { calm, clock, el } from './dom';
@@ -11,7 +12,7 @@ const W = 1280, H = 720, INK = '#0d0b12';
 /** 달려드는 시간(초) */
 export const RUSH = 0.42;
 /** 부딪힌 뒤의 때(초): 밀고 버티다가, 떨어져 대기 */
-const T = { lock: 1.5, part: 2.2 };
+const T = { lock: 1.5, part: 2.2 }, /** 떨어지면서 폭발이 흩어지는 시간 */ GONE = 0.34;
 /** 부딪히는 자리와, 화면을 가르는 금(위에서 아래로) */
 const HIT = { x: 648, y: 426 }, CRACK: readonly [number, number][] = [[792, -30], [716, 118], [752, 146], [672, 300], [712, 330], [618, 486], [654, 512], [566, 750]];
 /** 금이 사라지는 높이: 위 값보다 위는 안 보이고 아래 값부터 또렷하다 */
@@ -44,7 +45,7 @@ export class Duel {
   }
   /** 배경 층 사이에 끼우고 움직이기 시작한다 */
   async start(yard: HTMLElement): Promise<void> {
-    await this.load(); if (!yard.isConnected || this.stopped) return this.stop();
+    warmHit(); await this.load(); if (!yard.isConnected || this.stopped) return this.stop();
     if (calm()) { this.play(RUSH + 3.2); return; }
     let t = 0, last = performance.now(), cost = 0;
     const step = (now: number): void => {
@@ -76,7 +77,7 @@ export class Duel {
     g.setTransform(K, 0, 0, K, 0, 0); g.clearRect(0, 0, W, H); this.split(t, c);
     const burst = c >= 0 ? clamp(1 - c / 0.75, 0, 1) : 0; if (burst || c < 0) this.rays(t, burst ? 90 + (1 - burst) * 260 : 420, 64, burst || 0.8);
     for (const f of this.folk) this.person(f, near, c, t, dt);
-    if (c >= 0 && c < T.lock + 0.1) this.clash(t, c);
+    if (c >= 0 && c < T.lock + GONE) this.clash(t, c);
     if (c >= 0 && c < 0.07) { g.fillStyle = `rgba(255,255,255,${0.85 * (1 - c / 0.07)})`; g.fillRect(0, 0, W, H); }
   }
   private move(p: Puppet, o: Spec, near: number, c: number, t: number, dt: number): [number, number] {
@@ -108,11 +109,14 @@ export class Duel {
   }
   /** 부딪힌 자리의 폭발, 버티는 동안 튀는 불꽃, 흩어지는 별과 양털 */
   private clash(t: number, c: number): void {
-    const g = this.g, { x, y } = HIT, pop = c < 0.5 ? 1 + 0.35 * out(c / 0.16) : lerp(1.35, 0.62, out((c - 0.5) / 0.25)), end = clamp((T.lock + 0.1 - c) / 0.16, 0, 1), r = 106 * pop * end;
+    const g = this.g, { x, y } = HIT, pop = c < 0.5 ? 1 + 0.35 * out(c / 0.16) : lerp(1.35, 0.62, out((c - 0.5) / 0.25));
     for (let i = 0; i < 20; i++) { // 튀어 나가는 조각
       const life = 0.7 + rnd(i) * 0.5; if (c > life) continue; const a = (i / 20) * 6.283 + rnd(i * 3), v = 520 + rnd(i + 7) * 520, q = c / life, px = x + Math.cos(a) * v * c * (1 - q * 0.35), py = y + Math.sin(a) * v * c * 0.8 * (1 - q * 0.35) + 520 * c * c, z = (13 + rnd(i + 3) * 15) * (1 - q * q);
-      if (i % 3) star(g, px, py, z, 5, 0.48, a + c * 7, i % 3 === 1 ? '#ffd23e' : '#ff7a5c', Math.min(5, z * 0.3)); else { g.beginPath(); for (let j = 0; j < 5; j++) { const u = j * 1.2566; g.arc(px + Math.cos(u) * z * 0.55, py + Math.sin(u) * z * 0.55, z * 0.55, u - 1.05, u + 1.05); } g.closePath(); ink(g, Math.min(5, z * 0.35), '#fff'); }
+      hitBit(g, i % 3 === 1 ? 'star' : i % 3 ? 'drop' : 'puff', px, py, z * (i % 3 === 2 ? 0.8 : 1.15), a + c * 7);
     }
-    if (r < 2) return; const s = c > 0.5 ? wob(t, 8, 9) : 0; star(g, x, y, r + s, 13, 0.6, 0.2 + wob(t, 1, 0.1), '#fff', Math.min(10, r * 0.09)); star(g, x, y, (r + s) * 0.66, 10, 0.55, wob(t, 2, 0.2), '#ffb03a', Math.min(7, r * 0.065)); star(g, x, y, (r + s) * 0.32, 8, 0.55, wob(t, 3, 0.3), '#fff6d8', Math.min(4, r * 0.04));
+    if (c < 0.05) return hitFrame(g, 1, x, y, 150);
+    if (c >= T.lock) return drawHit(g, x, y, 128, 0.36 + 0.64 * ((c - T.lock) / GONE));
+    // 버티는 동안은 다 터진 그림이 낙서처럼 떨린다
+    hitFrame(g, 2, x, y, 112 * pop + (c > 0.5 ? wob(t, 8, 6) : 0), wob(t, 1, c > 0.5 ? 0.09 : 0.03));
   }
 }
