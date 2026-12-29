@@ -1,4 +1,4 @@
-// TypeScript를 번들해 index.html 한 파일에 넣는다. 컷씬 영상과 관절 그림만 따로 둔다. 결과: dist/index.html, dist/cut/*.mp4, dist/rig/*
+// TypeScript를 번들해 index.html 한 파일에 넣는다. 컷씬 영상, 관절 그림, 초원 전투판 그림만 따로 둔다. 결과: dist/index.html, dist/cut/*.mp4, dist/rig/*, dist/board/*
 import { build } from 'esbuild';
 import { cpSync, createReadStream, existsSync, readFileSync, readdirSync, statSync, writeFileSync, mkdirSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -13,6 +13,7 @@ async function make() {
   writeFileSync('dist/index.html', html);
   cpSync('art-src/cut', 'dist/cut', { recursive: true });
   cpSync('art-src/rig', 'dist/rig', { recursive: true });
+  cpSync('art-src/board/meadow', 'dist/board', { recursive: true });
   return html;
 }
 const html = await make();
@@ -27,6 +28,7 @@ if (process.argv.includes('--serve')) {
       return createReadStream(f, { start: a, end: b }).pipe(s);
     }
     const rig = /^\/rig\/([\w.]+)$/.exec(q.url ?? ''); if (rig) { const f = 'art-src/rig/' + rig[1]; if (!existsSync(f)) { s.statusCode = 404; return s.end(); } s.setHeader('content-type', f.endsWith('json') ? 'application/json' : 'image/webp'); return createReadStream(f).pipe(s); }
+    const lawn = /^\/board\/([\w.-]+\.webp)$/.exec(q.url ?? ''); if (lawn) { const f = 'art-src/board/meadow/' + lawn[1]; if (!existsSync(f)) { s.statusCode = 404; return s.end(); } s.setHeader('content-type', 'image/webp'); return createReadStream(f).pipe(s); }
     s.setHeader('content-type', 'text/html; charset=utf-8');
     try { s.end(await make()); } catch (e) { s.end('<pre>' + String(e) + '</pre>'); }
   }).listen(5173, () => console.log('http://localhost:5173  (새로고침하면 다시 빌드)'));

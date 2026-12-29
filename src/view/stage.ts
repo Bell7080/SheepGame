@@ -8,6 +8,7 @@ import { piece } from '../art/portraits';
 import { anim, button, clock, el, tip } from './dom';
 import { cardEl, describe, itemTag, relicTag } from './card';
 import { typeOut, type Say, type Typing } from './talk';
+import { toneLayers } from './tone';
 import { Teller, type Mood } from './teller';
 import type { Card, RelicId, Unit } from '../sim/types';
 
@@ -39,7 +40,7 @@ export class Stage {
   constructor() {
     this.line.setAttribute('role', 'status');
     const hedge = el('div', 'hedge'); hedge.append(piece('p_hedge', 320));
-    this.root.append(this.field, this.teller.canvas, hedge, el('div', 'air'), this.scene, this.line, this.bar, this.tipBox, el('div', 'gloom'), this.veil);
+    this.root.append(this.field, this.teller.canvas, hedge, el('div', 'air'), this.scene, this.line, this.bar, this.tipBox, ...toneLayers(), this.veil);
     const fit = () => { const k = Math.min(innerWidth / 1280, innerHeight / 720); this.root.style.transform = `translate(-50%,-50%) scale(${k})`; };
     addEventListener('resize', fit); fit();
     this.root.addEventListener('pointerover', e => { const i = (e.target as HTMLElement).closest('[data-tip]') as HTMLElement | null; this.hint(i?.dataset.tip ?? '', i); });
