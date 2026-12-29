@@ -15,7 +15,7 @@ const CSS = `
 .snd-b i{width:32px;height:32px;background:url(ui/gear.png) center/contain no-repeat;transition:rotate .25s}.snd-b:hover i,.snd.on .snd-b i{rotate:45deg}
 .snd-p{display:none;margin-top:10px;width:264px;padding:27px 20px 18px;border-style:solid;border-width:4px}
 .snd.on .snd-p{display:grid;gap:11px}
-.snd-p h3{margin:0;font-weight:400;font-size:20px;line-height:26px;text-align:center}.snd-p button.sure{color:#c3272f}.snd-p button[data-do=home]{margin-top:6px;padding:12px 12px 3px;color:#fff;-webkit-text-stroke:5px #1c1418;paint-order:stroke fill}.snd-p button[data-do=home].sure{color:#ffe27a}.snd-p [hidden]{display:none}
+.snd-p h3{margin:0;font-weight:400;font-size:20px;line-height:26px;text-align:center}.snd-p button.sure{color:#c3272f}.snd-p button[data-do=home]{margin-top:6px;padding:6px 12px;color:#fff;-webkit-text-stroke:5px #1c1418;paint-order:stroke fill}.snd-p button[data-do=home].sure{color:#ffe27a}.snd-p [hidden]{display:none}
 .snd-p label{display:grid;grid-template-columns:62px 1fr;align-items:center;gap:10px}
 .snd-p input[type=range]{width:100%;height:24px;margin:0;accent-color:#d98a1d;cursor:pointer}
 .snd-p button{font:inherit;color:var(--ink);border-style:solid;border-width:3px;padding:2px 12px 9px;cursor:pointer}`;

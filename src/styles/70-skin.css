@@ -5,12 +5,12 @@
 .sift{border-image:url(ui/note.png) 75 80 75 75 fill/21px 22px 21px 21px/4px stretch;background:none!important;box-shadow:none!important;border-radius:0}
 .btn.sift-b{border-image:url(ui/btn-cream.png) 60 80 85 80 fill/12px 16px 17px 16px/1px stretch;background:none!important;box-shadow:none!important;border-radius:0}
 .btn.sift-b.on{border-image:url(ui/btn-gold.png) 60 80 85 120 fill/12px 16px 17px 24px/1px stretch;background:none!important;box-shadow:none!important;border-radius:0}
-.btn.shut{border-image:url(ui/btn-turn-red.png) 95 70 50 70 fill/27px 20px 14px 20px/2px stretch;background:none!important;box-shadow:none!important;border-radius:0}
-.snd-p [data-do=home]{border-image:url(ui/btn-turn-red.png) 95 70 50 70 fill/19px 14px 10px 14px/2px stretch;background:none!important;box-shadow:none!important;border-radius:0}
+.btn.shut{border-image:url(ui/btn-red.png) 58 70 58 70 fill/16px 20px 16px 20px/2px stretch;background:none!important;box-shadow:none!important;border-radius:0}
+.snd-p [data-do=home]{border-image:url(ui/btn-red.png) 58 70 58 70 fill/12px 14px 12px 14px/2px stretch;background:none!important;box-shadow:none!important;border-radius:0}
 .more{border-image:url(ui/btn-gold.png) 60 80 85 120 fill/18px 24px 26px 36px/3px stretch;background:none!important;box-shadow:none!important;border-radius:0}
 .g-p{border-image:url(ui/tray.png) 60 65 60 65 fill/18px 20px 18px 20px/3px stretch;background:none!important;box-shadow:none!important;border-radius:0}
-.line{border-image:url(ui/bubble.png) 65 70 65 70 fill/16px 17px 16px 17px/2px stretch;background:none!important;box-shadow:none!important;border-radius:0}
-.speech{border-image:url(ui/bubble-wool.png) 72 112 72 112 fill/16px 25px 16px 25px/6px stretch;background:none!important;box-shadow:none!important;border-radius:0}
+.line{border-image:url(ui/bubble.png) 65 70 65 70 fill/23px 25px 23px 25px/4px stretch;background:none!important;box-shadow:none!important;border-radius:0}
+.speech{border-image:url(ui/bubble-wool.png) 72 112 72 112 fill/22px 34px 22px 34px/8px stretch;background:none!important;box-shadow:none!important;border-radius:0}
 .guide{border-image:url(ui/bubble-wool.png) 72 112 72 112 fill/17px 27px 17px 27px/6px stretch;background:none!important;box-shadow:none!important;border-radius:0}
 .intent{border-image:url(ui/bubble.png) 65 70 65 70 fill/13px 14px 13px 14px/3px stretch;background:none!important;box-shadow:none!important;border-radius:0}
 .tip{border-image:url(ui/note.png) 75 80 75 75 fill/21px 22px 21px 21px/4px stretch;background:none!important;box-shadow:none!important;border-radius:0}

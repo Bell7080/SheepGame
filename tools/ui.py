@@ -51,6 +51,14 @@ def flat(im):
 def red(im):
     """돌격 단추(응태: 붉은색으로). 노란 칠만 붉게 바꾸고 양털과 선은 그대로 둔다"""
     a = np.asarray(im).astype(float).copy(); hi, lo = a[..., :3].max(-1), a[..., :3].min(-1); k = np.clip((hi - lo) / np.maximum(hi, 1) * 1.6, 0, 1)[..., None]; a[..., :3] = a[..., :3] * (1 - k) + np.array([229, 68, 77]) * (hi / 253)[..., None] * k; return Image.fromarray(a.clip(0, 255).astype(np.uint8))
+def shade(im, d, c):
+    """말풍선 안쪽 아래에 손그림처럼 음영을 한 겹 깐다. d는 두께, c는 음영 색"""
+    a = np.asarray(im).copy(); m = (a[..., 3] > 200) & (a[..., :3].min(-1) > 170); m = nd.binary_closing(m, iterations=2); h, w = m.shape; x = np.arange(w)
+    up = np.round(d + 2.5 * np.sin(x / 47) + 1.5 * np.sin(x / 19 + 1)).astype(int); yy = np.arange(h)[:, None] + up; low = m & ~(m[np.minimum(yy, h - 1), x] & (yy < h)); k = nd.gaussian_filter(low.astype(float), .9)[..., None] * (m[..., None]); a[..., :3] = a[..., :3] * (1 - k) + np.array(c) * k; return Image.fromarray(a)
+CREAM, WOOL = (238, 217, 190), (217, 222, 235)
+def plain(im):
+    """양털을 뗀 단추(응태: 심플하게 버튼만). 깨끗한 아래 절반을 위로 뒤집어 붙인다"""
+    im = trim(im); low = im.crop((0, im.height - round(im.height * .39), im.width, im.height)); o = Image.new('RGBA', (im.width, low.height * 2)); o.paste(low.transpose(Image.FLIP_TOP_BOTTOM), (0, 0)); o.paste(low, (0, low.height)); return o
 def trim(im): return im.crop(im.getchannel('A').point(lambda v: 255 * (v > 8)).getbbox())
 if __name__ == '__main__':
     for d in (D + '/parts', U + '/Sprites'): os.makedirs(d, exist_ok=True)
@@ -63,11 +71,12 @@ if __name__ == '__main__':
             else: made[n] = im
     fences(made['fence']); made['arch'], made['arch-fill'] = arch(made['rail'], 'arch', 4), arch(trim(made['rail-fill']), 'arch-fill', -3)
     for n in ('tag', 'tri'): made[n] = biggest(made[n])
-    made['btn-turn-red'] = red(made['btn-turn'])
+    made['btn-red'] = plain(red(made['btn-turn']))
+    made['tail-low'] = shade(made['tail'], 400, CREAM)  # 아래로 난 꼬리는 음영과 같은 색이라야 몸통과 이어져 보인다
     for n in ('dot-light', 'dot-dark'): made[n] = thick(pad(made[n], 12))
     a = np.asarray(made['die-plain']).astype(float); a[..., :3] *= np.array([160, 220, 240]) / [255, 242, 224]; made['die-3'] = Image.fromarray(a.clip(0, 255).astype(np.uint8))
     for n, im in made.items():
-        im = im if n.startswith('arch') else pad(im); im = flat(im) if n in FRAMES and n != 'ring-box' else im; im.save(f'{D}/parts/{n}.png', optimize=True); shutil.copy(f'{D}/parts/{n}.png', f'{U}/Sprites/{n}.png'); made[n] = im
+        im = im if n.startswith('arch') else pad(im); im = flat(im) if n in FRAMES and n != 'ring-box' else im; im = shade(im, 20, CREAM) if n == 'bubble' else shade(im, 20, WOOL) if n == 'bubble-wool' else im; im.save(f'{D}/parts/{n}.png', optimize=True); shutil.copy(f'{D}/parts/{n}.png', f'{U}/Sprites/{n}.png'); made[n] = im
     json.dump({'sprites': [{'name': n, 'w': im.width, 'h': im.height, 'border': FRAMES.get(n, [0, 0, 0, 0]), 'scale': SCALE.get(n, .5)} for n, im in made.items()]}, open(f'{U}/ui.json', 'w'), indent=1)
     print(' '.join(f'{n}:{im.width}x{im.height}' for n, im in made.items()))
     skin(); land()
