@@ -119,7 +119,7 @@ export class DiceView {
   }
   /** 한 번 굴린다. e.only면 e.dice에 든 주사위만 구르고 나머지는 그대로 있다. gain은 간식이 주머니로 들어가는 순간에 불린다 */
   async roll(e: Extract<Ev, { t: 'roll' }>, gain: () => Promise<void>): Promise<void> {
-    await this.show(); if (this.meter.hidden) this.label.textContent = '데구루루…'; this.el.classList.remove('jack'); let list: typeof this.dice; const was = new Map(this.dice.map(x => [x.e.dataset.kind, x.spot]));
+    await this.show(); if (this.meter.hidden) this.label.textContent = '데구루루…'; this.el.classList.remove('jack', 'match'); let list: typeof this.dice; const was = new Map(this.dice.map(x => [x.e.dataset.kind, x.spot]));
     if (e.only) { const d = e.dice[0], i = this.dice.findIndex(x => x.e.dataset.kind === String(d.id)), old = this.dice[i], spot = this.spot(i, this.dice.length); this.dice[i] = { spot, e: this.make(d, spot) }; old.e.replaceWith(this.dice[i].e); list = [this.dice[i]]; }
     else { this.lay(e.dice); list = this.dice; }
     // 한꺼번에 탁 튀어올라 하나씩 떨어진다: 틱, 틱, 틱
@@ -134,7 +134,7 @@ export class DiceView {
     }
     const sum = e.dice.reduce((s, d) => s + (d.id === LAMB ? 0 : d.value), 0) * (e.double ? 2 : 1);
     const name = e.combo.triple ? '트리플!' : e.combo.run ? '줄줄이!' : e.combo.double ? '더블!' : '';
-    this.label.textContent = `${name || '간식'}${e.double ? ' 2배' : ''} +${sum}`; this.el.classList.toggle('jack', e.combo.triple || (!e.only && sum >= 9));
+    this.label.textContent = `${name || '간식'}${e.double ? ' 2배' : ''} +${sum}`; this.el.classList.toggle('match', !!name); this.el.classList.toggle('jack', e.combo.triple || (!e.only && sum >= 9));
     this.meter.hidden = true; this.el.classList.remove('dusk'); this.snd.ui('coin'); void anim(this.label, [{ transform: 'none' }, { transform: 'scale(1.18)' }, { transform: 'none' }], 240); await gain(); await wait(this.ms(e.double ? 460 : 300));
   }
 }
