@@ -45,15 +45,8 @@ if __name__ == '__main__':
         a = np.asarray(im); a = key(a) if cut else a
         if (scene, layer) == ('dawn', 'ground'): a = a.astype(float); a[..., :3] = a[..., :3] * [1.34, 1.24, 1.3]; a = a.clip(0, 255).astype(np.uint8)
         put(Image.fromarray(a).crop((0, y, im.width, y + h)).resize(SIZE, Image.LANCZOS), scene, layer)
-    # 보자기는 네 매듭이 다 보이게 자르지 않고 눌러 담고, 짧은 그림자를 깐다
-    mat = Image.fromarray(key(np.asarray(Image.open(os.path.join(BG, 'src/shop-mat.png')).convert('RGB')))).resize(SIZE, Image.LANCZOS); sh = np.zeros((SIZE[1], SIZE[0], 4)); sh[..., :3] = (24, 18, 44)
-    sh[..., 3] = nd.gaussian_filter(nd.shift(np.asarray(mat)[..., 3].astype(float), (14, 6), order=0), 2) * .6; under = Image.fromarray(sh.clip(0, 255).astype(np.uint8)); under.alpha_composite(mat); put(under, 'shop', 'cloth')
     # 앞쪽 덤불은 전투판의 팀 그림을 그대로 쓴다
     front = Image.new('RGBA', SIZE)
     for side in ('left', 'right'):
         for n in (f'frame-{side}-shadow', f'frame-{side}'): p = Image.open(os.path.join(LAWN, n + '.webp')).convert('RGBA'); front.alpha_composite(p, (0 if side == 'left' else SIZE[0] - p.width, 0))
     for scene in ('night', 'dawn', 'title'): put(front, scene, 'front')
-    tile = Image.open(os.path.join(LAWN, 'ground.webp')).convert('RGB'); lawn = Image.new('RGBA', SIZE)
-    for x in range(0, SIZE[0], 480):
-        for y in range(0, SIZE[1], 270): lawn.paste(tile, (x, y))
-    lawn.alpha_composite(front); put(lawn.convert('RGB'), 'shop', 'back')
