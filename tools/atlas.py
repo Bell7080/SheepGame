@@ -20,13 +20,13 @@ SHEETS = {
   f'art-leaders-2{STYLE}.png': (3, 2, 'l_', (340, 340), 'boar mary bear gate manager king'.split()),
   'items.png': (6, 3, 'o_', (200, 200), 'shears pebble whistle pouch hourglass scarecrow salt yarn yams spuds cobs token lunch lid coffee pepper parcel bandage'.split()),
   'relics.png': (5, 4, 'o_', (200, 200), 'spoon sticks honey marker clover boot crook coin patch popgun rainbow woolly stroller rope cracker basket twins comb blanket gift'.split()),
-  # 적 리더의 손(위에서 내려오는 팔)과 적 손패의 뒷면, 앞면. 프롬프트는 art-src/hands/in
-  'hands/hands-1.png': (4, 1, 'a_', (300, 620), 'rookie crow weasel cat'.split()),
-  'hands/hands-2.png': (4, 1, 'a_', (300, 620), 'fox snake boar mary'.split()),
-  'hands/hands-3.png': (5, 1, 'a_', (300, 620), 'bear gate manager king scarecrow'.split()),
+  # 적 리더의 손(위에서 내려오는 팔. 리더 원화의 손을 그대로 따른다)과 적 손패의 뒷면, 앞면. 프롬프트는 art-src/hands/in
+  'hands/real-1.png': (4, 1, 'a_', (300, 620), 'rookie crow weasel cat'.split()),
+  'hands/real-2.png': (4, 1, 'a_', (300, 620), 'fox snake boar gate'.split()),
+  'hands/real-3.png': (5, 1, 'a_', (300, 620), 'bear manager king scarecrow mary'.split()),
   'hands/cards.png': (2, 1, 'k_', (240, 320), 'back front'.split()),
 }
-BLUE = {'items.png', 'relics.png', 'icons-map.png', 'icons-basic.png', 'icons-marks.png', 'hands/hands-1.png', 'hands/hands-2.png', 'hands/hands-3.png', 'hands/cards.png'}  # 초록 물건이 있어 배경이 파란 시트. 배낭(gift)은 장면에 크게 놓여 줄이지 않는다
+BLUE = {'items.png', 'relics.png', 'icons-map.png', 'icons-basic.png', 'icons-marks.png', 'hands/real-1.png', 'hands/real-2.png', 'hands/real-3.png', 'hands/cards.png'}  # 초록 물건이 있어 배경이 파란 시트. 배낭(gift)은 장면에 크게 놓여 줄이지 않는다
 # 이미 배경이 투명한 한 장짜리 그림: 파일 → (이름, 잘라 낼 네모, 담을 크기). 대사 상자에서 크게 쓰므로 시트보다 크게 담는다
 SOLO = {  # 팀원 그림. 가슴 위만. 시트에 같은 이름이 있으면 이 그림이 이긴다
   'leader-rookie.png': ('l_rookie', (90, 0, 650, 640), (560, 560)), 'leader-weasel.png': ('l_weasel', (0, 0, 674, 690), (560, 560)),
