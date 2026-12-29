@@ -15,6 +15,8 @@ const TURN = [[0, 0], [0, 180], [0, -90], [0, 90], [-90, 0], [90, 0]] as const;
 const HALF = 29, W = 560, H = 377;
 /** 주사위 하나가 멈추고 다음 것이 멈출 때까지의 사이 */
 const BEAT = 560;
+/** 게이지의 노란 칸(0~1), 끝에서 끝까지 가는 시간. 덤이 너무 쉬우면 칸을 줄인다 */
+const PERFECT = [0.86, 0.95] as const, SWEEP = 1150;
 const NAMES = [...SNACKS, '무지개', '양'];
 /** 주사위 수마다 멈추는 자리(판 가운데가 0, 0) */
 const SPOTS: Record<number, readonly (readonly [number, number])[]> = {
@@ -25,14 +27,19 @@ interface Spot { x: number; y: number; angle: number }
 export class DiceView {
   readonly el = el('div', 'tray');
   private readonly label = el('div', 'tray-label'); private readonly board = el('div', 'board');
+  /** 작게 놓여 있을 때만 뜨는 설명 */
+  private about = '';
   private open = false; private rush = false; private dice: { e: HTMLElement; spot: Spot }[] = [];
+  /** 게이지. 노란 칸(PERFECT)에 멈추면 덤이 있고, 셀수록 주사위가 높이 튀고 오래 구른다 */
+  private readonly meter = el('button', 'meter', `<b>눌러서 던지기!</b><span class="track"><i class="sweet" style="left:${PERFECT[0] * 100}%;width:${(PERFECT[1] - PERFECT[0]) * 100}%"></i><i class="pin"></i></span><small><span>약하게</span><span>세게</span><span>딱! 간식 +1</span></small>`);
+  private force = 0.5; private cut: (() => void) | null = null;
   onHook: (kind: SnackId) => void = () => {};
 
   constructor(dice: readonly Die[], private readonly snd: Sound) {
-    const scene = el('div', 'dice-scene'); this.board.append(piece('b_tray', W)); scene.append(this.board); this.el.append(scene, this.label);
+    const scene = el('div', 'dice-scene'); this.board.append(piece('b_tray', W)); scene.append(this.board); this.meter.type = 'button'; this.meter.hidden = true; this.el.append(scene, this.label, this.meter);
     this.lay(dice.map(d => ({ ...d, face: 0, value: d.faces[0] }))); this.hookable(false);
     // 구르는 동안 누르면 빨리 멈춘다
-    this.el.addEventListener('pointerdown', () => { if (!this.open) return; this.rush = true; for (const a of this.el.getAnimations({ subtree: true })) a.playbackRate = 4; });
+    this.el.addEventListener('pointerdown', () => { if (!this.open || this.cut) return; this.rush = true; for (const a of this.el.getAnimations({ subtree: true })) a.playbackRate = 4; });
   }
   hookable(on: boolean): void { this.el.classList.toggle('hookable', on); this.label.textContent = on ? '하나 더 굴리기!' : '간식 주사위'; }
   private ms(t: number): number { return this.rush ? t * 0.3 : t; }
@@ -54,22 +61,38 @@ export class DiceView {
   }
   private spot(i: number, count: number): Spot { const [x, y] = SPOTS[count][i], r = (n: number) => (Math.random() - 0.5) * n; return { x: x + r(34), y: y + r(44), angle: r(76) }; }
   private lay(dice: readonly Rolled[]): void {
-    this.el.dataset.tip = tip('간식 주사위', `차례마다 한 번 굴린다.${dice.map(d => `</p><p>${NAMES[d.id]} ${d.id === LAMB ? '아기 양이 나온다' : [...d.faces].sort((a, b) => a - b).join(' ')}`).join('')}`);
-    for (const x of this.dice) x.e.remove(); this.dice = dice.map((d, i) => { const spot = this.spot(i, dice.length); return { spot, e: this.make(d, spot) }; }); this.board.append(...this.dice.map(x => x.e));
+    this.about = tip('간식 주사위', `차례마다 한 번 던진다. 게이지를 노란 칸에 멈추면 간식 하나 더.${dice.map(d => `</p><p>${NAMES[d.id]} ${d.id === LAMB ? '아기 양이 나온다' : [...d.faces].sort((a, b) => a - b).join(' ')}`).join('')}`);
+    for (const x of this.dice) x.e.remove(); this.dice = dice.map((d, i) => { const spot = this.spot(i, dice.length); return { spot, e: this.make(d, spot) }; }); this.board.append(...this.dice.map(x => x.e)); if (!this.open) this.el.dataset.tip = this.about;
   }
-  private async show(): Promise<void> { if (this.open) return; this.open = true; this.rush = false; this.hookable(false); this.el.classList.add('big'); await wait(180); }
-  async close(): Promise<void> { if (!this.open) return; await wait(this.ms(300)); this.open = false; this.el.classList.remove('big', 'jack'); this.hookable(false); await wait(160); }
+  private async show(): Promise<void> { if (this.open) return; this.open = true; delete this.el.dataset.tip; this.rush = false; this.hookable(false); this.el.classList.add('big'); await wait(180); }
+  /** 게이지를 띄우고 누를 때까지 기다린다. 나올 눈은 바뀌지 않고, 노란 칸에 멈췄으면 true */
+  async aim(): Promise<boolean> {
+    this.force = 0.5; if (!clock.speed) return false; await this.show(); this.label.textContent = '간식 주사위'; for (const x of this.dice) x.e.style.opacity = '0';
+    const pin = this.meter.querySelector<HTMLElement>('.pin')!; let at = 0, live = true; this.meter.hidden = false; this.meter.disabled = false; this.meter.className = 'meter';
+    const t0 = performance.now(), tick = (t: number) => { if (!live || !this.el.isConnected) return; const k = (Math.max(0, t - t0) / SWEEP) % 2; at = k < 1 ? k : 2 - k; pin.style.left = at * 100 + '%'; requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+    const hit = await new Promise<boolean>(done => {
+      const stop = (ok: boolean) => { if (!live) return; live = false; this.cut = null; removeEventListener('keydown', key); this.meter.onpointerdown = this.meter.onclick = null; done(ok); };
+      const key = (e: KeyboardEvent) => { if (e.repeat || e.key !== ' ' && e.key !== 'Enter') return; e.preventDefault(); stop(true); }; addEventListener('keydown', key);
+      this.meter.onpointerdown = e => { e.stopPropagation(); stop(true); }; this.meter.onclick = () => stop(true); this.cut = () => stop(false);
+    });
+    this.meter.disabled = true; if (!hit) { this.meter.hidden = true; return false; }
+    const good = at >= PERFECT[0] && at <= PERFECT[1]; this.force = at; this.meter.classList.add(good ? 'good' : 'done'); this.label.textContent = good ? '딱 좋아!' : at > PERFECT[1] ? '너무 셌다!' : at > 0.5 ? '세게!' : at > 0.2 ? '살살!' : '톡…'; this.snd.ui(good ? 'up' : 'tick');
+    void anim(this.label, [{ transform: 'scale(1.35)' }, { transform: 'none' }], 260); await wait(good ? 420 : 260); this.meter.hidden = true; return good;
+  }
+  /** 기다리던 게이지를 치운다 */
+  drop(): void { this.cut?.(); }
+  async close(): Promise<void> { if (!this.open) return; await wait(this.ms(300)); this.open = false; this.el.dataset.tip = this.about; this.el.classList.remove('big', 'jack'); this.hookable(false); await wait(160); }
 
   /** 판 왼쪽 아래에서 던져 오른쪽 벽에 부딪히고 제자리에 멈출 때까지 */
   private async throw(e: HTMLElement, face: number, to: Spot, i: number): Promise<void> {
-    const cube = e.querySelector<HTMLElement>('.cube')!, shade = e.querySelector<HTMLElement>('.shade')!, ms = this.ms(980), r = (n: number) => (Math.random() - 0.5) * n;
-    const from = { x: -W / 2 - 150, y: H / 2 + 60 + r(60) }, wall = { x: Math.min(W / 2 - 66, to.x + 120 + r(40)), y: Math.max(-70, Math.min(70, to.y * 0.4 + r(80))) }, laps = [360 * (2 + (i % 2)) + 90, -(360 + 180 * (i % 3)), 220 + r(200)] as const, steps = 34;
+    const cube = e.querySelector<HTMLElement>('.cube')!, shade = e.querySelector<HTMLElement>('.shade')!, f = this.force, ms = this.ms(760 + 440 * f), r = (n: number) => (Math.random() - 0.5) * n;
+    const from = { x: -W / 2 - 150, y: H / 2 + 60 + r(60) }, wall = { x: Math.min(W / 2 - 66, to.x + 20 + 200 * f + r(40)), y: Math.max(-70, Math.min(70, to.y * 0.4 + r(80))) }, spin = 0.5 + f, laps = [(360 * (2 + (i % 2)) + 90) * spin, -(360 + 180 * (i % 3)) * spin, (220 + r(200)) * spin] as const, steps = 34;
     const move: Keyframe[] = [], drop: Keyframe[] = [];
     for (let k = 0; k <= steps; k++) {
       const t = k / steps, hit = 0.5, u = t < hit ? t / hit : (t - hit) / (1 - hit), ease = t < hit ? 1 - (1 - u) ** 1.35 : 1 - (1 - u) ** 2.4;
       const a = t < hit ? from : wall, b = t < hit ? wall : to, x = a.x + (b.x - a.x) * ease, y = a.y + (b.y - a.y) * ease;
       // 튀는 높이: 던짐, 두 번 튀기, 잔걸음
-      const arc = (s: number, end: number, h: number) => (t >= s && t <= end ? h * 4 * ((t - s) / (end - s)) * (1 - (t - s) / (end - s)) : 0), lift = (t < 0.24 ? 150 * (1 - (t / 0.24) ** 2) : 0) + arc(0.24, 0.52, 66) + arc(0.52, 0.74, 30) + arc(0.74, 0.88, 9);
+      const arc = (s: number, end: number, h: number) => (t >= s && t <= end ? h * 4 * ((t - s) / (end - s)) * (1 - (t - s) / (end - s)) : 0), lift = (t < 0.24 ? 150 * (1 - (t / 0.24) ** 2) : 0) + (arc(0.24, 0.52, 66) + arc(0.52, 0.74, 30) + arc(0.74, 0.88, 9)) * (0.35 + 1.3 * f);
       const left = t >= 0.9 ? 0 : (1 - t / 0.9) ** 1.7, s = { x, y, angle: to.angle };
       move.push({ transform: DiceView.pose(face, s, lift, [laps[0] * left, laps[1] * left, laps[2] * left]) });
       drop.push({ transform: `translate3d(${(x + 4 + lift * 0.35).toFixed(1)}px,${(y + 6 + lift * 0.3).toFixed(1)}px,1px) rotateZ(${(to.angle + laps[2] * left).toFixed(1)}deg)`, opacity: String((0.9 - lift / 260).toFixed(2)) });
