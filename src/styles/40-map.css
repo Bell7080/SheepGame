@@ -26,3 +26,5 @@
 .walker.lead{z-index:5;filter:drop-shadow(3px 0 0 #ffd42e) drop-shadow(-3px 0 0 #ffd42e) drop-shadow(0 3px 0 #ffd42e) drop-shadow(0 -3px 0 #ffd42e)}
 .walking>:not(.floor){animation:trot .17s infinite alternate}.walker.walking:nth-of-type(even)>:not(.floor){animation-delay:-.1s}@keyframes trot{to{transform:translateY(-6px) rotate(4deg)}}
 #stage[data-scene=map] .relics{width:900px}
+/* 유물 알림은 옆의 말풍선과 범례를 가리지 않게 지도 위쪽에 나란히 */
+#stage[data-scene=map] .procs{left:300px;top:16px;width:auto;grid-auto-flow:column;grid-auto-columns:188px;align-items:start}

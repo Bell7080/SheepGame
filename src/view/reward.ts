@@ -38,6 +38,6 @@ export function rewards(st: Stage, run: Run, loot: Loot, snd: Sound): Promise<vo
         r.got = got; b.disabled = true; b.querySelector('small')!.textContent = got; draw(); void anim(b, [{ transform: 'none' }, { transform: 'scale(1.04)' }, { transform: 'none' }], 220);
       })()); b.style.setProperty('--i', String(i)); list.append(b);
     });
-    sheet.append(el('h2', '', '승리!')); if (loot.drew) sheet.append(el('p', 'drew', `${icon('marker')}${rich(loot.drew)}`)); sheet.append(list, go); veil.append(sheet, over); draw(); void wait(0).then(() => { st.hud(run); st.scene.append(veil); for (const r of ['marker', 'blanket'] as const) if (run.relics.includes(r)) st.proc(r); });
+    sheet.append(el('h2', '', '승리!')); if (loot.drew) sheet.append(el('p', 'drew', `${icon('marker')}${rich(loot.drew)}`)); sheet.append(list, go); veil.append(sheet, over); draw(); void wait(0).then(() => { st.hud(run); st.scene.append(veil); });
   });
 }
