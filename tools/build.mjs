@@ -30,7 +30,7 @@ if (process.argv.includes('--serve')) {
       s.writeHead(m ? 206 : 200, { 'content-type': 'video/mp4', 'accept-ranges': 'bytes', 'content-length': b - a + 1, ...(m && { 'content-range': `bytes ${a}-${b}/${size}` }) });
       return createReadStream(f, { start: a, end: b }).pipe(s);
     }
-    const rig = /^\/rig\/([\w.]+)$/.exec(q.url ?? ''); if (rig) { const f = 'art-src/rig/' + rig[1]; if (!existsSync(f)) { s.statusCode = 404; return s.end(); } s.setHeader('content-type', f.endsWith('json') ? 'application/json' : 'image/webp'); return createReadStream(f).pipe(s); }
+    const rig = /^\/rig\/([\w.@]+)$/.exec(q.url ?? ''); if (rig) { const f = 'art-src/rig/' + rig[1]; if (!existsSync(f)) { s.statusCode = 404; return s.end(); } s.setHeader('content-type', f.endsWith('json') ? 'application/json' : 'image/webp'); return createReadStream(f).pipe(s); }
     const bg = /^\/bg\/(\w+\/[\w-]+\.png)$/.exec(q.url ?? ''); if (bg) { const f = 'art-src/bg/' + bg[1]; if (!existsSync(f)) { s.statusCode = 404; return s.end(); } s.setHeader('content-type', 'image/png'); return createReadStream(f).pipe(s); }
     const lawn = /^\/board\/([\w.-]+\.webp)$/.exec(q.url ?? ''); if (lawn) { const f = 'art-src/board/meadow/' + lawn[1]; if (!existsSync(f)) { s.statusCode = 404; return s.end(); } s.setHeader('content-type', 'image/webp'); return createReadStream(f).pipe(s); }
     const ui = /^\/ui\/([\w-]+\.(png|webp))$/.exec(q.url ?? ''); if (ui) { const f = 'art-src/ui/parts/' + ui[1]; if (!existsSync(f)) { s.statusCode = 404; return s.end(); } s.setHeader('content-type', 'image/' + ui[2]); return createReadStream(f).pipe(s); }

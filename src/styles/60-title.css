@@ -3,7 +3,7 @@
 .logo{text-align:center}.logo h1{font-weight:400;font-size:92px;line-height:1.1;color:#fff3e2;-webkit-text-stroke:18px var(--ink);paint-order:stroke fill}.logo p{font-size:26px;color:var(--gold)}
 /* 시작 화면: 양 한 마리가 들짐승 앞에서 버틴다. 단추는 가운데 빈 풀밭에 글자로만 놓는다 */
 #stage[data-scene=title] :is(.teller,.hedge,.air,.line){display:none}
-.yard{position:absolute;inset:0}.actor{position:absolute;translate:-50% -100%;transform-origin:50% 100%}.actor .portrait{width:126px;height:109px}
+.yard{position:absolute;inset:0}
 .duel{position:absolute;inset:0;width:1280px;height:720px;pointer-events:none}.rival-land{position:absolute;inset:0;background:#c95b50;mix-blend-mode:color}
 .title .logo{position:absolute;left:0;right:0;top:44px;display:grid;justify-items:center}.title .logo .piece{filter:drop-shadow(0 8px 0 #2a2f4a66);transform-origin:50% 100%;animation:puffy 2.6s infinite ease-in-out}@keyframes puffy{0%,100%{transform:none}50%{transform:scale(1.015,.975)}}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .title .logo p{margin-top:12px;font-size:27px;color:#fff6e6;-webkit-text-stroke:8px #2c2342;paint-order:stroke fill}
