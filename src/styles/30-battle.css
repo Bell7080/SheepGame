@@ -57,7 +57,7 @@
 .cube svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.cube svg.ic,.cube .ic{inset:11px;width:36px;height:36px}.paint{fill:var(--c)}.rub{fill:none;stroke:var(--r);stroke-width:6;stroke-linecap:round}.shine{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;opacity:.5}.pip{fill:none;stroke:var(--p,#fff6e6);stroke-linecap:round;stroke-linejoin:round}
 .cube .f0{transform:translateZ(29px)}.cube .f1{transform:rotateY(180deg) translateZ(29px)}.cube .f2{transform:rotateY(90deg) translateZ(29px)}.cube .f3{transform:rotateY(-90deg) translateZ(29px)}.cube .f4{transform:rotateX(90deg) translateZ(29px)}.cube .f5{transform:rotateX(-90deg) translateZ(29px)}
 .k0{--c:#d6428f;--r:#b52f76}.k1{--c:#d9a066;--r:#bd8145;--p:#3a2418}.k2{--c:#ffd23f;--r:#efae22;--p:#3a2418}.k3{--c:#9fdcf0;--r:#ff8fc0;--p:#3a2050}.k4{--c:#fffaf0;--r:#e6dccb}
-.hookable .die:not(.k3):not(.k4){cursor:pointer;animation:dice-hop .45s infinite alternate}@keyframes dice-hop{to{translate:0 -10px 14px}}.hookable .die:hover .paint{fill:#fff0a8}
+.hookable .die:not(.k3):not(.k4){cursor:pointer;animation:dice-hop .45s infinite alternate}@keyframes dice-hop{to{translate:0 -10px 14px}}
 /* 전투에서는 왼쪽 아래에 주사위 쟁반이 있어 설명칸을 오른쪽에 띄운다 */
 
 /* 적 리더가 다음에 할 일 */

@@ -2,7 +2,7 @@
 import { CARDS, MEALS, SIGILS, SNACKS, TIERS, priceOf, tierOf, total, type SnackId } from '../sim/cards';
 import type { Card, Price, Tier, Unit } from '../sim/types';
 import { icon } from '../art/icons';
-import { MEAL_COLOR, artwork, fatness, plump } from '../art/portraits';
+import { artwork, fatness, plump } from '../art/portraits';
 import { bit, flames } from '../art/aura';
 import { el, tip } from './dom';
 
@@ -21,15 +21,13 @@ export const itemTag = (t: Tier): string => `<u class="tier t${t}">소모 · ${T
 /** 유물의 등급 딱지 */
 export const relicTag = (t: Tier): string => `<u class="tier t${t}">유물 · ${TIERS[t]}</u>`;
 
-/** 불꽃은 특식 색을 파스텔로 옅게 해서 양이 묻히지 않게 한다 */
-const AURA_COLOR = ['#ffdc6e', '#ff9da6', '#ffae66'] as const;
-/** 먹인 특식 색의 불꽃 낙서. 많이 먹을수록 혀가 길고 낙서가 많이 떠오른다 */
+/** 먹인 특식 색의 불꽃 고리. 많이 먹을수록 고리가 커지고 낙서가 많이 떠오른다 */
 function aura(e: HTMLElement, c: Card | Unit): void {
   const n = total(c.fed); if (!n) return;
   const a = el('div', 'aura'), ate = c.fed.flatMap((k, i) => (k ? [i] : [])), m = Math.min(5, n);
-  a.innerHTML = flames(m, AURA_COLOR[ate[0]], ate[1] === undefined ? '#fff6dc' : AURA_COLOR[ate[1]]);
+  a.innerHTML = flames(ate[0], ate[1]);
   a.style.setProperty('--n', String(m)); a.style.setProperty('--fat', String(fatness(c.fed)));
-  for (let i = 0; i <= m; i++) { const k = ate[i % ate.length], s = el('i', '', bit(k, MEAL_COLOR[k])); s.style.setProperty('--i', String(i)); a.append(s); } e.append(a);
+  for (let i = 0; i <= m; i++) { const k = ate[i % ate.length], s = el('i', '', bit(k)); s.style.setProperty('--i', String(i)); a.append(s); } e.append(a);
 }
 const fedText = (c: Card | Unit): string => { const n = total(c.fed); return n ? `먹인 특식 ${n}번: ${c.fed.flatMap((k, i) => (k ? [`${MEALS[i]} ${k}`] : [])).join(', ')}` : ''; };
 
