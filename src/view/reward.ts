@@ -4,7 +4,7 @@ import { MAX_ITEMS, type Run } from '../sim/run';
 import type { ItemId, Loot } from '../sim/types';
 import type { Sound } from '../audio/sound';
 import { icon, type IconId } from '../art/icons';
-import { anim, button, el, wait } from './dom';
+import { anim, button, el, wait, rich } from './dom';
 import { feed, itemFace, pickCard, options, relicFace, type Option } from './events';
 import type { Stage } from './stage';
 
@@ -38,6 +38,6 @@ export function rewards(st: Stage, run: Run, loot: Loot, snd: Sound): Promise<vo
         r.got = got; b.disabled = true; b.querySelector('small')!.textContent = got; draw(); void anim(b, [{ transform: 'none' }, { transform: 'scale(1.04)' }, { transform: 'none' }], 220);
       })()); b.style.setProperty('--i', String(i)); list.append(b);
     });
-    sheet.append(el('h2', '', '이겼다!')); if (loot.drew) sheet.append(el('p', 'drew', `${icon('marker')}${loot.drew}`)); sheet.append(list, go); veil.append(sheet, over); draw(); void wait(0).then(() => { st.hud(run); st.scene.append(veil); });
+    sheet.append(el('h2', '', '이겼다!')); if (loot.drew) sheet.append(el('p', 'drew', `${icon('marker')}${rich(loot.drew)}`)); sheet.append(list, go); veil.append(sheet, over); draw(); void wait(0).then(() => { st.hud(run); st.scene.append(veil); });
   });
 }

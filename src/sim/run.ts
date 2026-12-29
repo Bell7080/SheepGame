@@ -117,7 +117,7 @@ export class Run {
   /** 무작위 음식 주사위의 무작위 면에 점을 하나 더 그린다 */
   private drawPip(): string {
     const dice = diceOf(r => this.relics.includes(r), this.extra), free = dice.slice(0, 3).flatMap(d => d.faces.map((v, i) => ({ id: d.id, i, v })).filter(x => x.v < MAX_PIP)); if (!free.length) return '';
-    const x = this.rng.pick(free); this.extra[x.id][x.i]++; return `${SNACKS[x.id as SnackId]} 주사위의 눈 ${x.v} 하나가 ${x.v + 1}${[1, 3, 6].includes(x.v + 1) ? '이' : '가'} 됐다!`;
+    const x = this.rng.pick(free); this.extra[x.id][x.i]++; return `${SNACKS[x.id as SnackId]} 주사위의 [${x.v}] 하나가 [${x.v + 1}]${[1, 3, 6].includes(x.v + 1) ? '이' : '가'} 됐다!`;
   }
   /** 아직 없는 유물 셋 */
   relicOffers(odds: Odds = ODDS.road): RelicId[] { return this.draws((Object.keys(RELICS) as RelicId[]).filter(r => !this.relics.includes(r)), r => RELICS[r].tier, odds); }

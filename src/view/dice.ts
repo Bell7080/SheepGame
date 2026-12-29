@@ -64,7 +64,7 @@ export class DiceView {
   }
   private spot(i: number, count: number): Spot { const [x, y] = SPOTS[count][i], r = (n: number) => (Math.random() - 0.5) * n; return { x: x + r(34), y: y + r(44), angle: r(76) }; }
   private lay(dice: readonly Rolled[]): void {
-    this.about = tip('간식 주사위', `차례마다 한 번 던진다. 게이지를 꾹 누르다 노란 칸에서 떼면 간식 하나 더.${dice.map(d => `</p><p>${NAMES[d.id]} ${d.id === LAMB ? '아기 양이 나온다' : [...d.faces].sort((a, b) => a - b).join(' ')}`).join('')}`);
+    this.about = tip('간식 주사위', `차례마다 한 번 던진다. 게이지를 꾹 누르다 노란 칸에서 떼면 간식 하나 더.${dice.map(d => `</p><p>${NAMES[d.id]} ${d.id === LAMB ? '아기 양이 나온다' : [...d.faces].sort((a, b) => a - b).map(v => `[${v}]`).join('')}`).join('')}`);
     for (const x of this.dice) x.e.remove(); this.dice = dice.map((d, i) => { const spot = this.spot(i, dice.length); return { spot, e: this.make(d, spot) }; }); this.board.append(...this.dice.map(x => x.e)); if (!this.open) this.el.dataset.tip = this.about;
   }
   private async show(): Promise<void> { if (this.open) return; this.open = true; delete this.el.dataset.tip; this.rush = false; this.hookable(false); this.el.classList.add('big'); await wait(180); }
