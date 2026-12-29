@@ -1,6 +1,7 @@
 // 그림 꺼내기. portrait는 판 위의 낙서 하수인(c_), artwork는 원화(g_), face는 리더(l_).
 import { total } from '../sim/cards';
 import type { Snacks } from '../sim/types';
+import { wake, type Spot } from '../rig/live';
 import { ATLAS, RECTS } from './atlas';
 import { PAINTED } from './icons';
 
@@ -8,7 +9,7 @@ let sheet: HTMLImageElement | null = null;
 export async function loadAtlas(): Promise<void> { const i = new Image(); i.src = ATLAS; await i.decode(); sheet = i; paintIcons(); }
 /** 물건 그림(o_)을 icon()이 쓸 정사각 그림으로 오려 둔다 */
 function paintIcons(): void {
-  for (const n in RECTS) if (n.startsWith('o_')) { const c = document.createElement('canvas'); c.width = c.height = OBJ; fit(c.getContext('2d')!, n, OBJ, OBJ, 1, 0, true); PAINTED.set(n.slice(2), c.toDataURL()); }
+  for (const n in RECTS) if (n.startsWith('o_')) { const c = document.createElement('canvas'); c.width = c.height = OBJ; const [, , w, h] = RECTS[n]; stamp(c.getContext('2d')!, n, OBJ / 2, OBJ / 2, w * Math.min(OBJ / w, OBJ / h)); PAINTED.set(n.slice(2), c.toDataURL()); }
 }
 const OBJ = 200;
 
@@ -30,32 +31,39 @@ export function piece(name: string, w: number, flip = false): HTMLCanvasElement 
 /** 몸집 차이. 적지 않으면 0.92 */
 const SIZE: Record<string, number> = { lamb: 0.7, giant: 1, bear: 1, wolf: 1, kit: 0.8, chick: 0.7, ferret: 0.7, kitten: 0.7, hoglet: 0.7, pup: 0.7, piglet: 0.7 };
 const cache = new Map<string, HTMLCanvasElement>();
-function draw(key: string, cls: string, w: number, h: number, paint: (g: CanvasRenderingContext2D) => void): HTMLCanvasElement {
-  let src = cache.get(key);
-  if (!src) { src = document.createElement('canvas'); src.width = w; src.height = h; paint(src.getContext('2d')!); cache.set(key, src); }
-  const c = document.createElement('canvas'); c.width = w; c.height = h; c.className = cls; c.getContext('2d')!.drawImage(src, 0, 0); return c;
+/** 그림 상자. 캔버스는 상자보다 양옆과 위로(낙서는 아래로도) 조금 넓어서 크게 움직여도 잘리지 않는다. side, top, foot은 상자 크기에 대한 비율 */
+interface Frame { w: number; h: number; k: number; pad: number; side: number; top: number; foot: number }
+function draw(name: string, cls: string, f: Frame, fed?: Snacks): HTMLElement {
+  const ox = Math.round(f.w * f.side), oy = Math.round(f.h * f.top), W = f.w + ox * 2, H = f.h + oy + Math.round(f.h * f.foot), spot = place(name, f, ox, oy);
+  let src = cache.get(cls + name); if (!src) { src = document.createElement('canvas'); src.width = W; src.height = H; if (spot) { const [, , pw, ph] = RECTS[name]; stamp(src.getContext('2d')!, name, spot.x + (pw * spot.s) / 2, spot.y + (ph * spot.s) / 2, pw * spot.s); } cache.set(cls + name, src); }
+  const box = document.createElement('span'), c = document.createElement('canvas'), g = c.getContext('2d')!; box.className = cls + ' live'; c.width = W; c.height = H; g.drawImage(src, 0, 0);
+  Object.assign(c.style, { left: (-ox / f.w) * 100 + '%', top: (-oy / f.h) * 100 + '%', width: (W / f.w) * 100 + '%', height: (H / f.h) * 100 + '%' }); box.append(c);
+  const wash = fed ? stain(g, W, H, fed) : null; if (spot) wake(box, c, name, spot, wash && [wash, washOf(fed!)]); return box;
 }
-/** 조각을 w×h 안에 아래 가장자리에 맞춰 넣는다 */
-function fit(g: CanvasRenderingContext2D, name: string, w: number, h: number, k: number, pad = 8, middle = false): void {
-  if (!has(name)) return;
-  const [, , pw, ph] = RECTS[name], s = Math.min((w - pad) / pw, (h - pad) / ph) * k; stamp(g, name, w / 2, middle ? h / 2 : h - pad / 2 - (ph * s) / 2, pw * s);
+/** 조각을 상자 안에 아래 가장자리에 맞춰 넣는 자리 */
+function place(name: string, f: Frame, ox: number, oy: number): Spot | null {
+  if (!has(name)) return null; const [, , pw, ph] = RECTS[name], s = Math.min((f.w - f.pad) / pw, (f.h - f.pad) / ph) * f.k; return { s, x: ox + (f.w - pw * s) / 2, y: oy + f.h - f.pad / 2 - ph * s };
 }
+/** 먹은 특식의 색이 몸에 옅게 밴다 */
+function stain(g: CanvasRenderingContext2D, w: number, h: number, fed: Snacks): CanvasGradient {
+  const l = g.createLinearGradient(0, h, w, 0), ate = MEAL_COLOR.filter((_, i) => fed[i]); ate.forEach((color, i) => l.addColorStop(ate.length > 1 ? i / (ate.length - 1) : 0, color));
+  g.globalCompositeOperation = 'source-atop'; g.globalAlpha = washOf(fed); g.fillStyle = l; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; return l;
+}
+const washOf = (fed: Snacks): number => Math.min(0.26, 0.1 + total(fed) * 0.035);
+const mini = (id: string): Frame => ({ w: 280, h: 240, k: SIZE[id] ?? 0.92, pad: 8, side: 0.3, top: 0.35, foot: 0.12 });
 /** 판 위의 낙서 하수인. 280×240, 발바닥이 아래 가장자리 근처에 온다. */
-export const portrait = (id: string): HTMLCanvasElement => draw('c_' + id, 'portrait', 280, 240, g => fit(g, 'c_' + id, 280, 240, SIZE[id] ?? 0.92));
-/** 간식을 먹은 만큼 통째로 커진 낙서. 먹은 간식의 색이 몸에 옅게 밴다 */
-export function plump(id: string, fed: Snacks): HTMLCanvasElement {
-  const c = portrait(id), n = total(fed); if (!n) return c;
-  const g = c.getContext('2d')!, w = c.width, h = c.height; g.globalCompositeOperation = 'source-atop'; g.globalAlpha = Math.min(0.26, 0.1 + n * 0.035);
-  const l = g.createLinearGradient(0, h, w, 0); const ate = MEAL_COLOR.filter((_, i) => fed[i]); ate.forEach((color, i) => l.addColorStop(ate.length > 1 ? i / (ate.length - 1) : 0, color));
-  g.fillStyle = l; g.fillRect(0, 0, w, h); c.style.setProperty('--fat', String(fatness(fed))); return c;
+export const portrait = (id: string): HTMLElement => draw('c_' + id, 'portrait', mini(id));
+/** 간식을 먹은 만큼 통째로 커진 낙서 */
+export function plump(id: string, fed: Snacks): HTMLElement {
+  if (!total(fed)) return portrait(id); const e = draw('c_' + id, 'portrait', mini(id), fed); e.style.setProperty('--fat', String(fatness(fed))); return e;
 }
 /** 특식의 색: 매운맛(힘)은 별의 노랑, 든든한 맛(체력)은 심장의 빨강, 불맛은 주황 */
 export const MEAL_COLOR = ['#ffc23d', '#ff5a66', '#ff7a1c'] as const;
 /** 커지는 배율. 가로세로가 함께 는다(응태). 옆 칸을 가리지 않게 1.24에서 멈춘다 */
 export const fatness = (fed: Snacks): number => Math.min(1.24, 1 + total(fed) * 0.06);
 /** 원화. 456×380으로 모두 같은 칸. 원화가 없는 하수인(들짐승, 허수아비)은 낙서를 그대로 쓴다. */
-export const artwork = (id: string): HTMLCanvasElement => has('g_' + id) ? draw('g_' + id, 'artwork', 456, 380, g => fit(g, 'g_' + id, 456, 380, 1, 0)) : draw('a_' + id, 'artwork plain', 456, 380, g => fit(g, 'c_' + id, 456, 348, 1));
+export const artwork = (id: string): HTMLElement => has('g_' + id) ? draw('g_' + id, 'artwork', { w: 456, h: 380, k: 1, pad: 0, side: 0, top: 0, foot: 0 }) : draw('c_' + id, 'artwork plain', { w: 456, h: 380, k: 0.92, pad: 0, side: 0, top: 0, foot: 0 });
 /** 대사 상자에 크게 서는 리더 */
-export const bust = (id: string): HTMLCanvasElement => draw('t_' + id, 'bust', 800, 640, g => fit(g, 'l_' + id, 800, 640, 1, 0));
+export const bust = (id: string): HTMLElement => draw('l_' + id, 'bust', { w: 800, h: 640, k: 1, pad: 0, side: 0.06, top: 0.12, foot: 0 });
 /** 리더 얼굴. 450×360, 허리 위. 원화가 없으면(튜토리얼의 허수아비) 낙서를 쓴다 */
-export const face = (id: string): HTMLCanvasElement => draw('l_' + id, 'face', 450, 360, g => (has('l_' + id) ? fit(g, 'l_' + id, 450, 360, 1, 0) : fit(g, 'c_' + id, 450, 360, 0.86)));
+export const face = (id: string): HTMLElement => has('l_' + id) ? draw('l_' + id, 'face', { w: 450, h: 360, k: 1, pad: 0, side: 0.1, top: 0.15, foot: 0 }) : draw('c_' + id, 'face', { w: 450, h: 360, k: 0.86, pad: 8, side: 0, top: 0, foot: 0 });
