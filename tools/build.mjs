@@ -1,6 +1,6 @@
-// TypeScript를 번들해 index.html 한 파일에 넣는다. 결과: dist/index.html
+// TypeScript를 번들해 index.html 한 파일에 넣는다. 컷씬 영상만 따로 둔다. 결과: dist/index.html, dist/cut/*.mp4
 import { build } from 'esbuild';
-import { readFileSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs';
+import { cpSync, createReadStream, existsSync, readFileSync, readdirSync, statSync, writeFileSync, mkdirSync } from 'node:fs';
 import { createServer } from 'node:http';
 
 async function make() {
@@ -11,12 +11,20 @@ async function make() {
     .replace('/*__JS__*/', () => js);
   mkdirSync('dist', { recursive: true });
   writeFileSync('dist/index.html', html);
+  cpSync('art-src/cut', 'dist/cut', { recursive: true });
   return html;
 }
 const html = await make();
 console.log('dist/index.html', (html.length / 1024).toFixed(0) + 'KB');
 if (process.argv.includes('--serve')) {
-  createServer(async (_q, s) => {
+  createServer(async (q, s) => {
+    const cut = /^\/cut\/(\w+\.mp4)$/.exec(q.url ?? '');
+    if (cut) {
+      const f = 'art-src/cut/' + cut[1]; if (!existsSync(f)) { s.statusCode = 404; return s.end(); }
+      const size = statSync(f).size, m = /bytes=(\d+)-(\d*)/.exec(q.headers.range ?? ''), a = m ? +m[1] : 0, b = m?.[2] ? Math.min(+m[2], size - 1) : size - 1;
+      s.writeHead(m ? 206 : 200, { 'content-type': 'video/mp4', 'accept-ranges': 'bytes', 'content-length': b - a + 1, ...(m && { 'content-range': `bytes ${a}-${b}/${size}` }) });
+      return createReadStream(f, { start: a, end: b }).pipe(s);
+    }
     s.setHeader('content-type', 'text/html; charset=utf-8');
     try { s.end(await make()); } catch (e) { s.end('<pre>' + String(e) + '</pre>'); }
   }).listen(5173, () => console.log('http://localhost:5173  (새로고침하면 다시 빌드)'));

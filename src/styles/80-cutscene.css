@@ -1,0 +1,4 @@
+/* 컷씬 영상 */
+.cutscene{position:absolute;inset:0;z-index:70;background:#000}.cutscene.gone{pointer-events:none}
+.cutscene video{display:block;width:100%;height:100%;object-fit:contain}
+.cutscene .cut-skip{position:absolute;right:22px;bottom:20px;opacity:.82;transition:opacity .15s}.cutscene .cut-skip:is(:hover,:focus-visible){opacity:1}
