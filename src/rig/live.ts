@@ -22,12 +22,11 @@ const SIDE = 2048, TALL = 1152, SHRINK = 0.6, KEEP = 16;
 const pics = new Map<string, Promise<ImageBitmap | null>>(), molds = new Map<string, Rig>();
 const load = (key: string, z: number): Promise<ImageBitmap | null> => { const i = new Image(); i.src = `rig/${key}.webp`; return i.decode().then(() => createImageBitmap(i, { resizeWidth: Math.round(i.width * z), resizeHeight: Math.round(i.height * z), resizeQuality: 'high', premultiplyAlpha: 'premultiply' })).catch(() => null); };
 const picture = (key: string): Promise<ImageBitmap | null> => { let p = pics.get(key); if (!p) { p = load(key, SHRINK); pics.set(key, p); } return p; };
-/** 크게 보여 줄 때(시작 화면)의 배율. 이 그림은 화면을 떠날 때 drop으로 바로 내린다 */
-const FINE = 0.9;
+/** 크게 보여 줄 때(시작 화면)는 선을 다시 세운 두 배 그림 `<이름>@2.webp`를 쓴다(tools/fine.py). 화면을 떠날 때 drop으로 바로 내린다 */
 export interface Puppet { rig: Rig; img: ImageBitmap; meta: Meta; fit: Spot }
 /** 아틀라스 이름(c_, g_, l_)의 관절 그림을 새로 하나 세운다. 없으면 null. fine이면 또렷한 큰 그림을 따로 받는다(다 쓰면 drop) */
 export async function puppet(id: string, fine = false): Promise<Puppet | null> {
-  pen(); const b = await open(), f = b?.fit[id]; if (!b || !f) return null; const img = await (fine ? load(f[0], FINE) : picture(f[0])); if (!img) return null;
+  pen(); const b = await open(), f = b?.fit[id]; if (!b || !f) return null; const img = await (fine ? load(f[0] + '@2', 1) : picture(f[0])); if (!img) return null;
   const meta = b.meta[f[0]], def = rigOf(f[0], meta); let mold = molds.get(f[0]); if (!mold) { mold = new Rig(def, meta); molds.set(f[0], mold); }
   const rig = new Rig(def, meta, mold); rig.planted = id[0] !== 'c'; return { rig, img, meta, fit: { s: f[1], x: f[2], y: f[3] } };
 }
